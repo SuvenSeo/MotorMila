@@ -213,7 +213,7 @@ export function EmptyPanel({
         <img src={src} srcSet={srcSet} sizes="(min-width: 768px) 40vw, 100vw" alt="" loading="lazy" decoding="async" />
       </div>
       <div className="pg-empty__body">
-        <p className="pg-empty__title">{title}</p>
+        <h2 className="pg-empty__title">{title}</h2>
         {body ? <p className="pg-empty__text">{body}</p> : null}
         {action ? <div className="pg-empty__action">{action}</div> : null}
       </div>

@@ -1480,7 +1480,7 @@ export const en = {
   "palette.placeholder": "Search makes, models, or go to…",
   "palette.select": "select",
   "permits.calcLink": "Import & Landed Cost Calculator",
-  "permits.calcLinkHint": "Factor permit costs into your total import estimate",
+  "permits.calcLinkHint": "Work out the landed cost, then add the permit price above",
   "permits.colName": "Permit name",
   "permits.colPrice": "Market price",
   "permits.colType": "Type",

@@ -4,8 +4,19 @@
 .pi-chart__grid { stroke: hsl(var(--foreground) / 0.08); stroke-width: 1; }
 .pi-chart__base { stroke: hsl(var(--foreground) / 0.3); stroke-width: 1; stroke-dasharray: 4 4; }
 .pi-chart__tick { font-size: 11px; fill: hsl(var(--muted-foreground)); }
-.pi-chart__line { stroke: hsl(var(--deal-good)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: 0.9; }
-.pi-chart__line--main { stroke: hsl(var(--primary)); stroke-width: 3; opacity: 1; }
+.pi-chart__line { stroke: hsl(var(--chart-1)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: 0.95; }
+.pi-chart__line--c1 { stroke: hsl(var(--chart-1)); }
+.pi-chart__line--c2 { stroke: hsl(var(--chart-2)); }
+.pi-chart__line--c3 { stroke: hsl(var(--chart-3)); }
+.pi-chart__line--c4 { stroke: hsl(var(--chart-4)); }
+/* The market line is the reference: ink, not a series colour. */
+.pi-chart__line--main { stroke: hsl(var(--foreground)); stroke-width: 3; opacity: 1; }
 .pi-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.75rem; padding: 0; list-style: none; font-size: var(--text-caption); color: hsl(var(--muted-foreground)); }
-.pi-legend li[data-main] { color: hsl(var(--primary)); font-weight: 600; }
+.pi-legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.pi-legend li[data-main] { color: hsl(var(--foreground)); font-weight: 600; }
+.pi-swatch { width: 0.9rem; height: 0.2rem; border-radius: 9999px; background: currentColor; flex: none; }
+.pi-swatch--c1 { background: hsl(var(--chart-1)); color: hsl(var(--chart-1)); }
+.pi-swatch--c2 { background: hsl(var(--chart-2)); color: hsl(var(--chart-2)); }
+.pi-swatch--c3 { background: hsl(var(--chart-3)); color: hsl(var(--chart-3)); }
+.pi-swatch--c4 { background: hsl(var(--chart-4)); color: hsl(var(--chart-4)); }
 .pi-note { margin-top: 1rem; padding: 0.875rem 1rem; border-radius: var(--radius-control); background: hsl(var(--foreground) / 0.04); font-size: var(--text-footnote); line-height: 1.5; color: hsl(var(--muted-foreground)); }

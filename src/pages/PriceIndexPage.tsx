@@ -36,7 +36,7 @@ function IndexChart({
   locale,
   label,
 }: {
-  series: Array<{ key: string; points: PriceIndexPoint[]; emphasis?: boolean }>;
+  series: Array<{ key: string; points: PriceIndexPoint[]; emphasis?: boolean; slot?: number }>;
   locale: string;
   label: string;
 }) {
@@ -72,7 +72,7 @@ function IndexChart({
           d={s.points.map((p, i) => `${i ? "L" : "M"}${x(p.period).toFixed(1)},${y(p.index_value).toFixed(1)}`).join(" ")}
           fill="none"
           vectorEffect="non-scaling-stroke"
-          className={s.emphasis ? "pi-chart__line pi-chart__line--main" : "pi-chart__line"}
+          className={s.emphasis ? "pi-chart__line pi-chart__line--main" : `pi-chart__line pi-chart__line--c${s.slot ?? 1}`}
         />
       ))}
     </svg>
@@ -105,7 +105,10 @@ export default function PriceIndexPage() {
 
   const series = [
     ...(data ? [{ key: "market", points: data.points, emphasis: true }] : []),
-    ...makes.filter((m) => picked.includes(m.name)).map((m) => ({ key: m.name, points: m.pts })),
+    ...picked.map((name, i) => {
+      const make = makes.find((m) => m.name === name);
+      return make ? { key: make.name, points: make.pts, slot: (i % 4) + 1 } : null;
+    }).filter((s): s is { key: string; points: PriceIndexPoint[]; slot: number } => s !== null),
   ];
 
   const heroStats = latest
@@ -193,9 +196,13 @@ export default function PriceIndexPage() {
                   <IndexChart series={series} locale={localeTag} label={t("priceIndex.chart.aria", "Price index by month")} />
                   {picked.length ? (
                     <ul className="pi-legend">
-                      <li data-main>{t("priceIndex.legend.market", "Market")}</li>
-                      {picked.map((n) => (
-                        <li key={n}>{n}</li>
+                      <li data-main>
+                        <i className="pi-swatch" aria-hidden /> {t("priceIndex.legend.market", "Market")}
+                      </li>
+                      {picked.map((n, i) => (
+                        <li key={n}>
+                          <i className={`pi-swatch pi-swatch--c${(i % 4) + 1}`} aria-hidden /> {n}
+                        </li>
                       ))}
                     </ul>
                   ) : null}
