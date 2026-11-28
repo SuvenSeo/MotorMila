@@ -240,28 +240,11 @@ jobs:
         run: |
           set -euo pipefail
           echo "Full catalog export from merged SQLite (zero Neon egress)"
-          # Wipe user/PII tables BEFORE the export so the exporter never
-          # reads them (JSON snapshots are CarListing-only today, but this
-          # order is the safe default).
-          python - <<'PY'
-          import sqlite3
-          con = sqlite3.connect("backend/motormila.db")
-          for table in (
-              "platform_users", "user_invites", "market_alerts",
-              "market_alert_matches", "user_notifications", "user_feedback",
-              "analytics_events", "dealer_profiles",
-              # Device push endpoints/keys and delivery receipts are PII —
-              # they must never ride a public artifact.
-              "push_subscriptions", "notification_delivery_log",
-          ):
-              try:
-                  con.execute(f'DELETE FROM "{table}"')
-              except sqlite3.OperationalError:
-                  # Legacy dumps may pre-date the table.
-                  pass
-          con.commit()
-          con.close()
-          PY
+          # Strip ALL personal data BEFORE the export: this DB is published
+          # publicly (R2 failover copy + merged-db release). The script wipes
+          # every user/PII table, NULLs seller contact columns on user ads,
+          # zeroes freed pages, and fails the run if anything personal is left.
+          python backend/scripts/ops/scrub_public_dump.py backend/motormila.db
           COLD_DATABASE_URL="sqlite:///${GITHUB_WORKSPACE}/backend/motormila.db" python backend/export_public_snapshots.py --output backend/snapshots/latest
           mkdir -p public/snapshots/latest
           cp -r backend/snapshots/latest/. public/snapshots/latest/

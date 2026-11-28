@@ -3,11 +3,22 @@
 Fail-open: missing DB/table never aborts the API; the job logs and exits.
 Disable with DIGEST_FLUSH_ENABLED=false. Hour/minute/timezone tunable via
 DIGEST_FLUSH_HOUR / DIGEST_FLUSH_MINUTE / DIGEST_FLUSH_TIMEZONE.
+
+Cross-process safety: the ``asyncio.Lock`` objects below only stop overlap
+inside ONE process. With several uvicorn workers, replicas, or an old and a
+new Space container overlapping during a deploy, every process runs the same
+cron and the 07:00 digest / price-drop pushes went out once per process.
+Each job now first takes a Postgres transaction-level advisory lock
+(``pg_try_advisory_xact_lock``), which works through Neon's transaction
+pooler; the process that does not get it skips the run. Jobs are also
+skipped entirely while the API serves the SQLite failover dump, because the
+"sent" markers written there are lost at failback (= duplicate sends later).
 """
 
 import asyncio
 import os
-from typing import Optional
+from contextlib import contextmanager
+from typing import Iterator, Optional
 from zoneinfo import ZoneInfo
 
 import structlog
@@ -20,6 +31,50 @@ log = structlog.get_logger()
 _scheduler: Optional[AsyncIOScheduler] = None
 _flush_lock = asyncio.Lock()
 _price_drop_lock = asyncio.Lock()
+
+# Advisory-lock keys (any stable bigint; namespaced to avoid collisions).
+DIGEST_FLUSH_LOCK_KEY = 727_001
+PRICE_DROP_PUSH_LOCK_KEY = 727_002
+
+
+@contextmanager
+def cluster_job_lock(key: int) -> Iterator[bool]:
+    """Yield True when this process may run the job identified by *key*.
+
+    * Failover active -> False (writes would be lost; see module docstring).
+    * SQLite primary (local dev / tests) -> True (single process).
+    * Postgres -> ``pg_try_advisory_xact_lock``; the lock is held for the
+      ``with`` body by an open transaction on a dedicated connection and is
+      released automatically when it ends, even if the process dies.
+    """
+    try:
+        from db import sqlite_failover
+
+        failed_over = bool(sqlite_failover.failover_active())
+    except Exception:  # noqa: BLE001 - failover module optional in some contexts
+        failed_over = False
+    if failed_over:
+        log.info("scheduled_job_skipped", reason="sqlite_failover_active", lock_key=key)
+        yield False
+        return
+
+    from db import session as db_session
+
+    engine = db_session.hot_engine
+    if getattr(getattr(engine, "dialect", None), "name", "") != "postgresql":
+        yield True
+        return
+
+    from sqlalchemy import text
+
+    with engine.connect() as conn:
+        with conn.begin():
+            acquired = bool(
+                conn.execute(text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": key}).scalar()
+            )
+            if not acquired:
+                log.info("scheduled_job_skipped", reason="lock_held_by_other_process", lock_key=key)
+            yield acquired
 
 
 def _env_truthy(name: str, default: bool) -> bool:
@@ -57,14 +112,17 @@ async def _run_digest_flush_job() -> None:
             from db.session import HotSessionLocal
 
             def _work() -> dict:
-                db = HotSessionLocal()
-                try:
-                    return flush_queued_deliveries(db)
-                finally:
+                with cluster_job_lock(DIGEST_FLUSH_LOCK_KEY) as acquired:
+                    if not acquired:
+                        return {"skipped": True}
+                    db = HotSessionLocal()
                     try:
-                        db.close()
-                    except Exception:
-                        pass
+                        return flush_queued_deliveries(db)
+                    finally:
+                        try:
+                            db.close()
+                        except Exception:
+                            pass
 
             summary = await asyncio.to_thread(_work)
             log.info("digest_flush_job_done", **summary)
@@ -84,14 +142,17 @@ async def _run_price_drop_push_job() -> None:
             from db.session import HotSessionLocal
 
             def _work() -> dict:
-                db = HotSessionLocal()
-                try:
-                    return run_price_drop_push_pass(db)
-                finally:
+                with cluster_job_lock(PRICE_DROP_PUSH_LOCK_KEY) as acquired:
+                    if not acquired:
+                        return {"skipped": True}
+                    db = HotSessionLocal()
                     try:
-                        db.close()
-                    except Exception:
-                        pass
+                        return run_price_drop_push_pass(db)
+                    finally:
+                        try:
+                            db.close()
+                        except Exception:
+                            pass
 
             await asyncio.to_thread(_work)
         except Exception as exc:

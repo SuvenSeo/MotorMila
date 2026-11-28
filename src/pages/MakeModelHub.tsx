@@ -1,35 +1,34 @@
 import { Suspense, useEffect, useMemo } from "react";
+import { visuals } from "@/lib/visualAssets";
 import { Link, useParams } from "react-router-dom";
-import { m } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, BarChart2, Car, TrendingUp } from "lucide-react";
-import { getMakeModelInsight, getListings, getListingsForExport, getVehicleSafetyResearch, formatPrice } from "@/services/api";
-import { listItem, revealItem } from "@/lib/motion";
-import { PageBody } from "@/components/PageBody";
-import { PageCanvas } from "@/components/PageCanvas";
-import { ListingCard } from "@/components/ListingCard";
+import { ArrowRight } from "lucide-react";
+import {
+  getMakeModelInsight,
+  getListings,
+  getListingsForExport,
+  getModelPriceHistory,
+  getVehicleSafetyResearch,
+  formatPrice,
+} from "@/services/api";
 import { BuyOrWaitCard } from "@/components/BuyOrWaitCard";
 import { NhtsaModelsCard } from "@/components/NhtsaModelsCard";
 import { SafetyResearchCard } from "@/components/SafetyResearchCard";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/error-state";
-import { PageHeader } from "@/components/ui/page-header";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { StatTile, CountValue, LkrValue } from "@/components/ui/stat-tile";
-import { HubLinkTile, HubTileGrid, HubTileSkeleton } from "@/components/data/HubParts";
+import { FaqList, ListingRail, PageHero, PageSection, ReportLayout } from "@/components/page";
+import { DistrictRanking } from "@/components/hub/DistrictRanking";
+import { PriceBars } from "@/components/hub/hubSections";
 import { BRAND } from "@/lib/brand";
+import { formatPriceLkrMillions } from "@/lib/formatting";
 import { slugifyHubSegment } from "@/lib/makeNormalization";
 import { QUERY_STALE } from "@/lib/queryPolicy";
 import { useAppPreferences } from "@/lib/appPreferences";
 import { useNoindexRoute } from "@/components/RouteMeta";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
+import "@/styles/hubs.css";
 
-const ModelPriceTimeMachine = lazyWithRetry(() =>
-  import("@/components/ModelPriceTimeMachine").then((m) => ({ default: m.ModelPriceTimeMachine })),
-);
 const ModelTrendPanel = lazyWithRetry(() =>
   import("@/components/ModelTrendPanel").then((m) => ({ default: m.ModelTrendPanel })),
 );
@@ -99,6 +98,14 @@ export default function MakeModelHub() {
     staleTime: QUERY_STALE.listings,
   });
 
+  // Price by year of manufacture. Same query key as the Trends page uses, so it is shared.
+  const historyQuery = useQuery({
+    queryKey: ["model-price-history", makeParam, modelParam],
+    queryFn: () => getModelPriceHistory(makeParam, modelParam, { from_year: 2010, to_year: 2026 }),
+    enabled: Boolean(makeParam && modelParam),
+    staleTime: QUERY_STALE.hub,
+  });
+
   const sampleYear = listingsQuery.data?.listings?.[0]?.year;
   const safetyQuery = useQuery({
     queryKey: ["vehicle-safety-research", makeParam, modelParam, sampleYear],
@@ -118,21 +125,12 @@ export default function MakeModelHub() {
   const makeSlug = slugifyHubSegment(canonicalMake || makeParam);
   const modelSlug = slugifyHubSegment(canonicalModel || modelParam);
   const vehicle = `${canonicalMake} ${canonicalModel}`.trim();
-  const title = t(
-    "seo.hubTitle",
-    "{vehicle} — Prices & Listings in Sri Lanka | {site}",
-    { vehicle, site: SITE },
-  );
+  const title = t("seo.hubTitle", "{vehicle} — Prices & Listings in Sri Lanka | {site}", { vehicle, site: SITE });
   const description = insight
     ? t(
         "seo.hubListingsDesc",
         "{count} {vehicle} listings in Sri Lanka. Average price {avg}, median {median}. Browse live market data on Motormila.",
-        {
-          count: insight.total,
-          vehicle,
-          avg: formatPrice(insight.avg_price_lkr),
-          median: formatPrice(insight.median_price_lkr),
-        },
+        { count: insight.total, vehicle, avg: formatPrice(insight.avg_price_lkr), median: formatPrice(insight.median_price_lkr) },
       )
     : t(
         "seo.hubBrowseDesc",
@@ -142,7 +140,6 @@ export default function MakeModelHub() {
 
   useEffect(() => {
     document.title = title;
-
     const setMeta = (name: string, content: string) => {
       let tag = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
       if (!tag) {
@@ -152,7 +149,6 @@ export default function MakeModelHub() {
       }
       tag.setAttribute("content", content);
     };
-
     const setProperty = (property: string, content: string) => {
       let tag = document.head.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
       if (!tag) {
@@ -162,7 +158,6 @@ export default function MakeModelHub() {
       }
       tag.setAttribute("content", content);
     };
-
     // Canonical + JSON-LD owned by global RouteMeta (id motormila-jsonld) —
     // page-level writes removed to avoid last-write-wins collision.
     const pathname = yearOk
@@ -178,8 +173,7 @@ export default function MakeModelHub() {
 
   const isPending = insightQuery.isPending;
   const isError = insightQuery.isError && !insightQuery.data;
-
-  const recentListings = listingsQuery.data?.listings?.slice(0, 4) ?? [];
+  const recentListings = listingsQuery.data?.listings ?? [];
 
   // Definitive "this make/model does not exist": the insight answered with no
   // rows, no districts and the listing query settled empty too. A pending query
@@ -216,230 +210,216 @@ export default function MakeModelHub() {
       }));
   }, [scatterQuery.data]);
 
-  const stats = [
-    {
-      label: t("hub.liveListings", "Live listings"),
-      value: <CountValue value={insight ? insight.total : null} />,
-      note: t("hub.listingsTracked", "{vehicle} listings tracked now", { vehicle }),
-    },
-    {
-      label: t("hub.avgPrice", "Average price"),
-      value: <LkrValue value={insight?.avg_price_lkr ?? null} />,
-      note: t("hub.avgNote", "Mean across priced listings"),
-    },
-    {
-      label: t("hub.medianPrice", "Median price"),
-      value: <LkrValue value={insight?.median_price_lkr ?? null} />,
-      note: t("hub.medianNote", "Midpoint of priced listings"),
-    },
+  const yearBuckets = useMemo(
+    () =>
+      (historyQuery.data?.cross_section_by_yom ?? [])
+        .filter((b) => b.median_price_lkr != null && b.listing_count > 0)
+        .sort((a, b) => b.yom - a.yom),
+    [historyQuery.data],
+  );
+  const yearRows = yearBuckets.map((b) => ({
+    key: String(b.yom),
+    label: String(b.yom),
+    value: Number(b.median_price_lkr),
+    note: t("trends.districts.ads", "{n} ads", { n: b.listing_count.toLocaleString("en-US") }),
+    to: `/cars/${encodeURIComponent(makeSlug)}/${encodeURIComponent(modelSlug)}/${b.yom}`,
+    highlight: yearOk && b.yom === yearFilter,
+  }));
+  const chipYears = yearBuckets.slice(0, 7).map((b) => b.yom);
+  const modelBase = `/cars/${encodeURIComponent(makeSlug)}/${encodeURIComponent(modelSlug)}`;
+
+  const heroStats = [
+    ...(insight
+      ? [{ label: t("hub.liveListings", "Live listings"), value: insight.total.toLocaleString("en-US"), hint: t("makeHub.statHint.ads", "Public ads, scanned daily") }]
+      : []),
+    ...(insight?.median_price_lkr != null
+      ? [{ label: t("hub.medianPrice", "Median price"), value: formatPriceLkrMillions(insight.median_price_lkr), hint: t("makeHub.statHint.median", "Asking price, middle ad") }]
+      : []),
+    ...(insight?.avg_price_lkr != null
+      ? [{ label: t("hub.avgPrice", "Average price"), value: formatPriceLkrMillions(insight.avg_price_lkr), hint: t("makeHub.statHint.avg", "Asking price, mean") }]
+      : []),
   ];
+
   const q = `make=${encodeURIComponent(canonicalMake)}&model=${encodeURIComponent(canonicalModel)}`;
-  const actions = [
+  const sections = [
+    ...(yearRows.length > 1 ? [{ id: "years", label: t("hub.tab.years", "By year") }] : []),
+    { id: "mileage", label: t("hub.tab.mileage", "Mileage") },
+    { id: "history", label: t("hub.tab.history", "History") },
+    ...(insight?.top_districts?.length ? [{ id: "districts", label: t("hub.tab.districts", "Districts") }] : []),
+    ...(recentListings.length ? [{ id: "for-sale", label: t("hub.tab.forSale", "For sale") }] : []),
+    { id: "faq", label: t("hub.tab.faq", "Questions") },
+  ];
+  const faq = [
     {
-      icon: BarChart2,
-      title: t("hub.browseAll", "Browse all {vehicle} listings", { vehicle }),
-      body: t("hub.browseAllDesc", "See every live {vehicle} on the market, with price filters, district drill-down, and deal scoring.", { vehicle }),
-      cta: t("hub.browseListingsCta", "Browse listings"),
-      to: `/?${q}#market`,
-      primary: true,
+      q: t("hub.faq.q1", "What is a fair price for a {vehicle}?", { vehicle }),
+      a: insight?.median_price_lkr
+        ? t("hub.faq.a1", "The middle asking price right now is {median}. Price depends a lot on year and mileage, so check the by-year figures and the mileage chart above.", {
+            median: formatPrice(insight.median_price_lkr),
+          })
+        : t("hub.faq.a1b", "Price depends a lot on year and mileage. Open a listing to see its Price check against similar cars."),
     },
     {
-      icon: TrendingUp,
-      title: t("hub.priceHistory", "Price history"),
-      body: t("hub.priceTrendsDesc", "Track how {vehicle} prices have moved month-over-month in Sri Lanka.", { vehicle }),
-      cta: t("hub.viewPriceTrends", "View price trends"),
-      to: `/trends?${q}`,
-      primary: false,
+      q: t("hub.faq.q2", "Are these sale prices?"),
+      a: t("hub.faq.a2", "No. They are asking prices from public ads. Cars often sell for less, so treat each figure as the top of a negotiation."),
     },
     {
-      icon: Car,
-      title: t("hub.marketDepth", "Market depth"),
-      body: t("hub.estimateDesc", "Get a market valuation for a specific {vehicle} using live comparable data.", { vehicle }),
-      cta: t("hub.estimateCta", "Estimate price"),
-      to: `/estimate?${q}`,
-      primary: false,
+      q: t("hub.faq.q3", "Does the year of manufacture matter?"),
+      a: t("hub.faq.a3", "Yes. Each year has its own price in the By year section. Pick a year at the top of the page to filter the ads too."),
     },
   ];
 
   return (
-    <PageCanvas ambient="none">
-      <PageHeader
-        eyebrow={t("hub.eyebrow", "Make · model hub")}
-        eyebrowIcon={Car}
-        title={isPending ? vehicleLabel : vehicle}
-        description={
-          <>
-            {t("hub.description", "Live prices, district demand, and inventory for {vehicle} in Sri Lanka.", {
-              vehicle,
-            })}{" "}
-            <Link
-              to={`/cars/${encodeURIComponent(makeSlug)}`}
-              className="font-semibold text-primary underline-offset-2 hover:underline"
-            >
-              {t("hub.allMakeModels", "All {make} models", { make: canonicalMake })}
-            </Link>
-          </>
+    <ReportLayout
+      sections={sections}
+      hero={
+        <PageHero
+          variant="photo"
+          image={visuals.priceIntelligenceBg}
+          imagePosition="60% 50%"
+          eyebrow={t("hub.eyebrow", "Make · model hub")}
+          title={isPending ? vehicleLabel : yearOk ? `${vehicle} ${yearFilter}` : vehicle}
+          accent={t("hub.heroAccent", "prices in Sri Lanka.")}
+          body={
+            <>
+              {t("hub.description", "Live prices, district demand, and inventory for {vehicle} in Sri Lanka.", { vehicle })}{" "}
+              <Link to={`/cars/${encodeURIComponent(makeSlug)}`} className="font-semibold text-white underline underline-offset-4 hover:opacity-80">
+                {t("hub.allMakeModels", "All {make} models", { make: canonicalMake })}
+              </Link>
+            </>
+          }
+          stats={heroStats}
+          caption={t("hub.caption", "Colombo, late afternoon. Every figure here comes from a public ad.")}
+          actions={
+            <Button asChild size="lg">
+              <Link to={`/?${q}#market`}>
+                {t("hub.browseAll", "Browse all {vehicle} listings", { vehicle })} <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          }
+        >
+          {chipYears.length > 0 ? (
+            <nav className="hub-chips" aria-label={t("hub.yearNav", "Year of manufacture")}>
+              <Link to={modelBase} className="hub-chip" aria-current={!yearOk ? "true" : undefined}>
+                {t("hub.allYears", "All years")}
+              </Link>
+              {chipYears.map((y) => (
+                <Link key={y} to={`${modelBase}/${y}`} className="hub-chip num" aria-current={yearOk && y === yearFilter ? "true" : undefined}>
+                  {y}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+        </PageHero>
+      }
+    >
+      {isError ? (
+        <PageSection>
+          <ErrorState
+            title={t("hub.loadErrorTitle", "Market data didn't load")}
+            body={t("hub.loadError", "Could not load market data for this vehicle. Try browsing listings directly.")}
+            onRetry={() => void insightQuery.refetch()}
+          />
+        </PageSection>
+      ) : null}
+
+      {yearRows.length > 1 ? (
+        <PageSection
+          id="years"
+          eyebrow={t("hub.tab.years", "By year")}
+          title={t("hub.priceByYear", "Price by year of manufacture")}
+          description={t("hub.priceByYearBody", "Median asking price for each year. Pick a year to see only those ads.")}
+        >
+          <PriceBars
+            title={t("hub.priceByYearCard", "{vehicle}, median asking price by year", { vehicle })}
+            subtitle={t("makeHub.priceByModelSub", "Live ads · all years")}
+            rows={yearRows}
+            valueLabel={t("hub.medianPrice", "Median price")}
+            noteLabel={t("makeHub.adsCol", "Ads")}
+          />
+        </PageSection>
+      ) : null}
+
+      <PageSection
+        id="mileage"
+        tone="surface"
+        eyebrow={t("hub.mileageScatterEyebrow", "Mileage vs. price")}
+        title={t("hub.mileageScatterTitle", "{vehicle}: mileage vs. asking price", { vehicle })}
+      >
+        <Suspense fallback={<Skeleton className="h-80 w-full rounded-[1.25rem]" />}>
+          <MileagePriceScatter
+            points={scatterPoints}
+            title={t("hub.mileageScatterCard", "{vehicle} — mileage vs. price", { vehicle })}
+            isLoading={scatterQuery.isPending}
+            isError={scatterQuery.isError}
+            onRetry={() => void scatterQuery.refetch()}
+          />
+        </Suspense>
+      </PageSection>
+
+      <PageSection
+        id="history"
+        eyebrow={t("hub.priceHistory", "Price history")}
+        title={t("hub.historyTitle", "Which way are prices moving?")}
+        actions={
+          <Button asChild variant="secondary" size="sm">
+            <Link to={`/trends?${q}`}>{t("hub.viewPriceTrends", "View price trends")}</Link>
+          </Button>
         }
-      />
-
-      <PageBody className="space-y-14 pt-0 lg:space-y-20 lg:pt-0">
-        <m.section variants={revealItem} aria-labelledby="hub-snapshot">
-          <div className="mb-4 flex items-center gap-2">
-            <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
-            <h2 id="hub-snapshot" className="text-footnote font-semibold text-label-2">
-              {t("hub.snapshot", "Market snapshot")}
-            </h2>
-          </div>
-          {isError ? (
-            <Card padding="none">
-              <ErrorState
-                title={t("hub.loadErrorTitle", "Market data didn't load")}
-                body={t("hub.loadError", "Could not load market data for this vehicle. Try browsing listings directly.")}
-                onRetry={() => void insightQuery.refetch()}
-              />
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {stats.map((card) => (
-                <StatTile key={card.label} label={card.label} value={card.value} hint={card.note} loading={isPending} />
-              ))}
-            </div>
-          )}
-          <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-            <Suspense
-              fallback={
-                <Card padding="md">
-                  <Skeleton className="h-64 sm:h-72" />
-                </Card>
-              }
-            >
-              <ModelTrendPanel make={makeParam} model={modelParam} displayMake={makeDisplay} displayModel={modelDisplay} />
-            </Suspense>
-            <BuyOrWaitCard make={makeParam} model={modelParam} displayMake={makeDisplay} displayModel={modelDisplay} />
-          </div>
-        </m.section>
-
-        {(isPending || (insight && insight.top_districts.length > 0)) && (
-          <m.section variants={revealItem}>
-            <SectionHeading eyebrow={t("hub.geography", "Geography")} title={t("hub.topDistricts", "Top districts")} />
-            {isPending ? (
-              <HubTileSkeleton />
-            ) : (
-              <HubTileGrid>
-                {insight!.top_districts.map((entry, i) => (
-                  <HubLinkTile
-                    key={entry.district}
-                    index={i}
-                    to={`/locations/${encodeURIComponent(slugifyHubSegment(entry.district))}`}
-                    title={entry.district}
-                    meta={
-                      <Badge variant="neutral" className="tabular-nums">
-                        {entry.count}{" "}
-                        {entry.count !== 1 ? t("common.listings", "listings") : t("common.listing", "listing")}
-                      </Badge>
-                    }
-                    value={
-                      entry.avg_price_lkr != null ? (
-                        <>
-                          {formatPrice(entry.avg_price_lkr)}
-                          <span className="ml-1.5 text-caption font-normal text-label-2">{t("hub.avgShort", "avg")}</span>
-                        </>
-                      ) : (
-                        t("common.priceNa", "Price N/A")
-                      )
-                    }
-                  />
-                ))}
-              </HubTileGrid>
-            )}
-          </m.section>
-        )}
-
-        <m.div variants={revealItem}>
-          <Suspense
-            fallback={
-              <Card padding="md">
-                <Skeleton className="h-72 sm:h-[21rem]" />
-              </Card>
-            }
-          >
-            <ModelPriceTimeMachine make={makeParam} model={modelParam} displayMake={makeDisplay} displayModel={modelDisplay} />
+      >
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+          <Suspense fallback={<Skeleton className="h-72 w-full rounded-[1.25rem]" />}>
+            <ModelTrendPanel make={makeParam} model={modelParam} displayMake={makeDisplay} displayModel={modelDisplay} />
           </Suspense>
-        </m.div>
+          <BuyOrWaitCard make={makeParam} model={modelParam} displayMake={makeDisplay} displayModel={modelDisplay} />
+        </div>
+      </PageSection>
 
-        <m.section variants={revealItem}>
-          <SectionHeading
-            eyebrow={t("hub.mileageScatterEyebrow", "Mileage vs. price")}
-            title={t("hub.mileageScatterTitle", "{vehicle}: mileage vs. asking price", { vehicle })}
-          />
-          <Suspense
-            fallback={
-              <Card padding="md">
-                <Skeleton className="h-80" />
-              </Card>
-            }
-          >
-            <MileagePriceScatter
-              points={scatterPoints}
-              title={t("hub.mileageScatterCard", "{vehicle} — mileage vs. price", { vehicle })}
-              isLoading={scatterQuery.isPending}
-              isError={scatterQuery.isError}
-              onRetry={() => void scatterQuery.refetch()}
-            />
-          </Suspense>
-        </m.section>
+      {insight && insight.top_districts.length > 0 ? (
+        <PageSection
+          id="districts"
+          tone="surface"
+          eyebrow={t("hub.geography", "Geography")}
+          title={t("hub.topDistricts", "Top districts")}
+          description={t("hub.districtsBody", "Where {vehicle} ads are listed, with each district's average asking price.", { vehicle })}
+        >
+          <DistrictRanking rows={insight.top_districts} label={t("hub.topDistricts", "Top districts")} />
+        </PageSection>
+      ) : null}
 
-        {recentListings.length > 0 && (
-          <m.section variants={revealItem}>
-            <SectionHeading eyebrow={t("makeHub.liveInventory", "Live inventory")} title={t("hub.recent", "Recent listings")} />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {recentListings.map((listing, i) => (
-                <m.div key={listing.id} variants={listItem} custom={i} initial="hidden" animate="show">
-                  <ListingCard listing={listing} />
-                </m.div>
-              ))}
-            </div>
-          </m.section>
-        )}
+      {recentListings.length > 0 ? (
+        <PageSection
+          id="for-sale"
+          eyebrow={t("makeHub.liveInventory", "Live inventory")}
+          title={yearOk ? t("hub.recentYear", "Recent {year} listings", { year: yearFilter }) : t("hub.recent", "Recent listings")}
+          actions={
+            <Button asChild variant="secondary" size="sm">
+              <Link to={`/?${q}#market`}>{t("trends.forSale.all", "See all on sale")}</Link>
+            </Button>
+          }
+        >
+          <ListingRail listings={recentListings} loading={listingsQuery.isPending} label={t("hub.recent", "Recent listings")} />
+        </PageSection>
+      ) : null}
 
-        <m.div variants={revealItem}>
-          <SafetyResearchCard
-            research={safetyQuery.data}
-            isLoading={safetyQuery.isPending}
-            isError={safetyQuery.isError}
-          />
-        </m.div>
-
+      <PageSection tone="surface" eyebrow={t("hub.safetyEyebrow", "Safety")} title={t("hub.safetyTitle", "Safety research")}>
+        <SafetyResearchCard research={safetyQuery.data} isLoading={safetyQuery.isPending} isError={safetyQuery.isError} />
         {/* US NHTSA catalog only when US research exists for this model —
             most Sri Lankan stock is JDM/recon, not US-market. */}
-        {safetyQuery.data?.safety?.available === true && (
-          <m.div variants={revealItem}>
+        {safetyQuery.data?.safety?.available === true ? (
+          <div className="mt-5">
             <NhtsaModelsCard make={makeParam} model={modelParam} />
-          </m.div>
-        )}
+          </div>
+        ) : null}
+      </PageSection>
 
-        <ul className="grid gap-4 lg:grid-cols-3">
-          {actions.map((a, i) => {
-            const Icon = a.icon;
-            return (
-              <m.li key={a.to} variants={listItem} custom={i} initial="hidden" animate="show" className="list-none">
-                <Card padding="md" className="flex h-full flex-col">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-control bg-primary/10 text-primary">
-                    <Icon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <h3 className="mt-4 text-callout font-semibold text-foreground">{a.title}</h3>
-                  <p className="mt-1.5 flex-1 text-footnote text-label-2">{a.body}</p>
-                  <Button asChild variant={a.primary ? "primary" : "secondary"} className="mt-5 w-full">
-                    <Link to={a.to}>
-                      {a.cta} <ArrowRight aria-hidden />
-                    </Link>
-                  </Button>
-                </Card>
-              </m.li>
-            );
-          })}
-        </ul>
-      </PageBody>
-    </PageCanvas>
+      <PageSection id="faq" eyebrow={t("hub.tab.faq", "Questions")} title={t("hub.faqTitle", "About these prices")}>
+        <FaqList items={faq} />
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild variant="secondary">
+            <Link to={`/estimate?${q}`}>{t("hub.estimateCta", "Estimate price")}</Link>
+          </Button>
+        </div>
+      </PageSection>
+    </ReportLayout>
   );
 }

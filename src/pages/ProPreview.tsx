@@ -1,10 +1,7 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Download, Lock, Sparkles } from "lucide-react";
-import { PageCanvas } from "@/components/PageCanvas";
-import { PageBody } from "@/components/PageBody";
-import { CineHeader } from "@/components/CineHeader";
-import { CineFigure, CineSection } from "@/components/CineSection";
+import { PageHero, PageSection } from "@/components/page";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -147,164 +144,157 @@ export default function ProPreview({ sampleLane, gaps, trialCtaTo = "/pricing#ge
   const yearly = PLAN_PRICES.pro.yearly;
 
   return (
-    <PageCanvas ambient="none">
-      <CineHeader
-        eyebrow={t("pro.previewEyebrow", "Pro Preview")}
-        lead={t("proPreview.cine.lead", "Pro workspace")}
-        accent={t("proPreview.cine.accent", "preview.")}
-        body={t(
-          "pro.previewBody",
-          "See the depth of lane drill-downs, district profiles, and export packs before you sign in.",
-        )}
+    <div className="pg-report">
+      <PageHero
+        variant="photo"
         image={visuals.darkGarageSilhouette}
         imagePosition="80% 70%"
-      >
-        <CineFigure
-          label={t("proPreview.cine.priceKicker", "Planned Pro price")}
-          value={
-            <>
-              <span className="sr-only">{formatLkr(monthly)} {t("pricing.tier.free.priceNote", "/mo")}</span>
-              <span aria-hidden>
-                {formatLkr(monthly)}
-                <span className="ml-1.5 align-baseline font-sans text-body font-medium tracking-normal text-white/60">
-                  {t("pricing.tier.free.priceNote", "/mo")}
+        eyebrow={t("pro.previewEyebrow", "Pro Preview")}
+        title={t("proPreview.cine.lead", "Pro workspace")}
+        accent={t("proPreview.cine.accent", "preview.")}
+        body={t("pro.previewBody", "See the depth of lane drill-downs, district profiles, and export packs before you sign in.")}
+        caption={t("proPreview.caption", "A dealer office at night. Pro is planned, and free during beta.")}
+        stats={[
+          {
+            label: t("proPreview.cine.priceKicker", "Planned Pro price"),
+            value: (
+              <>
+                <span className="sr-only">
+                  {formatLkr(monthly)} {t("pricing.tier.free.priceNote", "/mo")}
                 </span>
-              </span>
-            </>
-          }
-          caption={t("proPreview.cine.priceCaption", "Or {yearly} a year, two months free. Free during beta, and we'll email you before it starts.", {
-            yearly: formatLkr(yearly),
-          })}
-        />
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Button asChild size="lg">
-            <Link to={trialCtaTo}>
-              <Sparkles aria-hidden /> {t("shell.pro.notify", "Notify me")}
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="secondary">
-            <Link to="/pricing">{t("pro.seePricing", "See pricing")}</Link>
-          </Button>
-        </div>
-      </CineHeader>
+                <span aria-hidden>
+                  {formatLkr(monthly)}
+                  <span className="ml-1 text-body font-medium opacity-70">{t("pricing.tier.free.priceNote", "/mo")}</span>
+                </span>
+              </>
+            ),
+            hint: t("proPreview.cine.priceCaption", "Or {yearly} a year, two months free. Free during beta, and we'll email you before it starts.", {
+              yearly: formatLkr(yearly),
+            }),
+          },
+        ]}
+        actions={
+          <>
+            <Button asChild size="lg">
+              <Link to={trialCtaTo}>
+                <Sparkles aria-hidden /> {t("shell.pro.notify", "Notify me")}
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link to="/pricing">{t("pro.seePricing", "See pricing")}</Link>
+            </Button>
+          </>
+        }
+      />
 
-      <PageBody className="space-y-14 pb-20 pt-8 lg:space-y-20 lg:pt-12">
-        {/* 01 — the one unlocked item: a sample lane as Pro shows it */}
-        <CineSection
-          index="01"
-          id="pro-preview-lane"
-          title={t("acct.proPreview.sampleLane", "Sample lane")}
-          body={t("proPreview.cine.laneBody", "One make-and-model lane, the way Pro shows every lane.")}
-        >
-          <div className="cine-panel theme-dark p-6 text-foreground sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-callout font-semibold text-white">{laneState === "loading" ? "\u00a0" : lane.name}</p>
-              {laneState === "live" ? (
-                <Badge variant="success" className="content-in">
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-deal-good" />
-                  {t("acct.proPreview.liveSample", "Live sample")}
-                </Badge>
-              ) : laneState === "example" ? (
-                <Badge variant="neutral" className="content-in">{t("acct.proPreview.example", "Example")}</Badge>
-              ) : null}
-            </div>
-            {laneState === "loading" ? (
-              <div className="mt-6 space-y-3" aria-busy="true">
-                <Skeleton shape="text" className="h-10 w-48 bg-foreground/10" />
-                <Skeleton shape="text" className="h-4 w-4/5 bg-foreground/10" />
-              </div>
-            ) : (
-              <div className="content-in">
-                <dl className="mt-6 grid grid-cols-2 gap-5 border-t border-foreground/10 pt-5 sm:grid-cols-3 sm:gap-6">
-                  <div className="col-span-2 sm:col-span-1">
-                    <dt className="text-caption text-white/55">{t("acct.proPreview.colMedian", "Median")}</dt>
-                    <dd className="cine-card__price mt-1.5 text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-none text-white">{lane.median}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-caption text-white/55">{t("acct.proPreview.colListings", "Listings")}</dt>
-                    <dd className="cine-card__price mt-1.5 text-title2 leading-none text-white">
-                      <AnimatedNumber value={lane.listings} />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-caption text-white/55">{t("acct.proPreview.colArea", "Top area")}</dt>
-                    <dd className="mt-1.5 text-title3 font-semibold leading-tight text-white">{lane.district}</dd>
-                  </div>
-                </dl>
-                <p className="mt-6 max-w-2xl text-footnote leading-relaxed text-white/70">
-                  {t(
-                    "acct.proPreview.showing",
-                    "Showing {visible} of {total} {name} listings in {district}. The full lane, district splits and history unlock with Pro.",
-                    { visible: String(lane.visibleCount), total: String(lane.listings), name: lane.name, district: lane.district },
-                  )}
-                </p>
-              </div>
-            )}
+      {/* Signature: the one unlocked item, a sample lane exactly as Pro shows every lane. */}
+      <PageSection
+        id="pro-preview-lane"
+        eyebrow={t("proPreview.eyebrow.open", "Open")}
+        title={t("acct.proPreview.sampleLane", "Sample lane")}
+        description={t("proPreview.cine.laneBody", "One make-and-model lane, the way Pro shows every lane.")}
+      >
+        <div className="pg-card p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-callout font-semibold text-foreground">{laneState === "loading" ? " " : lane.name}</p>
+            {laneState === "live" ? (
+              <Badge variant="success">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-deal-good" />
+                {t("acct.proPreview.liveSample", "Live sample")}
+              </Badge>
+            ) : laneState === "example" ? (
+              <Badge variant="neutral">{t("acct.proPreview.example", "Example")}</Badge>
+            ) : null}
           </div>
-        </CineSection>
-
-        {/* 02 — the three views that stay locked until Pro */}
-        <CineSection
-          index="02"
-          id="pro-preview-locked"
-          title={t("proPreview.cine.lockedTitle", "Locked until Pro")}
-          body={t("proPreview.cine.lockedBody", "Three deeper views that open when Pro launches.")}
-        >
-          <ul className="grid gap-3 md:grid-cols-3">
-            {gapCards.slice(0, 3).map((gap, i) => (
-              <li
-                key={gap.title}
-                className="cine-rise flex h-full list-none flex-col justify-between gap-6 rounded-card border border-border bg-card p-5"
-                style={{ "--i": i } as CSSProperties}
-              >
-                <div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-caption font-semibold tabular-nums text-primary">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="text-right text-caption font-semibold text-label-2">{gap.meta}</span>
-                  </div>
-                  <h3 className="mt-3 text-callout font-semibold text-foreground">{gap.title}</h3>
-                  <p className="mt-1.5 text-footnote leading-relaxed text-label-2">{gap.body}</p>
+          {laneState === "loading" ? (
+            <div className="mt-6 space-y-3" aria-busy="true">
+              <Skeleton shape="text" className="h-10 w-48" />
+              <Skeleton shape="text" className="h-4 w-4/5" />
+            </div>
+          ) : (
+            <div>
+              <dl className="mt-6 grid grid-cols-2 gap-5 border-t border-border pt-5 sm:grid-cols-3 sm:gap-6">
+                <div className="col-span-2 sm:col-span-1">
+                  <dt className="text-caption text-muted-foreground">{t("acct.proPreview.colMedian", "Median")}</dt>
+                  <dd className="num mt-1.5 font-display text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] font-semibold leading-none text-foreground">{lane.median}</dd>
                 </div>
-                <LockTag />
+                <div>
+                  <dt className="text-caption text-muted-foreground">{t("acct.proPreview.colListings", "Listings")}</dt>
+                  <dd className="num mt-1.5 font-display text-title2 font-semibold leading-none text-foreground">
+                    <AnimatedNumber value={lane.listings} />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-caption text-muted-foreground">{t("acct.proPreview.colArea", "Top area")}</dt>
+                  <dd className="mt-1.5 text-title3 font-semibold leading-tight text-foreground">{lane.district}</dd>
+                </div>
+              </dl>
+              <p className="mt-6 max-w-2xl text-footnote leading-relaxed text-muted-foreground">
+                {t(
+                  "acct.proPreview.showing",
+                  "Showing {visible} of {total} {name} listings in {district}. The full lane, district splits and history unlock with Pro.",
+                  { visible: String(lane.visibleCount), total: String(lane.listings), name: lane.name, district: lane.district },
+                )}
+              </p>
+            </div>
+          )}
+        </div>
+      </PageSection>
+
+      <PageSection
+        id="pro-preview-locked"
+        tone="surface"
+        eyebrow={t("proPreview.eyebrow.locked", "Locked")}
+        title={t("proPreview.cine.lockedTitle", "Locked until Pro")}
+        description={t("proPreview.cine.lockedBody", "Three deeper views that open when Pro launches.")}
+      >
+        <ul className="grid gap-4 md:grid-cols-3">
+          {gapCards.slice(0, 3).map((gap, i) => (
+            <li key={gap.title} className="pg-card flex h-full list-none flex-col justify-between gap-6 p-5">
+              <div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="num text-caption font-semibold text-primary">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="text-right text-caption font-semibold text-muted-foreground">{gap.meta}</span>
+                </div>
+                <h3 className="mt-3 text-callout font-semibold text-foreground">{gap.title}</h3>
+                <p className="mt-1.5 text-footnote leading-relaxed text-muted-foreground">{gap.body}</p>
+              </div>
+              <LockTag />
+            </li>
+          ))}
+        </ul>
+      </PageSection>
+
+      <PageSection id="pro-preview-unlocks" eyebrow={t("proPreview.eyebrow.unlocks", "Included")} title={t("acct.proPreview.unlocksTitle", "What Pro unlocks")}>
+        <div className="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
+          <ul className="border-y border-border">
+            {unlocks.map((item) => (
+              <li key={item} className="flex items-start gap-3 border-b border-border py-3.5 text-body text-foreground last:border-b-0">
+                <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                {item}
               </li>
             ))}
           </ul>
-        </CineSection>
-
-        {/* 03 — everything Pro unlocks + the report formats */}
-        <CineSection index="03" id="pro-preview-unlocks" title={t("acct.proPreview.unlocksTitle", "What Pro unlocks")}>
-          <div className="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
-            <ul className="cine-list border-y border-border">
-              {unlocks.map((item) => (
-                <li key={item} className="flex items-start gap-3 py-3.5 text-body text-label-1">
-                  <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  {item}
+          <div>
+            <h3 className="lp-subhead">{t("acct.proPreview.reportFormats", "Report formats")}</h3>
+            <ul className="mt-3 border-y border-border">
+              {reports.map((r) => (
+                <li key={r} className="flex h-12 items-center justify-between border-b border-border text-body text-foreground last:border-b-0">
+                  <span>{r}</span>
+                  <Download aria-hidden className="h-4 w-4 text-muted-foreground" />
                 </li>
               ))}
             </ul>
-            <div>
-              <h3 className="cine-eyebrow text-label-2">{t("acct.proPreview.reportFormats", "Report formats")}</h3>
-              <ul className="cine-list mt-3 border-y border-border">
-                {reports.map((r) => (
-                  <li key={r} className="flex h-12 items-center justify-between text-body text-label-1">
-                    <span>{r}</span>
-                    <Download aria-hidden className="h-4 w-4 text-label-3" />
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
-        </CineSection>
+        </div>
+      </PageSection>
 
-        {/* Close: one clear next step */}
-        <div className="cine-panel theme-dark flex flex-col gap-6 p-6 text-foreground sm:p-8 md:flex-row md:items-end md:justify-between">
+      {/* Close: one clear next step */}
+      <PageSection tone="surface">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-xl">
-            <h2 className="cine-display text-[clamp(1.5rem,1.2rem+1vw,2.25rem)] text-white">
-              {t("shell.pricing.ctaTitle", "Get an email when Pro launches.")}
-            </h2>
-            <p className="mt-3 text-footnote text-white/70">
-              {t("shell.pro.previewNote", "Pro is coming soon. MotorMila is free during beta.")}
-            </p>
+            <h2 className="pg-section__title">{t("shell.pricing.ctaTitle", "Get an email when Pro launches.")}</h2>
+            <p className="mt-3 text-footnote text-muted-foreground">{t("shell.pro.previewNote", "Pro is coming soon. MotorMila is free during beta.")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Button asChild size="lg">
@@ -312,16 +302,12 @@ export default function ProPreview({ sampleLane, gaps, trialCtaTo = "/pricing#ge
                 <Sparkles aria-hidden /> {t("shell.pro.notify", "Notify me")}
               </Link>
             </Button>
-            <Link
-              to="/pricing"
-              className="group inline-flex items-center gap-1.5 text-footnote font-semibold text-white/80 no-underline hover:text-white"
-            >
-              {t("pro.seePricing", "See pricing")}
-              <ArrowRight aria-hidden className="cine-row__arrow h-3.5 w-3.5" />
+            <Link to="/pricing" className="lp-inline-link">
+              {t("pro.seePricing", "See pricing")} <ArrowRight aria-hidden className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
-      </PageBody>
-    </PageCanvas>
+      </PageSection>
+    </div>
   );
 }

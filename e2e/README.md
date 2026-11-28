@@ -57,7 +57,7 @@ Rs 11,500,000; 3 = 2018 Prius; 12 = 2018 Vitz). Specs reference these via
 | file                     | covers |
 | ------------------------ | ------ |
 | `home.e2e.ts`            | home renders seeded inventory with no runtime errors; search filters the feed; make/model deep link |
-| `listing.e2e.ts`         | open a listing from the feed; asking price + "Typical asking price" fair-value section; direct link |
+| `listing.e2e.ts`         | open a listing from the feed; asking price + "Price check" report block (range bar, comps); direct link |
 | `hubs.e2e.ts`            | `/cars/toyota/prius` model hub (market snapshot, recent listings); link to `/cars/toyota` |
 | `compare.e2e.ts`         | empty state; `/compare/1-vs-12`; pin two listings from detail pages then open `/compare` |
 | `auth-and-errors.e2e.ts` | `/sign-in` form + client-side validation; `/login` redirect; 404 page and its link home |

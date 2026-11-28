@@ -209,6 +209,10 @@ _lock = threading.Lock()
 _activated = False
 _primary_url: str | None = None
 _consecutive_failures = 0
+# Consecutive successful Neon probes while failed over. Failback waits for
+# SQLITE_FAILOVER_FAILBACK_PROBES (default 3) in a row, so a flapping
+# connection does not bounce traffic between the two stores every tick.
+_healthy_primary_probes = 0
 _active_source_url: str | None = None
 _active_source_version: tuple[str | None, int | None] | None = None
 
@@ -240,6 +244,14 @@ def failover_enabled() -> bool:
 def failover_active() -> bool:
     """True while the API is serving from the downloaded SQLite dump."""
     return _activated
+
+
+def _failback_probes_required() -> int:
+    raw = os.getenv("SQLITE_FAILOVER_FAILBACK_PROBES", "3").strip()
+    try:
+        return max(1, int(raw))
+    except ValueError:
+        return 3
 
 
 def _check_interval_seconds() -> int:
@@ -391,8 +403,9 @@ def _drop_wal_sidecars(dest: Path) -> None:
 
 def activate_sqlite_file(db_path: Path) -> None:
     db_session.reattach_engines(f"sqlite:///{db_path.resolve()}")
-    global _activated
+    global _activated, _healthy_primary_probes
     _activated = True
+    _healthy_primary_probes = 0
     logger.info("sqlite_failover_activated", path=str(db_path.resolve()))
 
 
@@ -611,7 +624,7 @@ def maybe_activate_sqlite_failover() -> bool:
 
 def _tick_once() -> None:
     """One monitor pass: fail over when Neon is down, fail back when it recovers."""
-    global _activated
+    global _activated, _healthy_primary_probes
     if not failover_enabled():
         return
     if _current_url().startswith("sqlite") and not _activated:
@@ -620,9 +633,20 @@ def _tick_once() -> None:
     with _lock:
         if _activated:
             primary = _primary_url
-            if primary and _probe_url(primary):
+            healthy = bool(primary) and _probe_url(primary)
+            _healthy_primary_probes = _healthy_primary_probes + 1 if healthy else 0
+            required = _failback_probes_required()
+            if healthy and _healthy_primary_probes < required:
+                logger.info(
+                    "sqlite_failover_failback_pending",
+                    healthy_probes=_healthy_primary_probes,
+                    required=required,
+                )
+                return
+            if healthy:
                 db_session.reattach_engines(primary)
                 _activated = False
+                _healthy_primary_probes = 0
                 try:
                     from app.core.db_guard import breaker
 

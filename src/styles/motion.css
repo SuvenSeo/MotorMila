@@ -5,17 +5,19 @@
    ========================================================================== */
 
 /* ── Route View Transition: overlapping cross-fade + 8px rise ──────────── */
+/* Old page eases out fast; the new one rises 12px and settles on the soft
+   spring (premium-motion.css), overlapping so there is never a blank frame. */
 html[data-route-vt]::view-transition-old(root) {
-  animation: vt-route-out var(--dur-short) var(--ease-accelerate) both;
+  animation: vt-route-out 200ms var(--ease-accelerate) both;
 }
 html[data-route-vt]::view-transition-new(root) {
-  animation: vt-route-in var(--dur-medium) var(--ease-decelerate) both;
+  animation: vt-route-in 520ms var(--ease-spring-soft, var(--ease-decelerate)) both;
 }
 @keyframes vt-route-out {
-  to { opacity: 0; }
+  to { opacity: 0; transform: scale(0.995); }
 }
 @keyframes vt-route-in {
-  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
 }
 
 /* Back/forward restore (lib/scrollMemory): cards around the landing spot
@@ -26,7 +28,7 @@ html[data-route-vt]::view-transition-new(root) {
 }
 
 /* Chrome that persists across routes holds still (no cross-fade flicker). */
-.site-nav-header { view-transition-name: site-nav; }
+.mm-header { view-transition-name: site-nav; }
 .bottom-nav { view-transition-name: bottom-nav; }
 ::view-transition-group(site-nav),
 ::view-transition-group(bottom-nav) {
@@ -75,7 +77,7 @@ html[data-route-vt]::view-transition-new(root) {
 @media (pointer: coarse) {
   .tap-44::after,
   .nav-control::after,
-  .site-nav__brand-link::after {
+  .mm-header__brand::after {
     content: "";
     position: absolute;
     top: min(0px, calc((100% - 44px) / 2));

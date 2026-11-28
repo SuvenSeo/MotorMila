@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import { visuals } from "@/lib/visualAssets";
 import { useQuery } from "@tanstack/react-query";
 import { m } from "motion/react";
 import { ArrowLeft, Landmark, Lightbulb, ListChecks, Radio, Sparkles } from "lucide-react";
@@ -72,16 +73,17 @@ function GuideBody({ guide: sourceGuide }: { guide: PulseSourceGuide }) {
 
   return (
     <PageCanvas ambient="none">
-      <div className="layout-shell pt-6 sm:pt-8">
-        <Button asChild variant="tertiary" size="sm" className="-ml-3">
-          <Link to="/official-pulse">
-            <ArrowLeft aria-hidden />
-            {t("pulse.eyebrow", "Official pulse")}
-          </Link>
-        </Button>
-      </div>
       <PageHeader
-        className="pt-3 sm:pt-4"
+        image={visuals.pageHomeHeroNight}
+        imagePosition="62% 60%"
+        actions={
+          <Button asChild variant="secondary" size="sm">
+            <Link to="/official-pulse">
+              <ArrowLeft aria-hidden />
+              {t("pulse.eyebrow", "Official pulse")}
+            </Link>
+          </Button>
+        }
         eyebrow={`${labelPulseSource(guide.source, t)} · ${guide.shortLabel}`}
         eyebrowIcon={Landmark}
         title={`${guide.title}.`}

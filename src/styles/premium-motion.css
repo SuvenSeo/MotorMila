@@ -1,0 +1,234 @@
+/* ============================================================================
+   Premium motion layer (2026-11-28)
+   One feel across the site, modelled on iOS: real spring curves for things
+   you touch, a soft critically-damped curve for things that move into place,
+   scroll-linked depth driven by the browser's scroll timeline (compositor
+   only, no JS on scroll), and nothing ever left invisible waiting for a
+   timer. Everything here sits behind prefers-reduced-motion: no-preference
+   and is skipped in low-data mode.
+   Unlayered on purpose: it refines the @layer components rules.
+   ========================================================================== */
+
+:root {
+  /* Snappy spring, ~5% overshoot, 700ms tail (press release, pills, chips). */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  /* Soft spring, settles without visible overshoot (panels, reveals, hero). */
+  --ease-spring-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-spring: 700ms;
+  --dur-spring-soft: 800ms;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, 0.0268, 0.0955, 0.1906, 0.2999, 0.4138, 0.5252, 0.6291, 0.7224, 0.8034, 0.8714, 0.9267, 0.97, 1.0026, 1.0258, 1.0411, 1.05, 1.0539, 1.0539, 1.0511, 1.0466, 1.041, 1.0348, 1.0287, 1.0228, 1.0175, 1.0127, 1.0087, 1.0054, 1.0027, 1.0007, 0.9992, 0.9981, 0.9975, 0.9971, 0.9971, 0.9971, 0.9973, 0.9976, 0.9979, 1);
+    --ease-spring-soft: linear(0, 0.0322, 0.1097, 0.2105, 0.3196, 0.4275, 0.528, 0.6181, 0.6964, 0.7627, 0.8177, 0.8625, 0.8983, 0.9264, 0.9481, 0.9646, 0.9768, 0.9858, 0.9921, 0.9965, 0.9994, 1.0013, 1.0023, 1.0028, 1.003, 1.0029, 1.0027, 1.0024, 1.002, 1.0017, 1.0014, 1.0011, 1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.low-data) {
+    /* ── Touch feedback: spring press on every pill, chip and card ───────── */
+    & :is(.mm-search, .mm-signin, .mm-icon-btn, .mm-account, .mm-nav-link, .mm-nav-caret, .home-chip, .mm-link, .hero-show__place, .hero-show__dot, .mm-panel__feature, .home-tool, .mm-menu__search) {
+      transition:
+        scale var(--dur-spring) var(--ease-spring),
+        background-color 200ms var(--ease-standard),
+        border-color 200ms var(--ease-standard),
+        color 200ms var(--ease-standard),
+        box-shadow 300ms var(--ease-standard),
+        translate 500ms var(--ease-spring-soft),
+        opacity 200ms var(--ease-standard);
+    }
+
+    & :is(.mm-search, .mm-signin, .mm-icon-btn, .mm-account, .mm-nav-link, .home-chip, .mm-link, .mm-menu__search, .hero-show__dot):active {
+      scale: 0.95;
+      transition-duration: 120ms, 200ms, 200ms, 200ms, 300ms, 500ms, 200ms;
+      transition-timing-function: var(--ease-standard);
+    }
+
+    & :is(.mm-panel__feature, .home-tool, .hero-show__place):active {
+      scale: 0.98;
+      transition-duration: 140ms;
+      transition-timing-function: var(--ease-standard);
+    }
+
+    /* Hover: cards lift on a soft spring, arrows nudge. */
+    @media (hover: hover) and (pointer: fine) {
+      & .home-tool:hover { translate: 0 -4px; }
+      & .mm-link:hover .mm-link__icon { transform: translateY(-1px) scale(1.06); }
+      & .mm-link__icon { transition: transform 500ms var(--ease-spring), background-color 200ms; }
+      & .mm-signin:hover { scale: 1.03; }
+      & .mm-search:hover { scale: 1.01; }
+      & :is(.mm-signin, .mm-search):hover:active { scale: 0.95; }
+    }
+
+    /* ── Scroll-linked reveals ──────────────────────────────────────────
+       Driven by each block's own position in the viewport (view timeline),
+       not by a timer: a block that is on screen is, by construction, fully
+       shown. Browsers without scroll timelines keep the existing reveal. */
+    @supports (animation-timeline: view()) {
+      & :is(.reveal-section, .mm-reveal, .mm-scroll-reveal) {
+        opacity: 1;
+        transform: none;
+        transition: none;
+        animation: mm-view-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 85%;
+      }
+
+      /* Items inside a section rise on their own, so rows cascade naturally
+         as they enter — a stagger that follows the scroll speed. */
+      & :is(.home-tool, .home-method__step, .home-ledger__list > li) {
+        animation: mm-view-rise-sm linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+    }
+
+    /* ── Home hero ─────────────────────────────────────────────────────
+       One deliberate intro: the copy rises out of a soft blur in sequence.
+       Then, as the page scrolls, the photo sinks (parallax) and the copy
+       drifts up and dims — both on the scroll timeline. */
+    & .home-photo-hero .home-hero__copy > * {
+      animation: mm-hero-rise 1000ms var(--ease-spring-soft) both;
+    }
+    & .home-photo-hero .home-hero__copy > :nth-child(2) { animation-delay: 70ms; }
+    & .home-photo-hero .home-hero__copy > :nth-child(3) { animation-delay: 140ms; }
+    & .home-photo-hero .home-hero__copy > :nth-child(4) { animation-delay: 210ms; }
+    & .home-photo-hero .home-hero__copy > :nth-child(5) { animation-delay: 280ms; }
+    & .home-photo-hero .hero-show__caption { animation: mm-fade-up 900ms var(--ease-spring-soft) 360ms both; }
+    & .home-photo-hero .home-ledger { animation: mm-fade 900ms var(--ease-standard) 420ms both; }
+
+    @supports (animation-timeline: scroll()) {
+      & .home-photo-hero .hero-show__frames {
+        animation: mm-hero-parallax linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 100vh;
+      }
+      & .home-photo-hero__inner {
+        animation: mm-hero-drift linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 85vh;
+      }
+    }
+
+    /* ── Header mega panel: springs open from the pill, fades closed ───── */
+    & .mm-panel {
+      transform-origin: 50% 0;
+      transition:
+        opacity 160ms var(--ease-standard),
+        transform 220ms var(--ease-accelerate),
+        scale 220ms var(--ease-accelerate),
+        visibility 0s linear 220ms;
+    }
+    & .mm-panel:not([data-open="true"]) {
+      opacity: 0;
+      transform: translateY(-6px);
+      scale: 0.97;
+    }
+    & .mm-panel[data-open="true"] {
+      transition:
+        opacity 260ms var(--ease-standard),
+        transform 600ms var(--ease-spring-soft),
+        scale 600ms var(--ease-spring-soft),
+        visibility 0s;
+    }
+
+    /* Sliding hover highlight behind the destinations. */
+    & .mm-nav-hover {
+      transition:
+        translate 520ms var(--ease-spring-soft),
+        width 520ms var(--ease-spring-soft),
+        opacity 200ms var(--ease-standard);
+    }
+
+    /* Pill: the bar breathes a little tighter once the page scrolls. */
+    & .mm-header__bar { transition: background-color 300ms var(--ease-standard), border-color 300ms var(--ease-standard), box-shadow 400ms var(--ease-standard), scale 600ms var(--ease-spring-soft); }
+    & .mm-header[data-solid="true"] .mm-header__bar { scale: 0.985; }
+
+    /* Header slide away / back on phones. */
+    & .mm-header { transition: transform 520ms var(--ease-spring-soft); }
+
+    /* ── Page-level cards and panels settle into place on arrival ──────── */
+    & :is(.cine-panel, .lp-card) {
+      animation: mm-settle 700ms var(--ease-spring-soft) both;
+    }
+  }
+}
+
+/* Closed panel: out of the tab order and hit-testing, after it fades. */
+.mm-panel:not([data-open="true"]) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Hover highlight (markup in SiteHeader; positioned by JS via CSS vars). */
+.mm-header__list { position: relative; }
+
+.mm-nav-hover {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 0;
+  height: 2.25rem;
+  width: var(--mm-hover-w, 0px);
+  translate: var(--mm-hover-x, 0px) -50%;
+  border-radius: 9999px;
+  background: hsl(var(--foreground) / 0.06);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mm-header__list[data-hovering="true"] .mm-nav-hover { opacity: 1; }
+/* First entry: appear in place, then slide between items. */
+.mm-header__list[data-snap="true"] .mm-nav-hover { transition: opacity 200ms var(--ease-standard) !important; }
+.mm-header__item { position: relative; z-index: 1; }
+/* The sliding highlight is the hover state; links keep only the colour change. */
+.mm-nav-link:hover { background: transparent; }
+.mm-nav-link[data-active="true"]:hover { background: hsl(var(--foreground) / 0.07); }
+
+:is(html:has([data-nav-stage="photo"]), html.theme-dark:has([data-nav-stage])) .mm-header[data-solid="false"]:not([data-panel]) .mm-nav-hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+/* ── Keyframes ───────────────────────────────────────────────────────── */
+
+@keyframes mm-view-rise {
+  from { opacity: 0; transform: translate3d(0, 40px, 0) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mm-view-rise-sm {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mm-hero-rise {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); filter: blur(8px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes mm-fade-up {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mm-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mm-hero-parallax {
+  from { transform: none; }
+  to { transform: translate3d(0, 22%, 0) scale(1.04); }
+}
+
+@keyframes mm-hero-drift {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0.2; transform: translate3d(0, -56px, 0); }
+}
+
+@keyframes mm-settle {
+  from { transform: translate3d(0, 12px, 0); }
+  to { transform: none; }
+}

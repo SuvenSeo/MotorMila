@@ -155,6 +155,9 @@ export function ListingImageCarousel({
   // drift is 0 so a photo sits unaltered at rest — the melt only warps
   // mid-transition (source-fidelity rule).
   const [morphFailed, setMorphFailed] = useState(false);
+  // The melt slider draws nothing until its first texture is up; the real
+  // photo stands in over the canvas until then, so the frame is never empty.
+  const [morphReady, setMorphReady] = useState(false);
   const morphMode = isDetail && multi && morph && !morphFailed;
   const [morphJump, setMorphJump] = useState(initialSlide);
   const morphItems = useMemo(
@@ -444,10 +447,25 @@ export function ListingImageCarousel({
                 slide: t("listingImage.slideNumber", "Go to slide {n}"),
               }}
               onIndexChange={setIndex}
-              onTextureError={() => setMorphFailed(true)}
+              onReady={() => setMorphReady(true)}
+              onTextureError={(i) => {
+                if (import.meta.env.DEV) console.warn(`[gallery] morph fell back to the filmstrip (${i === -1 ? "no WebGL engine" : `photo ${i + 1} failed as a texture`})`);
+                setMorphFailed(true);
+              }}
               className="h-full w-full"
             />
           </Suspense>
+        ) : null}
+        {/* Same photo, same cover fit as the canvas, so the hand-over is seamless. */}
+        {morphMode && !morphReady && images[index] ? (
+          <img
+            src={images[index]}
+            alt=""
+            aria-hidden
+            referrerPolicy="no-referrer"
+            decoding="async"
+            className="pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover"
+          />
         ) : null}
         {!morphMode && (
         <>

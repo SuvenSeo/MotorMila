@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { visuals } from "@/lib/visualAssets";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { m } from "motion/react";
@@ -25,11 +26,12 @@ import { FreePlanBanner } from "@/components/FreePlanBanner";
 import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { FREE_PULSE_LIMIT, freePlanText, hasFullPlatformAccess } from "@/lib/planLimits";
 import { safeExternalUrl } from "@/lib/safeExternalUrl";
+import "@/styles/pulse.css";
 
 type SourceFilter = "all" | string;
 
 export default function OfficialPulse() {
-  const { t } = useAppPreferences();
+  const { t, localeTag } = useAppPreferences();
   const { hasProAccess, isAdmin } = useAuth();
   const fullAccess = hasFullPlatformAccess({ hasProAccess, isAdmin });
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
@@ -56,6 +58,25 @@ export default function OfficialPulse() {
   const visibleSignals = fullAccess
     ? filteredSignals
     : filteredSignals.slice(0, FREE_PULSE_LIMIT);
+  // Signals grouped by the day we observed them (newest first): the page reads as a dated record.
+  const timeline = useMemo(() => {
+    const byDay = new Map<string, typeof visibleSignals>();
+    for (const signal of visibleSignals) {
+      const d = new Date(signal.observed_at);
+      const key = Number.isNaN(d.getTime()) ? "unknown" : d.toISOString().slice(0, 10);
+      byDay.set(key, [...(byDay.get(key) ?? []), signal]);
+    }
+    return [...byDay.entries()]
+      .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+      .map(([key, items]) => ({
+        key,
+        items,
+        label:
+          key === "unknown"
+            ? t("pulse.undated", "Undated")
+            : new Date(`${key}T12:00:00`).toLocaleDateString(localeTag, { day: "numeric", month: "short", year: "numeric" }),
+      }));
+  }, [visibleSignals, localeTag, t]);
   const newsItems = newsQuery.data ?? [];
   const pending = signalsQuery.isPending;
 
@@ -72,6 +93,8 @@ export default function OfficialPulse() {
         lead={t("pulse.cine.lead", "Official")}
         accent={t("pulse.cine.accent", "pulse.")}
         body={t("pulse.description", "Government & import market signals, explained in-platform.")}
+        image={visuals.pageHomeHeroNight}
+        imagePosition="62% 60%"
       >
         {headerStats.length ? (
           <dl className="mb-6 grid max-w-md grid-cols-3 gap-4">
@@ -190,11 +213,20 @@ export default function OfficialPulse() {
             </Card>
           ) : (
             <>
-              <ul key={sourceFilter} className="content-in grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {visibleSignals.map((signal, i) => (
-                  <PulseSignalCard key={signal.id} signal={signal} index={i} ctaLabel={t("pulse.openInPlatform", "Open in-platform")} />
+              <div key={sourceFilter} className="pulse-timeline">
+                {timeline.map((group) => (
+                  <section key={group.key} className="pulse-timeline__group" aria-label={group.label}>
+                    <h3 className="pulse-timeline__date">
+                      <time dateTime={group.key}>{group.label}</time>
+                    </h3>
+                    <ul className="pulse-timeline__cards">
+                      {group.items.map((signal, i) => (
+                        <PulseSignalCard key={signal.id} signal={signal} index={i} ctaLabel={t("pulse.openInPlatform", "Open in-platform")} />
+                      ))}
+                    </ul>
+                  </section>
                 ))}
-              </ul>
+              </div>
               {!fullAccess ? (
                 <UpgradePrompt
                   className="mt-6"

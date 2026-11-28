@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { visuals } from "@/lib/visualAssets";
 import { Link } from "react-router-dom";
 import { AnimatePresence, m } from "motion/react";
 import { Bell, BellOff, Plus, RefreshCw, Search } from "lucide-react";
@@ -16,6 +17,8 @@ import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
+import { EmptyPanel } from "@/components/page";
+import "@/styles/best-picks.css";
 import { ErrorState } from "@/components/ui/error-state";
 import { friendlyApiError } from "@/lib/apiErrorText";
 import { PageHeader } from "@/components/ui/page-header";
@@ -172,8 +175,24 @@ function MatchesSection({
   );
 }
 
+/** Starting values for the alert form (the example chips on the empty state). */
+export interface AlertPreset {
+  make?: string;
+  model?: string;
+  district?: string;
+  maxPrice?: number;
+}
+
+const ALERT_EXAMPLES: Array<{ key: string; label: string; preset: AlertPreset }> = [
+  { key: "aqua", label: "Toyota Aqua under Rs 7 Mn in Colombo", preset: { make: "Toyota", model: "Aqua", district: "Colombo", maxPrice: 7_000_000 } },
+  { key: "alto", label: "Suzuki Alto under Rs 5 Mn", preset: { make: "Suzuki", model: "Alto", maxPrice: 5_000_000 } },
+  { key: "kandy", label: "Anything under Rs 3 Mn in Kandy", preset: { district: "Kandy", maxPrice: 3_000_000 } },
+]
+
 interface CreateAlertFormProps {
   open: boolean;
+  /** Fills the form when it changes (a new object each time an example is picked). */
+  preset?: AlertPreset | null;
   onOpenChange: (open: boolean) => void;
   onCreated: () => void;
   token: string;
@@ -193,7 +212,7 @@ interface CreateAlertFormProps {
   }) => Promise<unknown>;
 }
 
-function CreateAlertForm({ open, onOpenChange, onCreated, onCreate, alertCount, fullAccess }: CreateAlertFormProps) {
+function CreateAlertForm({ open, preset, onOpenChange, onCreated, onCreate, alertCount, fullAccess }: CreateAlertFormProps) {
   const { t } = useAppPreferences();
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
@@ -211,6 +230,14 @@ function CreateAlertForm({ open, onOpenChange, onCreated, onCreate, alertCount, 
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const atFreeLimit = !fullAccess && alertCount >= FREE_ALERTS_LIMIT;
+
+  useEffect(() => {
+    if (!preset) return;
+    setMake(preset.make ?? "");
+    setModel(preset.model ?? "");
+    setDistrict(preset.district ?? "");
+    setMaxPrice(preset.maxPrice ? String(preset.maxPrice) : "");
+  }, [preset]);
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
@@ -419,6 +446,7 @@ export default function Alerts() {
     });
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [preset, setPreset] = useState<AlertPreset | null>(null);
   const [matchData, setMatchData] = useState<AlertMatchResponse | null>(null);
   const [matchLoading, setMatchLoading] = useState(false);
   const [matchError, setMatchError] = useState<string | null>(null);
@@ -464,7 +492,8 @@ export default function Alerts() {
   return (
     <PageCanvas ambient="subtle">
       <PageHeader
-        className="max-w-5xl"
+        image={visuals.authNightCity}
+        imagePosition="65% 55%"
         eyebrow={t("alerts.eyebrow", "Market watch")}
         eyebrowIcon={Bell}
         title={t("alerts.title", "Market Alerts")}
@@ -493,6 +522,7 @@ export default function Alerts() {
             <m.div variants={listItem} custom={0}>
               <CreateAlertForm
                 open={createOpen}
+                preset={preset}
                 onOpenChange={setCreateOpen}
                 token={token}
                 onCreated={refresh}
@@ -532,19 +562,37 @@ export default function Alerts() {
             )}
 
             {!loading && !error && alerts.length === 0 && (
-              <Card padding="none">
-                <EmptyState
-                  icon={BellOff}
+              <div>
+                <EmptyPanel
+                  image={visuals.emptyState}
                   title={t("alerts.emptyTitle", "No alerts yet")}
-                  body={t("alerts.empty", "No active alerts. Create one above to get started.")}
+                  body={t("alerts.emptyExamples", "Tell us what you are looking for and we will watch the market. Start from an example, or build your own.")}
                   action={
-                    <Button type="button" onClick={() => setCreateOpen(true)}>
+                    <Button type="button" onClick={() => { setPreset(null); setCreateOpen(true); }}>
                       <Plus aria-hidden />
                       {t("alerts.createFirst", "Create your first alert")}
                     </Button>
                   }
                 />
-              </Card>
+                <div className="mt-5">
+                  <p className="text-caption font-semibold text-muted-foreground">{t("alerts.examples", "Examples")}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {ALERT_EXAMPLES.map((ex) => (
+                      <button
+                        key={ex.key}
+                        type="button"
+                        className="pk-chip"
+                        onClick={() => {
+                          setPreset({ ...ex.preset });
+                          setCreateOpen(true);
+                        }}
+                      >
+                        {t(`alerts.example.${ex.key}`, ex.label)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             )}
 
             {!loading && alerts.length > 0 && (

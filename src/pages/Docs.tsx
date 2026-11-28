@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { visuals } from "@/lib/visualAssets";
 import { m } from "motion/react";
 import { ArrowRight, ArrowUpRight, BookOpen, Radio } from "lucide-react";
 import { DOCS_SECTIONS } from "@/lib/docsContent";
@@ -9,6 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Toc, useScrollSpy } from "@/components/ui/toc";
 import { fadeUp } from "@/lib/motion";
 import { useAppPreferences } from "@/lib/appPreferences";
+import "@/styles/docs.css";
 
 const routeKey = (label: string) => `docs.route.${label.toLowerCase().replace(/[^a-z]+/g, "_")}`;
 
@@ -31,6 +33,8 @@ export default function Docs() {
     <PageCanvas ambient="none">
       <PageHeader
         size="compact"
+        image={visuals.authNightCoast}
+        imagePosition="70% 55%"
         eyebrow={t("docs.eyebrow", "Documentation")}
         eyebrowIcon={BookOpen}
         title={t("docs.title", "Platform docs.")}
@@ -53,7 +57,28 @@ export default function Docs() {
         }
       />
 
-      <div className="layout-shell pb-20">
+      <div className="layout-shell pt-10 lg:pt-14">
+        <p className="pg-eyebrow">{t("docs.index.eyebrow", "Start here")}</p>
+        <h2 className="pg-section__title mt-3">{t("docs.index.title", "Jump to a topic")}</h2>
+        <ul className="docs-index">
+          {sections.map((section, i) => (
+            <li key={section.id}>
+              <a href={`#${section.id}`} className="docs-card">
+                <span className="docs-card__n num" aria-hidden>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="docs-card__title">{section.title}</span>
+                <span className="docs-card__summary">{section.summary}</span>
+                <span className="docs-card__go">
+                  {t("docs.index.read", "Read")} <ArrowRight aria-hidden className="h-3.5 w-3.5" />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="layout-shell pb-20 pt-12 lg:pt-16">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
           <aside className="min-w-0 lg:sticky lg:top-28 lg:self-start">
             {/* Mobile: a horizontal row of jump links. Desktop: scroll-spy list. */}

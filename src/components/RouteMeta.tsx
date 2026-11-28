@@ -388,6 +388,10 @@ export function RouteMeta() {
         title: `Hero Lab — ${SITE}`,
         description: defaultDescription,
       },
+      "/design-system": {
+        title: `Design system — ${SITE}`,
+        description: defaultDescription,
+      },
       "/motormila/admin": {
         title: `Admin — ${SITE}`,
         description: defaultDescription,

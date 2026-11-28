@@ -109,7 +109,9 @@ html.theme-light .theme-dark {
   --font-numeric-stack: var(--font-numeric), "Cal Sans Text Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-.theme-dark {
+/* .theme-photo: full-bleed photo heroes take the dark set in both themes. */
+.theme-dark,
+.theme-photo {
   --shadow-e1: 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 244 230 / 0.05);
   --shadow-e2: 0 10px 28px -6px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 244 230 / 0.06);
   --shadow-e3: 0 28px 72px -12px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 244 230 / 0.07);

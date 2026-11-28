@@ -235,3 +235,266 @@ html.low-data .lp-hero-load { animation: none; }
 .lp-section + .lp-section {
   margin-top: 1.5rem;
 }
+
+/* ============================================================================
+   2026-11 — "price check beside the photos"
+   The title sits on the page (no ink band); photos and the sticky price panel
+   share the first screen on desktop, so asking price, verdict and the source
+   link are visible without scrolling.
+   ========================================================================== */
+
+.lp-page .lp-stage,
+html.theme-light .lp-page .lp-stage {
+  background: transparent;
+}
+
+.lp-page .lp-stage::after { display: none; }
+
+.lp-title {
+  font-size: clamp(2rem, 1.15rem + 2.6vw, 3.25rem);
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+/* Photos in the main column: a steadier 4:3-ish frame next to the panel. */
+@media (min-width: 1024px) {
+  .lp-gallery {
+    --g-h: clamp(340px, 52svh, 480px);
+    --lp-rail-w: clamp(7.5rem, 9vw, 9rem);
+  }
+  .lp-gallery .cine-gallery__frame {
+    width: min(calc(var(--g-h) * 1.5), calc(100% - var(--lp-rail-w) - 1.25rem));
+  }
+  .lp-rail { left: calc(100% + 1.25rem); }
+}
+
+.lp-gallery .cine-gallery__frame {
+  border-color: hsl(var(--border));
+  box-shadow: var(--shadow-e2);
+}
+
+/* Cards: one surface language with the home page (paper card, hairline,
+   resting shadow), a touch more radius. */
+.lp-card {
+  border-radius: var(--radius-sheet);
+  background: hsl(var(--card));
+}
+
+.lp-label {
+  letter-spacing: 0.1em;
+}
+
+/* Desktop price panel: the instrument of the page. A thin verdict-coloured
+   rule along the top ties it to the deal colour without a loud fill. */
+.lp-page aside > :first-child .lp-card {
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-e3);
+}
+
+.lp-page aside > :first-child .lp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, hsl(var(--deal-good)), hsl(var(--primary)));
+  opacity: 0.85;
+}
+
+.lp-price {
+  font-size: clamp(2.5rem, 1.7rem + 2.2vw, 3.5rem);
+  letter-spacing: -0.02em;
+}
+
+.lp-specs > .lp-spec {
+  border-radius: var(--radius-card);
+  background: hsl(var(--card));
+}
+
+@media (min-width: 1024px) {
+  .lp-page aside { top: calc(var(--nav-offset) + 1rem); }
+}
+
+/* Photo rail: when it scrolls, the list fades out at the bottom instead of
+   slicing a thumbnail in half, and the padding lets the last photo scroll
+   clear of the fade. Thumbs snap so a flick never stops mid-photo. */
+.lp-rail [role="group"] {
+  scroll-snap-type: y proximity;
+  scrollbar-width: thin;
+  padding-bottom: 1.25rem;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
+}
+.lp-rail [role="group"] > button { scroll-snap-align: start; }
+
+/* ============================================================================
+   2026-11-28 — Report sections (Price check · Specs · History · Area · Similar)
+   The main column is a Report: sticky tabs, then one block per question a
+   buyer asks. Tokens only, so every piece reads in light and dark.
+   ========================================================================== */
+
+.lp-blocks { display: flex; flex-direction: column; gap: 3.5rem; }
+@media (min-width: 1024px) { .lp-blocks { gap: 4.5rem; } }
+
+.lp-block__head { margin-bottom: 1.25rem; }
+.lp-block__title {
+  font-family: var(--font-display);
+  font-size: var(--text-title2);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: hsl(var(--foreground));
+}
+:root:lang(si) .lp-block__title,
+:root:lang(ta) .lp-block__title { letter-spacing: 0; line-height: 1.25; }
+.lp-block__desc { margin-top: 0.375rem; max-width: 42rem; font-size: var(--text-footnote); line-height: 1.55; color: hsl(var(--muted-foreground)); }
+
+.lp-subhead { font-size: var(--text-footnote); font-weight: 700; color: hsl(var(--foreground)); }
+.lp-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: hsl(var(--primary));
+  text-decoration: none;
+}
+.lp-inline-link:hover { text-decoration: underline; }
+.lp-inline-link:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 4px; }
+
+/* ── Price check ─────────────────────────────────────────────────────────── */
+
+.lp-check { border-radius: var(--radius-sheet); border: 1px solid hsl(var(--border)); background: hsl(var(--card)); box-shadow: var(--shadow-e1); padding: 1.25rem; }
+@media (min-width: 640px) { .lp-check { padding: 1.75rem; } }
+.lp-check-empty { border-radius: var(--radius-sheet); border: 1px dashed hsl(var(--border)); padding: 1.25rem; }
+.lp-check__headline { font-family: var(--font-display); font-size: var(--text-title3); font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; }
+.lp-check__sub { margin-top: 0.375rem; font-size: var(--text-footnote); line-height: 1.55; color: hsl(var(--muted-foreground)); }
+.lp-check__thin { margin-top: 1.25rem; padding: 0.875rem 1rem; border-radius: var(--radius-control); background: hsl(var(--foreground) / 0.04); font-size: var(--text-footnote); line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.lp-area__sentence { max-width: 46rem; color: hsl(var(--foreground)); }
+
+.lp-range { margin: 1.75rem 0 0; --lp-band: hsl(var(--primary)); }
+.lp-range[data-band="below"] { --lp-band: hsl(var(--deal-good)); }
+.lp-range[data-band="above"] { --lp-band: hsl(var(--deal-high)); }
+.lp-range[data-band="verify"] { --lp-band: hsl(var(--deal-caution)); }
+.lp-range__track { position: relative; height: 2.25rem; }
+.lp-range__track::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 0.5rem;
+  translate: 0 -50%;
+  border-radius: 9999px;
+  background: hsl(var(--foreground) / 0.07);
+}
+.lp-range__typical {
+  position: absolute;
+  top: 50%;
+  height: 0.5rem;
+  translate: 0 -50%;
+  border-radius: 9999px;
+  background: hsl(var(--foreground) / 0.18);
+}
+.lp-range__comp {
+  position: absolute;
+  top: 50%;
+  width: 0.375rem;
+  height: 0.375rem;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: hsl(var(--foreground) / 0.5);
+}
+.lp-range__fair {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 1.625rem;
+  translate: -50% -50%;
+  border-radius: 1px;
+  background: hsl(var(--foreground));
+}
+/* The ad's own dot: one transform-only slide into place when the block arrives. */
+.lp-range__carrier {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--x) * 1%));
+  animation: lp-range-in 950ms var(--ease-spring-soft, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+.lp-range__ask {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: var(--lp-band);
+  border: 3px solid hsl(var(--card));
+  box-shadow: 0 0 0 1.5px var(--lp-band), var(--shadow-e2);
+}
+@keyframes lp-range-in { from { transform: translateX(0%); } }
+@media (prefers-reduced-motion: reduce) { .lp-range__carrier { animation: none; } }
+html.low-data .lp-range__carrier { animation: none; }
+
+.lp-range__ends { display: flex; justify-content: space-between; margin-top: 0.125rem; font-size: var(--text-caption); color: hsl(var(--muted-foreground)); }
+.lp-range__legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 0.875rem; font-size: var(--text-caption); color: hsl(var(--muted-foreground)); }
+.lp-range__key { display: inline-flex; align-items: center; gap: 0.5rem; }
+.lp-range__key b { color: hsl(var(--foreground)); font-weight: 600; }
+.lp-range__key::before { content: ""; flex: none; }
+.lp-range__key[data-kind="ask"]::before { width: 0.75rem; height: 0.75rem; border-radius: 9999px; background: var(--lp-band); }
+.lp-range__key[data-kind="fair"]::before { width: 2px; height: 0.875rem; border-radius: 1px; background: hsl(var(--foreground)); }
+.lp-range__key[data-kind="typical"]::before { width: 1.25rem; height: 0.375rem; border-radius: 9999px; background: hsl(var(--foreground) / 0.18); }
+
+.lp-facts { display: flex; flex-wrap: wrap; gap: 0.75rem 2.25rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid hsl(var(--border) / 0.7); }
+.lp-facts dt { font-size: var(--text-caption); color: hsl(var(--muted-foreground)); }
+.lp-facts dd { margin-top: 0.125rem; font-size: var(--text-footnote); font-weight: 600; color: hsl(var(--foreground)); }
+
+.lp-comps { margin-top: 0.75rem; display: grid; border: 1px solid hsl(var(--border)); border-radius: var(--radius-card); overflow: hidden; background: hsl(var(--card)); }
+.lp-comps > li + li { border-top: 1px solid hsl(var(--border)); }
+.lp-comp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 5rem;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 1rem;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition: background-color 180ms ease;
+}
+.lp-comp:hover { background: hsl(var(--foreground) / 0.04); }
+.lp-comp:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; }
+.lp-comp__title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-footnote); font-weight: 600; }
+.lp-comp__meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 0.125rem; font-size: var(--text-caption); color: hsl(var(--muted-foreground)); }
+.lp-comp__price { font-size: var(--text-footnote); font-weight: 600; text-align: right; }
+.lp-comp__diff { font-size: var(--text-caption); text-align: right; color: hsl(var(--muted-foreground)); }
+@media (max-width: 479px) {
+  .lp-comp { grid-template-columns: minmax(0, 1fr) auto; }
+  .lp-comp > :first-child { grid-row: span 2; }
+}
+
+/* ── Specs ───────────────────────────────────────────────────────────────── */
+
+.lp-speclist { display: grid; grid-template-columns: 1fr; border-top: 1px solid hsl(var(--border)); }
+@media (min-width: 640px) { .lp-speclist { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; } }
+.lp-speclist__row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.875rem 0; border-bottom: 1px solid hsl(var(--border)); }
+.lp-speclist__row dt { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--text-footnote); color: hsl(var(--muted-foreground)); }
+.lp-speclist__row dd { text-align: right; font-size: var(--text-footnote); font-weight: 600; color: hsl(var(--foreground)); }
+
+/* How we price: the worked example's numbered steps. */
+.hwp-steps { display: grid; gap: 1rem; margin-top: 1.5rem; padding: 0; list-style: none; }
+.hwp-steps li { display: flex; gap: 0.875rem; font-size: var(--text-footnote); line-height: 1.5; color: hsl(var(--foreground)); }
+.hwp-steps__n {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+.hwp-ex-card { display: block; max-width: 22rem; text-decoration: none; }

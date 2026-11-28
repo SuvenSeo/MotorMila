@@ -23,10 +23,10 @@ const CHUNKS = { core: EN_CORE, market: EN_MARKET, tools: EN_TOOLS, content: EN_
 const SHELL_FILES = [
   "src/App.tsx",
   "src/main.tsx",
-  "src/components/Navbar.tsx",
-  "src/components/NavMoreMenu.tsx",
+  "src/components/header/SiteHeader.tsx",
   "src/components/MobileBottomNav.tsx",
   "src/components/MotormilaTearFooter.tsx",
+  "src/components/FooterLinkGrid.tsx",
   "src/components/RouteMeta.tsx",
   "src/components/RouteErrorBoundary.tsx",
   "src/components/AppErrorBoundary.tsx",

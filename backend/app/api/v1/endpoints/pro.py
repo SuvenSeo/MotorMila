@@ -9,7 +9,7 @@ from statistics import median
 from typing import Annotated, Iterable, Optional
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import and_, case, desc, func, or_, select
+from sqlalchemy import and_, case, desc, func, or_, select, tuple_
 from sqlalchemy.orm import Session
 
 from app.models.schemas import (
@@ -491,6 +491,17 @@ def _month_start(value: datetime, months_back: int = 0) -> datetime:
     return datetime(index // 12, index % 12 + 1, 1)
 
 
+def _lane_pair_filter(pairs: list[tuple[str, str]]):
+    """``(make, model)`` is one of ``pairs``, as a single row-value IN.
+
+    A chain of one OR term per lane is a left-deep expression tree: past about a
+    thousand lanes SQLite (the failover database) refuses it with "Expression
+    tree is too large (maximum depth 1000)" and the endpoint 500s. A row-value
+    IN has constant depth and runs the same on SQLite and Postgres.
+    """
+    return tuple_(CarListing.make, CarListing.model).in_(pairs)
+
+
 def _bulk_lane_sparks(scoped, pairs: list[tuple[str, str]], *, now: datetime) -> dict[tuple[str, str], tuple[list[LaneSparkPoint], int]]:
     """One read for every lane's monthly median series and 7-day intake.
 
@@ -499,7 +510,7 @@ def _bulk_lane_sparks(scoped, pairs: list[tuple[str, str]], *, now: datetime) ->
     """
     if not pairs:
         return {}
-    pair_filter = or_(*(and_(CarListing.make == make, CarListing.model == model) for make, model in pairs))
+    pair_filter = _lane_pair_filter(pairs)
     cutoff = _month_start(now, SPARK_MONTHS - 1)
     new_cutoff = _naive_utc(now - NEW_LISTING_WINDOW)
     rows = (
@@ -1015,7 +1026,7 @@ def _market_arbitrage_gaps(
         return []
 
     pairs = [(str(row.make), str(row.model)) for row in lane_rows]
-    pair_filter = or_(*(and_(CarListing.make == lane_make, CarListing.model == lane_model) for lane_make, lane_model in pairs))
+    pair_filter = _lane_pair_filter(pairs)
     rows = (
         _price_query(db)
         .with_entities(CarListing.make, CarListing.model, CarListing.district, CarListing.price_lkr)

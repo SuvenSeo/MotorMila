@@ -1,0 +1,24 @@
+/* Docs: the card index above the articles. */
+.docs-index { display: grid; gap: 1rem; margin-top: 1.75rem; padding: 0; list-style: none; }
+@media (min-width: 640px) { .docs-index { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .docs-index { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.docs-card {
+  display: grid;
+  gap: 0.375rem;
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-sheet);
+  background: hsl(var(--card));
+  box-shadow: var(--shadow-e1);
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition: border-color 180ms ease, translate 180ms ease;
+}
+@media (hover: hover) { .docs-card:hover { border-color: hsl(var(--foreground) / 0.25); translate: 0 -2px; } }
+.docs-card:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.docs-card__n { font-size: var(--text-caption); font-weight: 700; color: hsl(var(--primary)); }
+.docs-card__title { font-family: var(--font-display); font-size: var(--text-title3); font-weight: 600; line-height: 1.2; }
+.docs-card__summary { font-size: var(--text-footnote); line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.docs-card__go { display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.5rem; font-size: var(--text-footnote); font-weight: 600; color: hsl(var(--primary)); }

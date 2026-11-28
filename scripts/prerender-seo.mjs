@@ -90,6 +90,7 @@ const STATIC_ROUTES = {
   "/pro": [`Pro Dashboard — ${SITE}`, DEFAULT_DESC, false],
   "/pro-preview": [`Pro Preview — ${SITE}`, DEFAULT_DESC, false],
   "/hero-lab": [`Hero Lab — ${SITE}`, DEFAULT_DESC, false],
+  "/design-system": [`Design system — ${SITE}`, DEFAULT_DESC, false],
   "/motormila/admin": [`Admin — ${SITE}`, DEFAULT_DESC, false],
   "/checkout/return": [`Checkout — ${SITE}`, DEFAULT_DESC, false],
 };

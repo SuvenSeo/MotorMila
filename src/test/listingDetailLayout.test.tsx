@@ -98,7 +98,7 @@ describe("ListingDetail layout", () => {
     });
   });
 
-  it("orders price before key specs, keeps one CTA per layout and drops the old pill row", async () => {
+  it("orders price before the specs block, keeps one CTA per layout and drops the old pill row", async () => {
     vi.mocked(api.getListing).mockResolvedValue(listing());
     renderDetail();
     await screen.findByRole("heading", { level: 1, name: /toyota aqua/i });
@@ -110,8 +110,8 @@ describe("ListingDetail layout", () => {
     expect(screen.getAllByRole("link", { name: /view on ikman|contact seller/i })).toHaveLength(1);
 
     const priceHeadings = screen.getAllByText("Asking price");
-    // Key specs mount just after the hero (DeferredSection), so wait for them.
-    const specs = await screen.findByRole("heading", { name: /key specs/i });
+    // The Specs block mounts just after the hero (DeferredSection), so wait for it.
+    const specs = await screen.findByRole("heading", { level: 2, name: "Specs" });
     expect(priceHeadings[0].compareDocumentPosition(specs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     // Safety strip links to the transfer guide.
@@ -159,7 +159,7 @@ describe("ListingDetail layout", () => {
 
       // The mobile price block isn't rendered on desktop: one "Asking price" heading, in the sidebar.
       expect(within(sidebar as HTMLElement).getAllByText("Asking price").length).toBeGreaterThan(0);
-      expect(await screen.findByRole("heading", { name: /key specs/i })).toBeInTheDocument();
+      expect(await screen.findByRole("heading", { level: 2, name: "Specs" })).toBeInTheDocument();
     });
   });
 

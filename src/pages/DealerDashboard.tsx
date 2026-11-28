@@ -20,6 +20,8 @@ import type { UrlBenchmarkResult } from "@/services/api";
 import { getStoredAuthToken } from "@/lib/authToken";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { useAppPreferences } from "@/lib/appPreferences";
+import { Toc, useScrollSpy } from "@/components/ui/toc";
+import "@/styles/dealer-workspace.css";
 import { useAuth } from "@/lib/authContext";
 import {
   freePlanText,
@@ -28,9 +30,7 @@ import {
 import type { ProMarketSnapshot } from "@/types/pro";
 import { fadeIn, spring, usePrefersReducedMotionOrLowData } from "@/lib/motion";
 import { PageCanvas } from "@/components/PageCanvas";
-import { PageBody } from "@/components/PageBody";
-import { CineHeader } from "@/components/CineHeader";
-import { CineFigure, CineSection } from "@/components/CineSection";
+import { CineSection } from "@/components/CineSection";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -526,60 +526,74 @@ export default function DealerDashboard() {
     { id: SECTION_IDS.plans, label: t("dealer.plans", "Dealer plans") },
   ];
   const n = (i: number) => String(i + 1).padStart(2, "0");
+  const activeSection = useScrollSpy(sections.map((x) => x.id));
 
   return (
     <PageCanvas ambient="none">
-      <CineHeader
-        eyebrow={t("dealer.eyebrow", "Dealer workspace")}
-        lead={t("dealer.cine.lead", "Dealer command")}
-        accent={t("dealer.cine.accent", "center.")}
-        body={t("dealer.description", "Arbitrage, demand mapping, and lead flow intelligence.")}
-      >
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end lg:gap-10">
-          <div className="min-h-[5.5rem]">
-            {dashboardLoading ? (
-              <div className="space-y-3" aria-hidden>
-                <Skeleton shape="text" className="h-3 w-32 bg-foreground/10" />
-                <Skeleton shape="text" className="h-10 w-28 bg-foreground/10" />
+      <header className="dw-header">
+        <div className="layout-shell">
+          <p className="pg-eyebrow">{t("dealer.eyebrow", "Dealer workspace")}</p>
+          <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end lg:gap-10">
+            <div>
+              <h1 className="font-display text-[clamp(1.75rem,1.3rem+1.8vw,2.75rem)] font-semibold leading-[1.05] tracking-tight text-foreground">
+                {t("dealer.cine.lead", "Dealer command")} <span className="text-muted-foreground">{t("dealer.cine.accent", "center.")}</span>
+              </h1>
+              <p className="mt-2 max-w-xl text-footnote text-muted-foreground">{t("dealer.description", "Arbitrage, demand mapping, and lead flow intelligence.")}</p>
+              <div className="mt-5 min-h-[4.5rem]">
+                {dashboardLoading ? (
+                  <div className="space-y-3" aria-hidden>
+                    <Skeleton shape="text" className="h-3 w-32" />
+                    <Skeleton shape="text" className="h-10 w-28" />
+                  </div>
+                ) : (
+                  <>
+                    <p className="dealer-kicker text-muted-foreground">{heroMetric.label}</p>
+                    <p className="num mt-1 font-display text-[clamp(2.25rem,1.8rem+2vw,3.25rem)] font-semibold leading-none text-foreground">
+                      {heroMetric.value != null ? <Num value={heroMetric.value} /> : <span className="text-muted-foreground">—</span>}
+                    </p>
+                    {heroMetric.delta ? <p className="mt-1.5 text-footnote text-muted-foreground">{heroMetric.delta}</p> : null}
+                  </>
+                )}
               </div>
-            ) : (
-              <CineFigure
-                label={heroMetric.label}
-                value={heroMetric.value != null ? <Num value={heroMetric.value} /> : <span className="text-white/50">—</span>}
-                caption={heroMetric.delta}
-              />
-            )}
-          </div>
-          <div className="dealer-notif flex items-start gap-3 rounded-card border border-foreground/10 bg-foreground/[0.03] p-4" aria-live="polite">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-foreground/10 text-[hsl(213_100%_72%)]">
-              <Bell className="h-4 w-4" aria-hidden />
-            </span>
-            <div className="min-w-0">
-              <p className="dealer-kicker text-white/60">
-                {t("dealerDash.leadNotification", "Lead notification")}
-              </p>
-              <AnimatePresence mode="wait" initial={false}>
-                <m.p key={activeNotif} variants={fadeIn} initial="hidden" animate="show" exit="exit" className="mt-1 text-footnote leading-snug text-white">
-                  {activeNotif}
-                </m.p>
-              </AnimatePresence>
+            </div>
+            <div className="dealer-notif flex items-start gap-3 rounded-card border border-border bg-card p-4" aria-live="polite">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border text-primary">
+                <Bell className="h-4 w-4" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="dealer-kicker text-muted-foreground">{t("dealerDash.leadNotification", "Lead notification")}</p>
+                <AnimatePresence mode="wait" initial={false}>
+                  <m.p key={activeNotif} variants={fadeIn} initial="hidden" animate="show" exit="exit" className="mt-1 text-footnote leading-snug text-foreground">
+                    {activeNotif}
+                  </m.p>
+                </AnimatePresence>
+              </div>
             </div>
           </div>
+          <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-4">
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/#market">{t("dealer.openPublicInventory", "Open public inventory")}</Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/pricing">{t("dealer.plans", "Dealer plans")}</Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/official-pulse">{t("nav.officialPulse", "Official Pulse")}</Link>
+            </Button>
+          </div>
         </div>
-        <div className="mt-6 flex flex-wrap gap-2 border-t border-foreground/10 pt-5">
-          <Button asChild variant="secondary" size="sm">
-            <Link to="/#market">{t("dealer.openPublicInventory", "Open public inventory")}</Link>
-          </Button>
-          <Button asChild variant="secondary" size="sm">
-            <Link to="/pricing">{t("dealer.plans", "Dealer plans")}</Link>
-          </Button>
-          <Button asChild variant="secondary" size="sm">
-            <Link to="/official-pulse">{t("nav.officialPulse", "Official Pulse")}</Link>
-          </Button>
-        </div>
-      </CineHeader>
+      </header>
 
-      <PageBody className="cine-dealer space-y-14 pb-20 pt-6 lg:space-y-20 lg:pt-8">
+      <div className="layout-shell dw-layout">
+        <aside className="dw-rail" aria-label={t("dealer.cine.sectionsAria", "Dealer workspace sections")}>
+          <Toc
+            items={sections.map((x) => ({ id: x.id, title: x.label }))}
+            active={activeSection}
+            label={t("dealer.cine.sectionsAria", "Dealer workspace sections")}
+            heading={t("dealer.workspace", "Workspace")}
+          />
+        </aside>
+      <div className="cine-dealer min-w-0 space-y-14 pb-20 pt-6 lg:space-y-20 lg:pt-0">
         <div className="space-y-4">
           <FreePlanBanner />
           {!fullAccess ? (
@@ -592,7 +606,7 @@ export default function DealerDashboard() {
           ) : null}
 
           {/* Segmented jump bar: one control for the five sections below. */}
-          <nav aria-label={t("dealer.cine.sectionsAria", "Dealer workspace sections")} className="dealer-seg -mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+          <nav aria-label={t("dealer.cine.sectionsAria", "Dealer workspace sections")} className="dealer-seg -mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0 lg:hidden">
             <ol className="inline-flex min-w-max gap-1 rounded-full border border-border bg-surface-2 p-1">
               {sections.map((s, i) => (
                 <li key={s.id}>
@@ -839,7 +853,8 @@ export default function DealerDashboard() {
             </Button>
           </div>
         </CineSection>
-      </PageBody>
+      </div>
+      </div>
     </PageCanvas>
   );
 }

@@ -593,3 +593,19 @@ def test_pro_arbitrage_gaps_lane_mode_is_unchanged_and_leaves_lane_labels_null()
     assert gaps[0].make is None
     assert gaps[0].model is None
 
+
+
+def test_pro_arbitrage_gaps_handles_more_than_a_thousand_lanes_on_sqlite():
+    """A lane filter built as thousands of OR terms hits SQLite's expression depth limit (the failover DB)."""
+    db = _session()
+    # 1,100 lanes, each with enough depth in two districts to qualify.
+    for lane in range(1100):
+        for district, price in (("Colombo", 6_000_000), ("Kandy", 7_000_000)):
+            for copy in range(pro._MIN_DISTRICT_LISTINGS):
+                db.add(_listing(f"l{lane}-{district}-{copy}", make=f"Make{lane}", model="M", district=district, price_lkr=price + copy))
+    db.commit()
+
+    gaps = pro.get_pro_arbitrage_gaps(make=None, model=None, limit=5, db=db)
+
+    assert len(gaps) == 5
+    assert all(g.gap_pct > 0 for g in gaps)

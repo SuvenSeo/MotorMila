@@ -78,6 +78,7 @@ def test_maybe_activate_skips_when_neon_is_up(monkeypatch):
 def _reset_failover_state():
     def _clear():
         sqlite_failover._activated = False
+        sqlite_failover._healthy_primary_probes = 0
         sqlite_failover._primary_url = None
         sqlite_failover._active_source_url = None
         sqlite_failover._active_source_version = None
@@ -107,11 +108,39 @@ def test_tick_fails_back_to_neon_after_recovery(monkeypatch):
     monkeypatch.setattr(sqlite_failover, "_probe_url", lambda url, **kwargs: True)
     reattached: list[str] = []
     monkeypatch.setattr(db_session, "reattach_engines", reattached.append)
+    monkeypatch.setenv("SQLITE_FAILOVER_FAILBACK_PROBES", "3")
+
+    # Hysteresis: the first two healthy probes keep serving the dump.
+    sqlite_failover._tick_once()
+    sqlite_failover._tick_once()
+    assert reattached == []
+    assert sqlite_failover._activated is True
 
     sqlite_failover._tick_once()
 
     assert reattached == ["postgresql://example.neon.tech/neondb"]
     assert sqlite_failover._activated is False
+    assert sqlite_failover._healthy_primary_probes == 0
+
+
+def test_failback_counter_resets_on_a_failed_probe(monkeypatch):
+    sqlite_failover._activated = True
+    sqlite_failover._primary_url = "postgresql://example.neon.tech/neondb"
+    monkeypatch.setenv("SQLITE_FAILOVER_FORCE", "true")
+    monkeypatch.setenv("SQLITE_FAILOVER_FAILBACK_PROBES", "2")
+    probes = iter([True, False, True])
+    monkeypatch.setattr(sqlite_failover, "_probe_url", lambda url, **kwargs: next(probes))
+    monkeypatch.setattr(sqlite_failover, "_refresh_active_failover_locked", lambda: False)
+    reattached: list[str] = []
+    monkeypatch.setattr(db_session, "reattach_engines", reattached.append)
+
+    for _ in range(3):
+        sqlite_failover._tick_once()
+
+    # healthy, down (reset), healthy -> only 1 in a row, still failed over.
+    assert reattached == []
+    assert sqlite_failover._activated is True
+    assert sqlite_failover._healthy_primary_probes == 1
 
 
 def test_tick_stays_failed_over_while_neon_is_still_down(monkeypatch):

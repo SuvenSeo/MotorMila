@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { visuals } from "@/lib/visualAssets";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { m } from "motion/react";
@@ -187,16 +188,17 @@ export default function OfficialPulseDetail() {
 
   return (
     <PageCanvas ambient="none">
-      <div className="layout-shell pt-6 sm:pt-8">
-        <Button asChild variant="tertiary" size="sm" className="-ml-3">
-          <Link to="/official-pulse">
-            <ArrowLeft aria-hidden />
-            {t("pulse.eyebrow", "Official pulse")}
-          </Link>
-        </Button>
-      </div>
       <PageHeader
-        className="pt-3 sm:pt-4"
+        image={visuals.pageHomeHeroNight}
+        imagePosition="62% 60%"
+        actions={
+          <Button asChild variant="secondary" size="sm">
+            <Link to="/official-pulse">
+              <ArrowLeft aria-hidden />
+              {t("pulse.eyebrow", "Official pulse")}
+            </Link>
+          </Button>
+        }
         eyebrow={`${labelPulseSource(signal.source, t)} · ${labelPulseType(signal.signal_type, t)}`}
         eyebrowIcon={Landmark}
         title={title}

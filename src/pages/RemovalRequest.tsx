@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { visuals } from "@/lib/visualAssets";
 import { Link, useSearchParams } from "react-router-dom";
 import { EyeOff, ListChecks, Send } from "lucide-react";
 import { LEGAL_LINKS, PRIVACY_EMAIL } from "@/components/money/LegalPageShell";
@@ -12,6 +13,7 @@ import { SimpleSelect } from "@/components/ui/select";
 import { CheckRow, Field, FormCard, Notice, ToolGrid, ToolPage } from "@/components/tools/ToolKit";
 import { useAppPreferences } from "@/lib/appPreferences";
 import { friendlyApiError } from "@/lib/apiErrorText";
+import "@/styles/removal.css";
 import { submitRemovalRequest, type LegalReceipt, type RemovalPayload } from "@/lib/moneyApi";
 
 type Reason = RemovalPayload["reason"];
@@ -86,6 +88,30 @@ export default function RemovalRequest() {
   ) : (
     <FormCard icon={EyeOff} title={t("tools.removal.formTitle", "Your request")}>
       <form className="relative space-y-5" noValidate onSubmit={onSubmit}>
+        <div role="radiogroup" aria-label={t("tools.removal.pathLabel", "What do you want removed?")} className="rm-paths">
+          {([
+            { key: "listing", reason: "my_listing" as Reason, role: "seller" as Role, title: t("tools.removal.path.listing", "A listing"), body: t("tools.removal.path.listingBody", "An ad you posted, or one that is out of date or wrong.") },
+            { key: "data", reason: "personal_data" as Reason, role: "pictured_person" as Role, title: t("tools.removal.path.data", "My data"), body: t("tools.removal.path.dataBody", "Your name, phone number or photo shown in an ad.") },
+          ]).map((p) => {
+            const on = p.key === "data" ? reason === "personal_data" || reason === "copyright" : reason !== "personal_data" && reason !== "copyright";
+            return (
+              <button
+                key={p.key}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                className="rm-path"
+                onClick={() => {
+                  setReason(p.reason);
+                  setRole(p.role);
+                }}
+              >
+                <span className="rm-path__title">{p.title}</span>
+                <span className="rm-path__body">{p.body}</span>
+              </button>
+            );
+          })}
+        </div>
         <Field label={t("tools.removal.url", "Listing link")} htmlFor={id("url")}>
           <Input
             id={id("url")}
@@ -163,7 +189,7 @@ export default function RemovalRequest() {
           <ListChecks className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden />
           <h2 className="text-callout font-semibold text-foreground">{t("tools.removal.howTitle", "How it works")}</h2>
         </div>
-        <ol className="mt-4 space-y-4">
+        <ol className="rm-timeline mt-4">
           {[
             t("tools.removal.how1", "Paste the MotorMila link (or the original ad link) and tell us why."),
             t(
@@ -172,7 +198,7 @@ export default function RemovalRequest() {
             ),
             t("tools.removal.how3", "We email you when it's done. If we need to check that the ad is yours, we'll ask by email."),
           ].map((text, i) => (
-            <li key={i} className="flex gap-3">
+            <li key={i}>
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-caption font-semibold tabular-nums text-primary">
                 {i + 1}
               </span>
@@ -195,6 +221,8 @@ export default function RemovalRequest() {
     <ToolPage
       header={
         <PageHeader
+          image={visuals.trustVerification}
+          imagePosition="55% 50%"
           eyebrow={t("tools.removal.eyebrow", "Removal")}
           eyebrowIcon={EyeOff}
           title={t("tools.removal.title", "Remove a listing or my data")}

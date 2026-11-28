@@ -1,0 +1,306 @@
+/* ============================================================================
+   Home — shared hero furniture (status pill, headline, search, chips, proof,
+   source ledger) and the sections below it. The photo stage itself lives in
+   home-photo-hero.css.
+   The hero is the product, not a photograph: a calm paper (or asphalt) field,
+   an editorial headline, the search, and three real ads from today's feed
+   fanned on the right. Every colour comes from the theme tokens, so both
+   themes are first-class. Motion: the fan settles once; the live dot breathes.
+   Both stop under reduced motion.
+   ========================================================================== */
+
+/* ── Copy column ─────────────────────────────────────────────────────── */
+
+.home-hero__copy { min-width: 0; }
+
+.home-hero__status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.375rem 0.875rem 0.375rem 0.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 9999px;
+  background: hsl(var(--card) / 0.8);
+  font-size: var(--text-footnote);
+  line-height: 1.125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.home-hero__pulse {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 9999px;
+  background: hsl(var(--deal-good));
+}
+
+.home-hero__pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: hsl(var(--deal-good));
+  animation: home-pulse 2.4s var(--ease-decelerate) infinite;
+}
+
+@keyframes home-pulse {
+  0% { opacity: 0.55; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2.6); }
+}
+
+.home-hero__title {
+  margin-top: 1.25rem;
+  max-width: 20ch;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  font-size: clamp(2.5rem, 1.15rem + 3.9vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: var(--tracking-display);
+  word-spacing: var(--display-word-spacing);
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+}
+
+/* Two-tone headline: the promise in ink, the moment it matters in grey.
+   Upright and in the same face — no synthetic italic, no accent colour. */
+.home-hero__title-accent { color: hsl(var(--muted-foreground)); }
+
+:root:lang(si) .home-hero__title,
+:root:lang(ta) .home-hero__title {
+  max-width: none;
+  font-size: clamp(1.875rem, 1rem + 3vw, 3.25rem);
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.home-hero__body {
+  margin-top: 1.25rem;
+  max-width: 35rem;
+  font-size: var(--text-callout);
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+
+/* ── Search ──────────────────────────────────────────────────────────── */
+
+.home-search {
+  display: flex;
+  align-items: center;
+  min-height: 4rem;
+  border: 1px solid hsl(var(--input));
+  border-radius: 9999px;
+  background: hsl(var(--card));
+  box-shadow: var(--shadow-e2);
+  transition: border-color var(--dur-short) var(--ease-standard), box-shadow var(--dur-short) var(--ease-standard);
+}
+
+.home-search:hover { border-color: hsl(var(--foreground) / 0.22); }
+
+.home-search--focused,
+.home-search--focused:hover {
+  border-color: hsl(var(--ring) / 0.55);
+  box-shadow: 0 0 0 4px hsl(var(--ring) / 0.12), var(--shadow-e2);
+}
+
+/* Cycling "Try Toyota Aqua" examples, shown in place of the placeholder. */
+.home-search__hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  padding-inline: 0.75rem;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: var(--text-callout);
+  color: hsl(var(--muted-foreground));
+}
+
+.home-chip {
+  border-color: hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+
+.home-chip:hover { border-color: hsl(var(--foreground) / 0.25); }
+
+/* ── Proof points ────────────────────────────────────────────────────── */
+
+.home-hero__proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 1.5rem;
+  margin-top: 1.75rem;
+  font-size: var(--text-footnote);
+  line-height: 1.125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.home-hero__proof li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ── Source ledger ───────────────────────────────────────────────────── */
+
+.home-ledger { border-top: 1px solid hsl(var(--border)); }
+
+.home-ledger__inner {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.home-ledger__inner::-webkit-scrollbar { display: none; }
+
+@media (min-width: 640px) { .home-ledger__inner { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) { .home-ledger__inner { padding-inline: 2.5rem; } }
+
+.home-ledger__label {
+  flex: none;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.home-ledger__list {
+  display: flex;
+  gap: 1.5rem;
+  font-size: var(--text-footnote);
+}
+
+.home-ledger__list li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__pulse::after { animation: none !important; }
+}
+
+/* ── Section furniture ───────────────────────────────────────────────── */
+
+/* Matches SectionHeader's eyebrow (blue dot + label) for one section voice. */
+.home-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-footnote);
+  line-height: 1.125rem;
+  font-weight: 500;
+  color: hsl(var(--primary-text));
+}
+
+.home-eyebrow::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+}
+
+/* ── Method (trust) ──────────────────────────────────────────────────── */
+
+.home-method {
+  border-top: 1px solid hsl(var(--border));
+  background: hsl(var(--surface));
+}
+
+.theme-dark .home-method { background: hsl(var(--card)); }
+
+.home-method__steps { border-top: 1px solid hsl(var(--border)); }
+
+.home-method__step {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 1.75rem;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+@media (min-width: 640px) {
+  .home-method__step { grid-template-columns: 5rem minmax(0, 1fr); padding-block: 2rem; }
+}
+
+.home-method__no {
+  font-family: var(--font-display);
+  font-size: var(--text-title2);
+  line-height: 1.875rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground) / 0.7);
+}
+
+/* ── Tool cards ──────────────────────────────────────────────────────── */
+
+.home-tool {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-height: 11rem;
+  padding: 1.25rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-card);
+  background: hsl(var(--card));
+  box-shadow: var(--shadow-e1);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--dur-short) var(--ease-standard), box-shadow var(--dur-medium) var(--ease-standard), translate var(--dur-medium) var(--ease-standard);
+}
+
+.home-tool:hover {
+  border-color: hsl(var(--foreground) / 0.2);
+  box-shadow: var(--shadow-e2);
+  translate: 0 -2px;
+}
+
+.home-tool:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.home-tool__icon {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  background: hsl(var(--primary) / 0.1);
+  color: hsl(var(--primary-text));
+}
+
+.home-tool__arrow {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 1rem;
+  height: 1rem;
+  color: hsl(var(--muted-foreground));
+  transition: translate var(--dur-short) var(--ease-standard), color var(--dur-short) var(--ease-standard);
+}
+
+.home-tool:hover .home-tool__arrow {
+  color: hsl(var(--foreground));
+  translate: 2px -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tool, .home-tool__arrow { transition: none; }
+  .home-tool:hover { translate: none; }
+}

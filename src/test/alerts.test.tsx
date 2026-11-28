@@ -121,7 +121,18 @@ describe("Alerts page", () => {
 
   it("shows empty state when no alerts exist", async () => {
     await renderAlertsReady();
-    expect(screen.getByText(/no active alerts/i)).toBeInTheDocument();
+    expect(screen.getByText(/no alerts yet/i)).toBeInTheDocument();
+    // The empty state offers examples to start from.
+    expect(screen.getByRole("button", { name: /toyota aqua under rs 7 mn in colombo/i })).toBeInTheDocument();
+  });
+
+  it("fills the create form when an example is picked", async () => {
+    await renderAlertsReady();
+    fireEvent.click(screen.getByRole("button", { name: /toyota aqua under rs 7 mn in colombo/i }));
+    expect(await screen.findByDisplayValue("Toyota")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Aqua")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Colombo")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("7000000")).toBeInTheDocument();
   });
 
   it("renders alert rows when server returns alerts", async () => {

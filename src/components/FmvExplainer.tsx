@@ -39,7 +39,7 @@ type Copy = {
 
 const STRINGS: Record<FmvLocale, Copy> = {
   en: {
-    trigger: "Why this FMV?",
+    trigger: "How we got this price",
     title: "How we estimated fair value",
     comps: (n) => `Based on ${n} similar listing${n === 1 ? "" : "s"} on the market right now.`,
     noComps: "Not enough similar listings for a strong estimate — treat this FMV as a rough guide.",
@@ -58,7 +58,7 @@ const STRINGS: Record<FmvLocale, Copy> = {
     howLink: "How we score prices →",
   },
   si: {
-    trigger: "මෙම FMV එක ඇයි?",
+    trigger: "මෙම මිල අපි ලබාගත් ආකාරය",
     title: "සාධාරණ අගය තක්සේරු කළ ආකාරය",
     comps: (n) => `දැනට වෙළඳපොළේ ඇති සමාන දැන්වීම් ${n} ක් මත පදනම්ව.`,
     noComps: "ශක්තිමත් තක්සේරුවකට ප්‍රමාණවත් සමාන දැන්වීම් නැත — මෙම FMV දළ මඟපෙන්වීමක් ලෙස සලකන්න.",
@@ -77,7 +77,7 @@ const STRINGS: Record<FmvLocale, Copy> = {
     howLink: "අපි මිල ලකුණු කරන ආකාරය →",
   },
   ta: {
-    trigger: "இந்த FMV ஏன்?",
+    trigger: "இந்த விலை எப்படி கணக்கிடப்பட்டது",
     title: "நியாயமான மதிப்பை மதிப்பிட்ட விதம்",
     comps: (n) => `தற்போது சந்தையில் உள்ள ${n} ஒத்த விளம்பரங்களின் அடிப்படையில்.`,
     noComps: "வலுவான மதிப்பீட்டுக்குப் போதுமான ஒத்த விளம்பரங்கள் இல்லை — இந்த FMV-ஐ தோராயமான வழிகாட்டியாகக் கொள்ளுங்கள்.",

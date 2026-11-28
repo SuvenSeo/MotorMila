@@ -1,11 +1,20 @@
 import { Banknote, ClipboardCheck, ShieldCheck } from "lucide-react";
+import { visuals } from "@/lib/visualAssets";
 import { PRIVACY_EMAIL } from "@/components/money/LegalPageShell";
 import { LeadRequestForm } from "@/components/money/LeadRequestForm";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { ToolGrid, ToolPage } from "@/components/tools/ToolKit";
+import "@/styles/removal.css";
 import { leadCopy, type LeadKind } from "@/lib/leadConsent";
 import { useAppPreferences } from "@/lib/appPreferences";
+
+/** Finance → paperwork and a key; inspection → a used-car yard; insurance → the handover. */
+const LEAD_VISUAL = {
+  finance: visuals.alt2PageInsuranceFinance,
+  inspection: visuals.pageCompareHero,
+  insurance: visuals.trustVerification,
+} satisfies Record<LeadKind, (typeof visuals)[keyof typeof visuals]>;
 
 const ICONS = { finance: Banknote, inspection: ClipboardCheck, insurance: ShieldCheck } as const;
 
@@ -73,7 +82,7 @@ export default function LeadRequest({ kind }: { kind: LeadKind }) {
   const Icon = ICONS[kind];
   return (
     <ToolPage
-      header={<PageHeader eyebrow={t("tools.lead.eyebrow", "Request")} eyebrowIcon={Icon} title={copy.title} description={copy.blurb} />}
+      header={<PageHeader image={LEAD_VISUAL[kind]} imagePosition="60% 50%" eyebrow={t("tools.lead.eyebrow", "Request")} eyebrowIcon={Icon} title={copy.title} description={copy.blurb} />}
     >
       <ToolGrid
         form={
@@ -83,6 +92,21 @@ export default function LeadRequest({ kind }: { kind: LeadKind }) {
         }
         result={
           <>
+            <Card padding="sm" className="sm:p-5">
+              <h2 className="text-callout font-semibold text-foreground">{t("tools.lead.nextTitle", "What happens next")}</h2>
+              <ol className="rm-timeline mt-4">
+                {[
+                  t("tools.lead.next1", "You send the short form. It only asks for what the partner needs."),
+                  t("tools.lead.next2", "We pass it on to the partner named on the form, and nobody else."),
+                  t("tools.lead.next3", "The partner contacts you directly with a quote. You decide whether to go ahead."),
+                ].map((text, i) => (
+                  <li key={i}>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-caption font-semibold tabular-nums text-primary">{i + 1}</span>
+                    <span>{text}</span>
+                  </li>
+                ))}
+              </ol>
+            </Card>
             <Card padding="sm" className="sm:p-5">
               <h2 className="text-callout font-semibold text-foreground">{t("tools.lead.faqTitle", "Good to know")}</h2>
               <dl className="mt-3 divide-y divide-separator">

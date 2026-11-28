@@ -27,7 +27,7 @@ Scope: payments (PayHere), lead capture, legal pages, business drafts. Based on 
    "inspection":[{"id":"insp-x","name":"Inspector X","email":"bookings@x.lk"}],
    "insurance":[{"id":"broker-y","name":"Broker Y (Pvt) Ltd","licence":"IRCSL reg. no. …","email":"…"}]}
   ```
-  `GET /api/v1/leads/partners?kind=` exposes the names and licence numbers so the form can say who receives the lead. **Nothing is sent to partners unless `LEADS_DELIVERY_ENABLED=true`.** Delivery runs as a background task (email via the existing Resend/SMTP helper and/or a JSON webhook) and records `delivery_status`.
+  `GET /api/v1/leads/partners?kind=` returns availability and the names and licence numbers of partners with a configured delivery channel. The form sends those partner IDs back with the consent. Intake is closed when `LEADS_DELIVERY_ENABLED` is off or no eligible partner is configured. If recipients change before submission, the backend asks the form to refresh. The receipt confirms intake. Delivery runs in the background (configured Resend/SMTP or an HTTPS webhook) and records `delivery_status` separately.
 - **Admin** (live admin session): `GET /api/v1/leads/admin`, `GET /api/v1/leads/admin/export.csv` (formula-injection safe), `PATCH /api/v1/leads/admin/{id}` (status).
 - **UI:** `src/components/money/LeadRequestForm.tsx` and the "Next steps for this vehicle" card on listing detail (`ListingLeadActions`, with Leasing / Inspection / Insurance tabs and a "remove this ad" link). Standalone pages: `/finance` (`/leasing` redirects there), `/inspection`, `/insurance`. Insurance is labelled as going to a **licensed broker (IRCSL)**, and the consent text says MotorMila is not an insurer or broker.
 - Consent wording lives in **two places**: `backend/app/routers/leads.py` `CONSENT_TEXTS` and `src/lib/leadConsent.ts`. If you change the text, bump the version in both.
@@ -37,7 +37,7 @@ Scope: payments (PayHere), lead capture, legal pages, business drafts. Based on 
 - `backend/app/routers/legal_requests.py` stores requests in `legal_requests` with a reference (`MM-R…` / `MM-D…`) and `due_at`. It emails ops if `LEGAL_NOTIFY_EMAIL` is set. Admin: `GET/PATCH /api/v1/legal/admin/requests`.
 - The Privacy Policy names every listing source (`src/lib/listingSources.ts`) and covers legal bases, retention, rights, the DPA complaint route, cookies and analytics. The Terms add the aggregator / no-affiliation disclaimer, link-back, no guarantees, and lead / partner fees. The "no scraping without a B2B licence" clause is replaced with a polite-bot policy.
 - Footer: Privacy, Terms of Use, Cookie notice, Remove a listing, Delete my account, plus Leasing quotes and Book an inspection.
-- Placeholders are in `src/components/money/LegalPageShell.tsx`: `LEGAL_EFFECTIVE_DATE`, `PRIVACY_EMAIL` (hello@ardenostudio.com), `CONTROLLER_NAME`.
+- `src/components/money/LegalPageShell.tsx` reads the effective date from `VITE_LEGAL_EFFECTIVE_DATE` and uses `hello@ardenostudio.com` for privacy requests. Confirm the legal operator identity before publishing any registration or data protection officer details.
 
 **Promises the pages make that other branches must make true before publishing:**
 - No seller phone numbers or names on MotorMila (data-legal: remove `seller-profile` phone extraction).

@@ -677,7 +677,9 @@ def _accounts_store_degraded() -> bool:
 
         return bool(failover_active())
     except Exception:
-        return False
+        # Fail closed: if we cannot tell, treat the store as degraded so an
+        # account write never lands in the throwaway failover copy.
+        return True
 
 
 def _ensure_account_writes_allowed() -> None:
@@ -1153,6 +1155,102 @@ def delete_my_account(
 
     _clear_session_cookie(response)
     return {"ok": True, "deleted": True, "email": email, "counts": counts}
+
+
+# Columns never returned by the data export (credentials / secrets / keys).
+_EXPORT_SECRET_MARKERS = ("password", "token", "secret", "hash", "p256dh", "auth_key", "endpoint")
+
+
+def _export_row(row) -> dict:
+    """Serialize one ORM row for the PDPA access/portability export."""
+    from decimal import Decimal
+
+    out: dict = {}
+    for column in row.__table__.columns:
+        name = column.name
+        if any(marker in name.lower() for marker in _EXPORT_SECRET_MARKERS):
+            continue
+        value = getattr(row, column.key, None)
+        if isinstance(value, datetime):
+            value = value.isoformat()
+        elif isinstance(value, Decimal):
+            value = float(value)
+        elif isinstance(value, (bytes, bytearray, memoryview)):
+            continue
+        out[name] = value
+    return out
+
+
+def _collect_personal_data(db: Session, email: str) -> dict:
+    """Everything keyed to this account, mirroring _delete_account_data."""
+    from db.models import (
+        AnalyticsEvent,
+        CarListing,
+        MarketAlert,
+        PushSubscription,
+        UserFeedback,
+        UserNotification,
+    )
+
+    owner_token = f"mm:{email}"
+    data: dict = {}
+    user = db.query(PlatformUser).filter(PlatformUser.email == email).first()
+    data["account"] = _export_row(user) if user is not None else None
+    data["alerts"] = [_export_row(r) for r in db.query(MarketAlert).filter(MarketAlert.user_token == owner_token).all()]
+    data["notifications"] = [
+        _export_row(r) for r in db.query(UserNotification).filter(UserNotification.user_token == owner_token).all()
+    ]
+    data["push_subscriptions"] = len(
+        db.query(PushSubscription.id).filter(PushSubscription.user_token == owner_token).all()
+    )
+    data["listings"] = [
+        _export_row(r)
+        for r in db.query(CarListing)
+        .filter(CarListing.owner_user_id == email, CarListing.source == "motormila_user")
+        .all()
+    ]
+    data["feedback"] = [_export_row(r) for r in db.query(UserFeedback).filter(UserFeedback.email == email).all()]
+    data["analytics_events"] = db.query(AnalyticsEvent.id).filter(AnalyticsEvent.user_email == email).count()
+    try:
+        from app.routers.money_models import PayherePayment
+
+        data["payments"] = [
+            _export_row(r) for r in db.query(PayherePayment).filter(PayherePayment.user_email == email).all()
+        ]
+    except Exception:  # noqa: BLE001 - payments table optional on some deployments
+        data["payments"] = []
+    return data
+
+
+@router.get("/me/export", response_model=dict)
+def export_my_data(
+    request: Request,
+    authorization: Optional[str] = Header(default=None),
+    db: Optional[Session] = Depends(get_db),
+):
+    """PDPA right of access / portability: a JSON copy of the signed-in
+    user's personal data (account, alerts, notifications, own ads, feedback,
+    payments). Credentials and token columns are never included; push
+    subscriptions and analytics events are reported as counts only.
+    """
+    _me_rate_limiter(request)
+    token = _extract_token(authorization, request)
+    claims = verify_token(token)
+    if claims is None:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    live = resolve_live_session(claims, _session_or_none(db))
+    email = live["email"]
+    if _accounts_store_degraded():
+        raise DatabaseUnavailable("account store unavailable (failover mode)")
+    if db is None or not isinstance(db, Session):
+        raise HTTPException(status_code=503, detail="Data export is temporarily unavailable.")
+    data = _collect_personal_data(db, email)
+    return {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "email": email,
+        "controller_contact": os.getenv("PRIVACY_CONTACT_EMAIL", "hello@ardenostudio.com"),
+        "data": data,
+    }
 
 
 @router.get("/self-signup/status", response_model=dict)

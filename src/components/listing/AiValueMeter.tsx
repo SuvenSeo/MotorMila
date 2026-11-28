@@ -23,14 +23,14 @@ export function AiValueMeter({ verdict, className }: { verdict: PriceVerdictOk; 
       <div className="flex items-baseline justify-between gap-3">
         <p className="flex items-center gap-1.5 text-caption font-semibold text-foreground">
           <Sparkles aria-hidden className="h-3.5 w-3.5 text-primary" />
-          {t("shell.home.hud.title", "AI Value")}
+          {t("listing.fairPrice", "Fair price")}
         </p>
         <p className="num text-footnote font-semibold text-foreground">{formatLkrShort(verdict.referenceLkr)}</p>
       </div>
       <div
         className="cine-meter mt-3"
         role="img"
-        aria-label={t("listing.aiValue.meterAria", "Asking price compared with the AI Value: {pct}% {dir}", {
+        aria-label={t("listing.fairPrice.meterAria", "Asking price compared with the fair price: {pct}% {dir}", {
           pct: verdict.pct,
           dir: verdict.gapPct < 0 ? t("listing.aiValue.below", "below") : t("listing.aiValue.above", "above"),
         })}

@@ -162,16 +162,15 @@ describe("Dashboard runtime safety", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove saved listing #811" }));
     expect(await screen.findByText("Nothing saved yet")).toBeInTheDocument();
   });
-  it("renders the cinematic hero headline, accent word and search", () => {
+  it("renders the evidence hero headline, accent line and search", () => {
     renderDashboard();
 
     const heading = screen.getByRole("heading", {
       level: 1,
-      name: /sri lanka's entire vehicle market/i,
+      name: /know the fair price/i,
     });
-    expect(heading).toHaveClass("cine-title");
-    expect(heading.querySelectorAll(".cine-word").length).toBeGreaterThan(2);
-    expect(heading.querySelector(".cine-title__accent")).not.toBeNull();
+    expect(heading).toHaveClass("home-hero__title");
+    expect(heading.querySelector(".home-hero__title-accent")).not.toBeNull();
     expect(document.getElementById("hero-search")).toHaveAttribute("role", "combobox");
   });
 
@@ -313,7 +312,7 @@ describe("Dashboard runtime safety", () => {
 });
 
 describe("Home page order and honesty (ui/shell)", () => {
-  it("puts the listings grid right after the hero and the Pro block well below it", async () => {
+  it("puts the listings grid right after the hero and shows free visitors no locked Pro stubs", async () => {
     renderDashboard();
     await screen.findByText("FilterSidebar");
     const market = document.getElementById("market");
@@ -321,9 +320,12 @@ describe("Home page order and honesty (ui/shell)", () => {
     expect(hero && market).toBeTruthy();
     // Listings section directly follows the hero.
     expect(hero!.nextElementSibling).toBe(market);
-    // The Pro overview line (free users) sits after the listings, never blurred.
-    const proLine = await screen.findByText(/full market overview/i);
-    expect(market!.compareDocumentPosition(proLine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The method (trust) section sits below the listings.
+    const method = await screen.findByRole("heading", { level: 2, name: /a price check you can audit/i });
+    expect(market!.compareDocumentPosition(method) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Free visitors see no "Pro · coming soon" placeholders on the home page.
+    expect(screen.queryByText(/full market overview/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/demand by district/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/join the waitlist/i)).not.toBeInTheDocument();
     expect(document.querySelector(".blur-\\[7px\\]")).toBeNull();
   });
@@ -342,23 +344,29 @@ describe("Home page order and honesty (ui/shell)", () => {
     expect(screen.queryByText(/verified signals/i)).not.toBeInTheDocument();
   });
 
-  it("renders the studio-bay hero plate pair without the floating AI Value HUD", async () => {
+  it("renders the photo hero over the transparent header, captioned with live district data", async () => {
+    vi.mocked(api.getDistrictPrices).mockResolvedValue([
+      { district: "Colombo", avg_price: 10_300_000, median_price: 7_475_000, listing_count: 41661, lat: 6.9, lng: 79.8, top_make: "Toyota", top_model: "Raize" },
+    ] as never);
     renderDashboard();
     await screen.findByText("FilterSidebar");
 
     const hero = document.getElementById("overview");
     expect(hero).not.toBeNull();
+    // The header reads this to run transparent with white type over the photo.
+    expect(hero).toHaveAttribute("data-nav-stage", "photo");
+    // No old showroom plate, no floating AI Value HUD, no stat row.
     expect(hero!.querySelector(".cine-hud")).toBeNull();
-    expect(hero!.querySelector(".cine-title")).not.toBeNull();
-    expect(hero!.querySelector(".cine-title__accent")).not.toBeNull();
-    expect(hero!.querySelector(".cine-search")).not.toBeNull();
-    expect(hero!.querySelector(".cine-strip")).not.toBeNull();
+    expect(hero!.querySelector(".cine-strip")).toBeNull();
+    expect(Array.from(hero!.querySelectorAll("img")).some((img) => /page_home_hero_(studio|showroom)/.test(img.getAttribute("src") ?? ""))).toBe(false);
+    // First slide is the district photo, loaded eagerly as the LCP image.
+    const first = hero!.querySelector<HTMLImageElement>("img.hero-show__img");
+    expect(first?.getAttribute("src")).toMatch(/hero-colombo/);
+    expect(hero!.querySelector(".home-search")).not.toBeNull();
 
-    // Dark plate + light plate, stacked; the theme class decides which one shows.
-    const plates = Array.from(hero!.querySelectorAll<HTMLImageElement>("img.cine-hero__img"));
-    expect(plates.map((img) => img.getAttribute("src"))).toEqual([
-      expect.stringMatching(/page_home_hero_showroom_dark/),
-      expect.stringMatching(/page_home_hero_showroom_light/),
-    ]);
+    // The caption carries that district's live numbers and filters the market.
+    const place = await screen.findByRole("button", { name: /colombo.*41,661 vehicles.*see vehicles in colombo/i });
+    fireEvent.click(place);
+    await waitFor(() => expect(api.getListings).toHaveBeenLastCalledWith(expect.objectContaining({ district: "Colombo", page: 1 })));
   });
 });

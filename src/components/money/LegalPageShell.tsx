@@ -8,6 +8,7 @@ import { fadeUp } from "@/lib/motion";
 import { Toc, useScrollSpy, type TocItem } from "@/components/ui/toc";
 import { useAppPreferences } from "@/lib/appPreferences";
 import { cn } from "@/lib/utils";
+import { visuals } from "@/lib/visualAssets";
 
 /**
  * Effective date shown on every legal page. Set VITE_LEGAL_EFFECTIVE_DATE
@@ -81,7 +82,7 @@ export function LegalPageShell({
 
   return (
     <PageCanvas ambient="none">
-      <PageHeader size="compact" eyebrow={eyebrow} eyebrowIcon={icon} title={title} description={description} />
+      <PageHeader size="compact" eyebrow={eyebrow} eyebrowIcon={icon} title={title} description={description} image={visuals.authNightHills} imagePosition="70% 45%" />
       <div className="layout-shell pb-20">
         <div className={cn(hasToc && "lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-16")}>
           <m.article

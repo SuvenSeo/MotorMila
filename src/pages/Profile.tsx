@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { visuals } from "@/lib/visualAssets";
 import { Link } from "react-router-dom";
 import { AnimatePresence, m } from "motion/react";
 import { Car, Plus, Trash2, UserRound } from "lucide-react";
@@ -99,6 +100,8 @@ export default function Profile() {
     <PageCanvas ambient="none">
       <PageHeader
         size="compact"
+        image={visuals.authShowroom}
+        imagePosition="46% 58%"
         eyebrow={t("profile.eyebrow", "Your profile")}
         title={t("profile.title", "My listings")}
         description={t(

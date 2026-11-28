@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import {
+  Activity,
   BarChart3,
   Bell,
   BookOpen,
@@ -88,6 +89,7 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     activePrefixes: ["/trends", "/estimate", "/official-pulse", "/permits", "/price-index", "/valuation"],
     items: [
       { key: "trends", labelKey: "shell.nav.priceTrends", fallback: "Price trends", detailKey: "shell.nav.priceTrendsDetail", detailFallback: "Asking prices by model over time", href: "/trends", icon: BarChart3 },
+      { key: "price-index", labelKey: "shell.nav.priceIndex", fallback: "Price index", detailKey: "shell.nav.priceIndexDetail", detailFallback: "Which way the market is moving", href: "/price-index", icon: Activity },
       { key: "estimate", labelKey: "shell.nav.valueMyVehicle", fallback: "What's my vehicle worth?", detailKey: "shell.nav.valueMyVehicleDetail", detailFallback: "Price range from similar ads", href: "/estimate", icon: Gauge },
       { key: "official-pulse", labelKey: "shell.nav.officialUpdates", fallback: "Tax & customs updates", detailKey: "shell.nav.officialUpdatesDetail", detailFallback: "Gazettes, DMT and Customs news", href: "/official-pulse", icon: Landmark },
       { key: "permits", labelKey: "shell.nav.permits", fallback: "Import permit prices", detailKey: "shell.nav.permitsDetail", detailFallback: "What permits are selling for", href: "/permits", icon: FileText },
@@ -136,7 +138,7 @@ export const NAV_DESTINATIONS: NavDestination[] = [
   },
 ];
 
-/** Secondary links: header "More" dropdown (NavMoreMenu), mobile menu and footer. */
+/** Secondary links: header "More" dropdown (SiteHeader), mobile menu and footer. */
 export const MORE_LINKS: NavLinkItem[] = [
   { key: "pricing", labelKey: "nav.pricing", fallback: "Pricing", detailKey: "shell.nav.pricingDetail", detailFallback: "Free during beta", href: "/pricing", icon: Crown },
   { key: "pro-preview", labelKey: "shell.nav.proPreview", fallback: "Pro preview", detailKey: "shell.nav.proPreviewDetail", detailFallback: "What Pro will include", href: "/pro-preview", icon: Sparkles },

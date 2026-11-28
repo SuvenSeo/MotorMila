@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CineHeader } from "@/components/CineHeader";
+import { FaqList, PageHero } from "@/components/page";
 import { PricingPlansShowcase } from "@/components/pricing/PricingPlansShowcase";
 import { visuals } from "@/lib/visualAssets";
 import "@/styles/cinematic-pages.css";
@@ -20,7 +20,7 @@ import { BRAND } from "@/lib/brand";
 import { DEALER_FAQ, DEALER_TIERS, PLAN_PRICES, PRICING_COMING_SOON, PRICING_FAQ, PRO_FREE_DURING_BETA, TRIAL_OFFER, formatLkr } from "@/lib/pricingContent";
 import type { DealerTierCode } from "@/lib/pricingContent";
 import { createPayhereCheckout, getPayhereConfig, submitPayhereForm, type PayhereConfig } from "@/lib/moneyApi";
-import { duration, fadeUp, listItem, listStagger, scaleIn, spring, useReducedMotionOrLowData } from "@/lib/motion";
+import { duration, fadeUp, listStagger, scaleIn, spring, useReducedMotionOrLowData } from "@/lib/motion";
 import { useAppPreferences } from "@/lib/appPreferences";
 import { friendlyApiError } from "@/lib/apiErrorText";
 import { useAuth } from "@/lib/authContext";
@@ -533,8 +533,8 @@ const onScrollReveal = {
 function SectionTitle({ id, eyebrow, title }: { id: string; eyebrow: string; title: string }) {
   return (
     <div className="mb-6">
-      <p className="cine-eyebrow text-muted-foreground">{eyebrow}</p>
-      <h2 id={id} className="cine-display mt-3 text-[clamp(1.75rem,1.3rem+1.6vw,2.5rem)] text-foreground">
+      <p className="pg-eyebrow">{eyebrow}</p>
+      <h2 id={id} className="pg-section__title mt-3">
         {title}
       </h2>
     </div>
@@ -556,26 +556,29 @@ export default function Pricing() {
   // Three-card showcase above; dealer checkout stays in its own section below.
   return (
     <div className="bg-background">
-      <CineHeader
-        eyebrow={t("pricing.eyebrow", "Plans")}
-        lead={t("pricing.cine.lead", "Free while")}
-        accent={t("pricing.cine.accent", "we're in beta.")}
-        body={t("pricing.cine.body", "Search, price ranges, price history and the import tax calculator cost nothing. Pro is on the way, and we'll tell you before it starts.")}
+      <PageHero
+        variant="photo"
         image={visuals.pageHomeHeroDusk}
         imagePosition="58% 78%"
-      >
-        <div className="flex flex-wrap items-center gap-3">
-          <Button asChild size="lg">
-            <a href="#plans">
-              {t("pricing.cine.seePlans", "See the plans")}
-              <ArrowRight aria-hidden />
-            </a>
-          </Button>
-          <Button asChild size="lg" variant="secondary">
-            <Link to="/pro-preview">{t("shell.pricing.whatPro", "What Pro will include")}</Link>
-          </Button>
-        </div>
-      </CineHeader>
+        eyebrow={t("pricing.eyebrow", "Plans")}
+        title={t("pricing.cine.lead", "Free while")}
+        accent={t("pricing.cine.accent", "we're in beta.")}
+        body={t("pricing.cine.body", "Search, price ranges, price history and the import tax calculator cost nothing. Pro is on the way, and we'll tell you before it starts.")}
+        caption={t("pricing.caption", "Galle Face at dusk. No card needed while we are in beta.")}
+        actions={
+          <>
+            <Button asChild size="lg">
+              <a href="#plans">
+                {t("pricing.cine.seePlans", "See the plans")}
+                <ArrowRight aria-hidden />
+              </a>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link to="/pro-preview">{t("shell.pricing.whatPro", "What Pro will include")}</Link>
+            </Button>
+          </>
+        }
+      />
 
       <div className="layout-shell space-y-16 pb-20 pt-10 md:pt-14 lg:space-y-24 lg:pb-28">
         <section id="plans" aria-labelledby="tiers-heading" className="mx-auto max-w-5xl scroll-mt-24">
@@ -616,16 +619,7 @@ export default function Pricing() {
 
         <m.section {...onScrollReveal} variants={listStagger} aria-labelledby="faq-heading" className="mx-auto max-w-5xl">
           <SectionTitle id="faq-heading" eyebrow={t("pricing.faq", "FAQ")} title={t("pricing.faqTitle", "Common questions.")} />
-          <div className="grid gap-4 md:grid-cols-2">
-            {PRICING_FAQ.map((item, i) => (
-              <m.div key={item.q[0]} variants={listItem} custom={i}>
-                <Card className="h-full">
-                  <h3 className="text-body font-semibold text-foreground">{tx(t, item.q)}</h3>
-                  <p className="mt-2 text-footnote text-label-2">{tx(t, item.a)}</p>
-                </Card>
-              </m.div>
-            ))}
-          </div>
+          <FaqList items={PRICING_FAQ.map((item) => ({ q: tx(t, item.q), a: tx(t, item.a) }))} />
           <p className="mt-6 text-footnote text-label-2">
             {t("pricing.cine.moreQuestions", "Something else?")}{" "}
             <a href={BRAND.contactMailto} className="font-semibold text-primary underline-offset-2 hover:underline">

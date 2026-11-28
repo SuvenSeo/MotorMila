@@ -249,10 +249,21 @@ interface EngineArgs {
   getOptions: () => MorphOptions;
   onIndexChange: (index: number) => void;
   onTextureError?: (index: number) => void;
+  /** Fired once, when the start photo's texture is on screen. */
+  onReady?: () => void;
   dprCap: number;
 }
 
 class MorphEngine {
+  /** Render loop runs only while something moves (see kick / loop). */
+  running = false;
+  /** Extra frames to draw after motion stops (lets the last state settle). */
+  tailFrames = 0;
+  /** Target of the in-flight transition, so a late texture can still land in it. */
+  nextIndex = -1;
+  loaded: boolean[] = [];
+  readyFired = false;
+  onReady?: () => void;
   container: HTMLElement;
   items: MorphSliderItem[];
   getOptions: () => MorphOptions;
@@ -280,9 +291,10 @@ class MorphEngine {
 
   constructor(
     container: HTMLElement,
-    { items, startIndex, reducedMotion, getOptions, onIndexChange, onTextureError, dprCap }: EngineArgs,
+    { items, startIndex, reducedMotion, getOptions, onIndexChange, onTextureError, onReady, dprCap }: EngineArgs,
   ) {
     this.container = container;
+    this.onReady = onReady;
     this.items = items;
     this.getOptions = getOptions;
     this.onIndexChange = onIndexChange;
@@ -343,35 +355,91 @@ class MorphEngine {
     this.resizeObserver.observe(container);
     this.resize();
 
-    this.loadTextures();
-
     this.boundLoop = this.loop.bind(this);
+    this.loadTextures();
+    this.kick(2);
+  }
+
+  /**
+   * Start (or extend) the render loop. Idle galleries draw nothing: the old
+   * loop redrew the full-size photo at 60 fps for as long as the page was
+   * open, which kept the GPU busy and made the whole listing page feel heavy.
+   */
+  kick(frames = 1) {
+    this.tailFrames = Math.max(this.tailFrames, frames);
+    if (this.running) return;
+    this.running = true;
     this.raf = requestAnimationFrame(this.boundLoop);
   }
 
   loadTextures() {
-    this.items.forEach((item, index) => {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.src = item.image;
-      img.onload = () => {
-        const texture = new Texture(this.gl, { generateMipmaps: false });
-        texture.image = img;
-        this.textures[index] = texture;
-        this.sizes[index] = [img.naturalWidth || 1, img.naturalHeight || 1];
-        if (index === this.current) {
-          this.program.uniforms.tCurrent.value = texture;
-          this.program.uniforms.uCurrentSize.value = this.sizes[index];
-        }
-      };
-      // WebGL textures need CORS (Access-Control-Allow-Origin) from the image
-      // host. Sources that don't send it (ikman, Riyasewana, …) fail here —
-      // the slide stays on the dark fallback texture. Callers use this to
-      // fall back to the plain <img> carousel instead of showing black.
-      img.onerror = () => {
-        this.onTextureError?.(index);
-      };
-    });
+    const n = this.items.length;
+    this.loaded = this.items.map(() => false);
+    // Current photo first (it is what the visitor is looking at), then the
+    // neighbours a click or swipe reaches next, then the rest — two at a time,
+    // so the first texture never queues behind four others.
+    const order: number[] = [this.current];
+    for (let step = 1; order.length < n; step += 1) {
+      const fwd = this.wrap(this.current + step);
+      const back = this.wrap(this.current - step);
+      if (!order.includes(fwd)) order.push(fwd);
+      if (order.length < n && !order.includes(back)) order.push(back);
+    }
+    let cursor = 0;
+    let inFlight = 0;
+    const pump = () => {
+      while (inFlight < 2 && cursor < order.length) {
+        const index = order[cursor];
+        cursor += 1;
+        inFlight += 1;
+        this.loadTexture(index, () => {
+          inFlight -= 1;
+          pump();
+        });
+      }
+    };
+    pump();
+  }
+
+  loadTexture(index: number, done: () => void) {
+    const item = this.items[index];
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.src = item.image;
+    img.onload = () => {
+      if (this.destroyed) return;
+      const texture = new Texture(this.gl, { generateMipmaps: false });
+      texture.image = img;
+      this.textures[index] = texture;
+      this.loaded[index] = true;
+      this.sizes[index] = [img.naturalWidth || 1, img.naturalHeight || 1];
+      if (index === this.current) {
+        this.program.uniforms.tCurrent.value = texture;
+        this.program.uniforms.uCurrentSize.value = this.sizes[index];
+      }
+      // A transition that started before this photo arrived morphs into it
+      // as soon as it lands, instead of finishing on the dark placeholder.
+      if (index === this.nextIndex) {
+        this.program.uniforms.tNext.value = texture;
+        this.program.uniforms.uNextSize.value = this.sizes[index];
+      }
+      this.kick(2);
+      if (index === this.current && !this.readyFired) {
+        this.readyFired = true;
+        // Wait for the frame that actually shows the texture.
+        requestAnimationFrame(() => requestAnimationFrame(() => this.onReady?.()));
+      }
+      done();
+    };
+    // WebGL textures need CORS (Access-Control-Allow-Origin) from the image
+    // host. Sources that don't send it (ikman, Riyasewana, …) fail here —
+    // the slide stays on the dark fallback texture. Callers use this to
+    // fall back to the plain <img> carousel instead of showing black.
+    img.onerror = () => {
+      if (!this.destroyed) this.onTextureError?.(index);
+      done();
+    };
   }
 
   resize() {
@@ -397,7 +465,19 @@ class MorphEngine {
     this.program.uniforms.uTime.value = t * 0.001;
     if (!this.dragging && !this.animating) this.syncOptions();
     this.renderer.render({ scene: this.mesh });
-    this.raf = requestAnimationFrame(this.boundLoop);
+    // Keep drawing only while the picture can change: a transition, a drag,
+    // or a drifting idle effect. Otherwise stop after the settle frames.
+    const drifting = !this.reducedMotion && (this.getOptions().drift ?? 0) > 0;
+    if (this.animating || this.dragging || drifting) {
+      this.tailFrames = Math.max(this.tailFrames, 2);
+    } else {
+      this.tailFrames -= 1;
+    }
+    if (this.tailFrames > 0) {
+      this.raf = requestAnimationFrame(this.boundLoop);
+    } else {
+      this.running = false;
+    }
   }
 
   wrap(i: number) {
@@ -407,6 +487,7 @@ class MorphEngine {
 
   prepareNext(dir: number) {
     const target = this.wrap(this.current + dir);
+    this.nextIndex = target;
     this.program.uniforms.tCurrent.value = this.textures[this.current];
     this.program.uniforms.uCurrentSize.value = this.sizes[this.current];
     this.program.uniforms.tNext.value = this.textures[target];
@@ -425,6 +506,7 @@ class MorphEngine {
     this.syncOptions();
     const target = this.prepareNext(dir);
     this.animating = true;
+    this.kick(2);
     this.announce(target);
     const duration = this.reducedMotion ? Math.min(opts.duration, 0.4) : opts.duration;
     this.tween = gsap.fromTo(
@@ -458,6 +540,7 @@ class MorphEngine {
       if (target === this.current) {
         this.program.uniforms.tCurrent.value = this.textures[this.current];
         this.program.uniforms.uCurrentSize.value = this.sizes[this.current];
+        this.kick(2);
         this.announce(target);
         return;
       }
@@ -469,7 +552,9 @@ class MorphEngine {
     this.program.uniforms.tNext.value = this.textures[target];
     this.program.uniforms.uNextSize.value = this.sizes[target];
     this.program.uniforms.uDir.value = dir;
+    this.nextIndex = target;
     this.animating = true;
+    this.kick(2);
     this.announce(target);
     const duration = this.reducedMotion ? Math.min(opts.duration, 0.4) : opts.duration;
     this.tween = gsap.fromTo(
@@ -497,6 +582,8 @@ class MorphEngine {
     this.program.uniforms.uProgress.value = 0;
     this.animating = false;
     this.tween = null;
+    this.nextIndex = -1;
+    this.kick(2);
     this.announce(target);
   }
 
@@ -510,6 +597,7 @@ class MorphEngine {
 
   setPointer(x: number, y: number) {
     this.program.uniforms.uPointer.value = [x, y];
+    if (this.dragging) this.kick();
   }
 
   beginDrag() {
@@ -517,6 +605,7 @@ class MorphEngine {
     this.dragging = true;
     this.dragDir = 0;
     this.syncOptions();
+    this.kick(2);
     return true;
   }
 
@@ -565,6 +654,8 @@ class MorphEngine {
         onComplete: () => {
           this.animating = false;
           this.tween = null;
+          this.nextIndex = -1;
+          this.kick(2);
         },
       });
     }
@@ -573,10 +664,15 @@ class MorphEngine {
   onContextLost(e: Event) {
     e.preventDefault();
     cancelAnimationFrame(this.raf);
+    this.running = false;
   }
 
+  destroyed = false;
+
   destroy() {
+    this.destroyed = true;
     cancelAnimationFrame(this.raf);
+    this.running = false;
     if (this.tween) this.tween.kill();
     this.resizeObserver.disconnect();
     this.canvas.removeEventListener("webglcontextlost", this.boundContextLost);
@@ -623,6 +719,8 @@ export interface MorphSliderProps {
   onIndexChange?: (index: number) => void;
   /** Fired per image that fails to load as a WebGL texture (usually missing CORS from the image host). Lets a parent fall back to a plain <img> carousel. Additive only. */
   onTextureError?: (index: number) => void;
+  /** Fired once the start photo is drawn, so a parent can drop its stand-in <img>. */
+  onReady?: () => void;
 }
 
 export default function MorphSlider({
@@ -647,6 +745,7 @@ export default function MorphSlider({
   className = "",
   onIndexChange,
   onTextureError,
+  onReady,
   ...props
 }: MorphSliderProps & React.HTMLAttributes<HTMLDivElement>) {
   const sliderRef = useRef<HTMLDivElement | null>(null);
@@ -665,6 +764,8 @@ export default function MorphSlider({
   indexChangeRef.current = onIndexChange;
   const textureErrorRef = useRef(onTextureError);
   textureErrorRef.current = onTextureError;
+  const readyRef = useRef(onReady);
+  readyRef.current = onReady;
 
   useEffect(() => {
     if (!containerRef.current) return undefined;
@@ -684,6 +785,7 @@ export default function MorphSlider({
           indexChangeRef.current?.(i);
         },
         onTextureError: (i) => textureErrorRef.current?.(i),
+        onReady: () => readyRef.current?.(),
       });
     } catch {
       // No WebGL on this device/browser (old phone, in-app webview, context

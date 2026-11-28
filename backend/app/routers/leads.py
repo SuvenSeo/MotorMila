@@ -6,9 +6,8 @@ honeypot field (``website``) and de-duplicates the same phone + kind +
 listing within 24 hours.
 
 Partner routing is configured with ``LEADS_PARTNERS_JSON`` (see
-docs/overhaul/money-legal.md). Nothing is sent to partners unless
-``LEADS_DELIVERY_ENABLED=true``; until then leads are only stored and
-exported by an admin.
+docs/overhaul/money-legal.md). Intake requires ``LEADS_DELIVERY_ENABLED=true``
+and at least one named partner with a configured delivery channel.
 
 Admin: ``GET /api/v1/leads/admin``, ``GET /api/v1/leads/admin/export.csv``,
 ``PATCH /api/v1/leads/admin/{id}`` (live admin session required).
@@ -22,6 +21,7 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
+from urllib.parse import urlsplit
 
 import structlog
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.v1.endpoints.auth import require_admin_access
+from app.utils.notify_email import email_notify_configured, send_alert_email
 from db.session import SessionLocal, get_db
 
 from ._common import ip_hash, normalise_phone, scoped_limiter
@@ -94,34 +95,67 @@ def _partners() -> dict[str, list[dict]]:
     except json.JSONDecodeError:
         logger.warning("leads_partners_json_invalid")
         return {}
+    if not isinstance(data, dict):
+        return {}
     out: dict[str, list[dict]] = {}
-    for kind, items in (data or {}).items():
+    for kind, items in data.items():
         if isinstance(items, list):
-            out[str(kind)] = [p for p in items if isinstance(p, dict) and p.get("id")]
+            out[str(kind)] = [p for p in items if isinstance(p, dict)]
     return out
 
 
-def partners_for(kind: str) -> list[dict]:
-    return [p for p in _partners().get(kind, []) if p.get("active", True)]
+def _config_text(partner: dict, key: str) -> str:
+    value = partner.get(key)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _webhook_available(partner: dict) -> bool:
+    try:
+        webhook = urlsplit(_config_text(partner, "webhook"))
+    except ValueError:
+        return False
+    return webhook.scheme == "https" and bool(webhook.hostname)
 
 
 def _delivery_enabled() -> bool:
     return os.getenv("LEADS_DELIVERY_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
 
 
+def partners_for(kind: str) -> list[dict]:
+    if not _delivery_enabled():
+        return []
+    email_available = email_notify_configured()
+    partners = {}
+    for partner in _partners().get(kind, []):
+        partner_id = _config_text(partner, "id")
+        name = _config_text(partner, "name")
+        licence = _config_text(partner, "licence")
+        if not (partner.get("active", True) and partner_id and name):
+            continue
+        if kind == "insurance" and not licence:
+            continue
+        webhook = _config_text(partner, "webhook") if _webhook_available(partner) else ""
+        email = _config_text(partner, "email") if email_available else ""
+        if webhook or "@" in email:
+            partners[partner_id] = {**partner, "id": partner_id, "name": name, "webhook": webhook, "email": email if "@" in email else ""}
+    return list(partners.values())
+
+
 @router.get("/partners")
 def public_partners(kind: LeadKind) -> dict:
     """Public list of who a lead of this kind is shared with (for the consent text)."""
+    partners = partners_for(kind)
     return {
         "kind": kind,
+        "available": bool(partners),
         "partners": [
             {
                 "id": p["id"],
-                "name": p.get("name") or p["id"],
+                "name": p["name"],
                 "licence": p.get("licence"),
                 "privacyUrl": p.get("privacy_url"),
             }
-            for p in partners_for(kind)
+            for p in partners
         ],
         "consent": {
             version: meta["text"] for version, meta in CONSENT_TEXTS.items() if meta["kind"] == kind
@@ -129,7 +163,7 @@ def public_partners(kind: LeadKind) -> dict:
     }
 
 
-def _deliver(lead_id: int) -> None:
+def _deliver(lead_id: int, partners: list[dict]) -> None:
     """Best-effort hand-off to partners (email and/or webhook). Runs after the response."""
     db = SessionLocal()
     try:
@@ -153,7 +187,7 @@ def _deliver(lead_id: int) -> None:
             "source": "motormila",
         }
         ok_any = False
-        for partner in partners_for(lead.kind):
+        for partner in partners:
             if partner.get("webhook"):
                 try:
                     import httpx
@@ -163,12 +197,10 @@ def _deliver(lead_id: int) -> None:
                     if token:
                         headers["Authorization"] = f"Bearer {token}"
                     resp = httpx.post(partner["webhook"], json=payload, headers=headers, timeout=10)
-                    ok_any = ok_any or resp.status_code < 300
+                    ok_any = ok_any or resp.is_success
                 except Exception as exc:  # pragma: no cover - network
                     logger.warning("lead_webhook_failed", partner=partner["id"], error=str(exc)[:120])
             if partner.get("email"):
-                from app.utils.notify_email import send_alert_email
-
                 text = "\n".join(f"{k}: {v}" for k, v in payload.items() if v not in (None, ""))
                 ok_any = send_alert_email(
                     to_email=partner["email"], subject=f"MotorMila {lead.kind} lead #{lead.id}", text=text
@@ -198,6 +230,7 @@ class LeadCreate(BaseModel):
     source_page: Optional[str] = Field(default=None, max_length=200)
     consent: bool
     consent_version: str = Field(..., max_length=40)
+    partner_ids: list[str] = Field(default_factory=list)
     # Honeypot: real users never see or fill this.
     website: Optional[str] = Field(default=None, max_length=200)
 
@@ -239,6 +272,13 @@ def create_lead(
     if email and ("@" not in email or "." not in email.split("@")[-1]):
         raise HTTPException(status_code=422, detail="Enter a valid email address or leave it blank.")
 
+    partners = partners_for(body.kind)
+    if not partners:
+        raise HTTPException(status_code=503, detail="This service is not accepting requests right now.")
+    routed = [p["id"] for p in partners]
+    if set(body.partner_ids) != set(routed):
+        raise HTTPException(status_code=409, detail="The available partners changed. Review the recipients before submitting again.")
+
     now = datetime.now(timezone.utc)
     recent = (
         db.query(Lead)
@@ -252,10 +292,9 @@ def create_lead(
             return LeadReceipt(
                 reference=f"MM-L{recent.id}",
                 routedTo=[p for p in (recent.routed_to or "").split(",") if p],
-                message="We already have this request. A partner will contact you.",
+                message="We already received this request. Keep this reference if you need to follow up.",
             )
 
-    routed = [p["id"] for p in partners_for(body.kind)]
     lead = Lead(
         kind=body.kind,
         name=_strip(body.name, 120) or "",
@@ -272,7 +311,7 @@ def create_lead(
         consent_version=body.consent_version,
         consent_text=consent["text"],
         consent_at=now,
-        routed_to=",".join(routed) or None,
+        routed_to=",".join(routed),
         delivery_status="stored",
         status="new",
         ip_hash=ip_hash(request),
@@ -282,14 +321,13 @@ def create_lead(
     db.commit()
     db.refresh(lead)
 
-    if routed and _delivery_enabled():
-        background.add_task(_deliver, lead.id)
+    background.add_task(_deliver, lead.id, partners)
 
     logger.info("lead_created", kind=lead.kind, lead_id=lead.id, routed=len(routed))
     return LeadReceipt(
         reference=f"MM-L{lead.id}",
         routedTo=routed,
-        message="Thanks. Your request is saved and a partner will contact you, usually within one working day.",
+        message="We received your request. Keep this reference if you need to follow up.",
     )
 
 

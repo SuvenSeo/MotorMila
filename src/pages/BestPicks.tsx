@@ -3,24 +3,22 @@ import { VERIFY_BELOW_PCT } from "@/lib/priceVerdict";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { m } from "motion/react";
 import { cleanDistrict, isPlausiblePriceDrop } from "@/lib/dataSanity";
-import { ArrowRight, Lock, Star, TrendingDown } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { getListings, getPriceDrops, formatPrice } from "@/services/api";
 import type { CarListing, FilterState, PriceDropItem } from "@/types/car";
 
-import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { Card, cardVariants } from "@/components/ui/card";
+import { cardVariants } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { isReasonableListingPrice } from "@/lib/formatting";
 import { sortListingsByAffordability } from "@/lib/cashToOwn";
-import { PageBody } from "@/components/PageBody";
-import { PageCanvas } from "@/components/PageCanvas";
-import { CineHeader } from "@/components/CineHeader";
-import { CineSection } from "@/components/CineSection";
+import { Button } from "@/components/ui/button";
+import { EmptyPanel, FaqList, PageHero, PageSection } from "@/components/page";
+import { vehicleTokenLabel } from "@/lib/vehicleTokens";
 import { visuals } from "@/lib/visualAssets";
-import "@/styles/cinematic-pages.css";
+import "@/styles/best-picks.css";
 import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { duration, fadeUp, listStagger } from "@/lib/motion";
 import type { Variants } from "motion/react";
@@ -34,6 +32,16 @@ import {
 } from "@/lib/planLimits";
 import { BestPickCard, BestPickHero } from "@/components/listing/BestPickCard";
 
+
+/** Budget bands for the filter chips (asking price, LKR). */
+const BUDGETS = [
+  { key: "all", label: "Any budget", min: 0, max: Infinity },
+  { key: "u3", label: "Under Rs 3 Mn", min: 0, max: 3_000_000 },
+  { key: "m3", label: "Rs 3–6 Mn", min: 3_000_000, max: 6_000_000 },
+  { key: "m6", label: "Rs 6–10 Mn", min: 6_000_000, max: 10_000_000 },
+  { key: "o10", label: "Rs 10 Mn+", min: 10_000_000, max: Infinity },
+] as const;
+type BudgetKey = (typeof BUDGETS)[number]["key"];
 
 const PICKS_PAGES = 4;
 const MIN_DEAL_SCORE = 8;
@@ -198,10 +206,23 @@ export default function BestPicks() {
     };
   }, [fullAccess, t, reloadKey]);
 
+  const [budget, setBudget] = useState<BudgetKey>("all");
+  const [body, setBody] = useState<string>("all");
+  // Body types present among the picks, most common first (chips only when there is a choice).
+  const bodyTypes = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const l of picks) if (l.body_type) counts.set(l.body_type, (counts.get(l.body_type) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k);
+  }, [picks]);
   const ranked = useMemo(() => {
-    const sorted = sortPicks(picks, sortMode);
+    const band = BUDGETS.find((b) => b.key === budget) ?? BUDGETS[0];
+    const filtered = picks.filter((l) => {
+      const price = Number(l.price_lkr || 0);
+      return price >= band.min && price < band.max && (body === "all" || l.body_type === body);
+    });
+    const sorted = sortPicks(filtered, sortMode);
     return fullAccess ? sorted : sorted.slice(0, FREE_BEST_PICKS_LIMIT);
-  }, [picks, sortMode, fullAccess]);
+  }, [picks, sortMode, fullAccess, budget, body]);
   const [featured, ...rest] = ranked;
   const rankCaption =
     sortMode === "affordability"
@@ -243,178 +264,243 @@ export default function BestPicks() {
     />
   );
 
+  const heroBody = loading
+    ? t("shell.picks.loading", "Finding the best-priced listings…")
+    : timedOut || error
+      ? t("shell.picks.descUnavailable", "Vehicles priced clearly below similar ads.")
+      : fullAccess
+        ? t("shell.picks.descPro", "{n} vehicles priced well below similar ads, {rank}.", { n: ranked.length, rank: rankCaption })
+        : t("shell.picks.descFree", "{n} recent listings, smallest down payment first. Deal scores are coming with Pro.", { n: ranked.length });
+
   return (
-    <PageCanvas ambient="none">
-      <CineHeader
-        eyebrow={t("picks.eyebrow", "Best picks")}
-        lead={t("picks.cine.lead", "This week's")}
-        accent={t("picks.cine.accent", "best deals.")}
-        body={loading
-          ? t("shell.picks.loading", "Finding the best-priced listings…")
-          : timedOut || error
-            ? t("shell.picks.descUnavailable", "Vehicles priced clearly below similar ads.")
-            : fullAccess
-              ? t("shell.picks.descPro", "{n} vehicles priced well below similar ads, {rank}.", { n: ranked.length, rank: rankCaption })
-              : t("shell.picks.descFree", "{n} recent listings, smallest down payment first. Deal scores are coming with Pro.", { n: ranked.length })}
+    <div className="pg-report">
+      <PageHero
+        variant="photo"
         image={visuals.pageHomeHeroDusk}
         imagePosition="60% 55%"
+        eyebrow={t("picks.eyebrow", "Best picks")}
+        title={t("picks.cine.lead", "This week's")}
+        accent={t("picks.cine.accent", "best deals.")}
+        body={heroBody}
+        caption={t("picks.caption", "Galle Face at dusk. Every price is a public asking price.")}
       >
-        {/* Hero insight: the biggest real asking-price cut in the last 7 days. */}
-        <div className="min-h-[5.5rem]" aria-live="polite">
+        {/* Signature: the week's biggest real cut, the old price struck through, then the new one. */}
+        <div className="pk-cut" aria-live="polite">
           {!dropsLoaded ? (
             <div className="space-y-3" aria-hidden>
               <Skeleton shape="text" className="h-3 w-40 bg-foreground/10" />
               <Skeleton shape="text" className="h-10 w-56 bg-foreground/10" />
             </div>
           ) : biggestCut ? (
-            <Link to={`/listing/${biggestCut.listing.id}`} className="group block max-w-3xl text-white no-underline">
-              <p className="cine-eyebrow cine-surface-eyebrow">{t("picks.cine.cutKicker", "Biggest cut this week")}</p>
-              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-6">
-                <span className="cine-display shrink-0 text-[clamp(2rem,1.5rem+2vw,3rem)] leading-none tabular-nums text-white">
-                  −{biggestCut.drop_pct.toFixed(1)}%
-                </span>
-                <span className="min-w-0 text-body leading-snug text-white/85 sm:pb-1">
-                  <span className="font-semibold text-white transition-colors duration-short group-hover:text-[hsl(213_100%_75%)]">
-                    {biggestCut.listing.make} {biggestCut.listing.model}{biggestCut.listing.year ? ` ${biggestCut.listing.year}` : ""}
-                  </span>{" "}
-                  <span className="num whitespace-nowrap text-white/60 line-through">{formatPrice(biggestCut.previous_price_lkr)}</span>{" "}
-                  <ArrowRight aria-hidden className="inline h-3.5 w-3.5 text-white/60" />{" "}
-                  <span className="num whitespace-nowrap font-semibold text-white">{formatPrice(biggestCut.new_price_lkr)}</span>
-                </span>
-              </div>
+            <Link to={`/listing/${biggestCut.listing.id}`} className="pk-cut__link">
+              <p className="pg-eyebrow">{t("picks.cine.cutKicker", "Biggest cut this week")}</p>
+              <p className="pk-cut__figure num">−{biggestCut.drop_pct.toFixed(1)}%</p>
+              <p className="pk-cut__line">
+                <span className="pk-cut__name">
+                  {biggestCut.listing.make} {biggestCut.listing.model}
+                  {biggestCut.listing.year ? ` ${biggestCut.listing.year}` : ""}
+                </span>{" "}
+                <s className="num pk-cut__old">{formatPrice(biggestCut.previous_price_lkr)}</s>{" "}
+                <ArrowRight aria-hidden className="inline h-3.5 w-3.5" />{" "}
+                <span className="num pk-cut__new">{formatPrice(biggestCut.new_price_lkr)}</span>
+              </p>
             </Link>
           ) : (
-            <p className="max-w-xl text-footnote text-muted-foreground">
+            <p className="max-w-xl text-footnote text-white/80">
               {t("shell.picks.cutsEmpty", "No price cuts spotted in the last 7 days. They show up here when a seller lowers an asking price.")}
             </p>
           )}
         </div>
-      </CineHeader>
+      </PageHero>
 
-      <PageBody className="space-y-12 pb-16 pt-8 lg:space-y-16 lg:pt-12">
-        {loading ? (
+      {loading ? (
+        <PageSection>
           <div role="status" aria-live="polite">
             <p className="mb-3 text-footnote font-medium text-label-2">{t("shell.picks.loading", "Finding the best-priced listings…")}</p>
             <PicksSkeleton />
           </div>
-        ) : timedOut ? (
-          <Card padding="none">
-            <ErrorState
-              title={t("shell.picks.timeoutTitle", "This is taking longer than usual")}
-              body={t("shell.picks.timeoutBody", "We couldn't load deal picks just now. Try again, or browse all listings.")}
-              onRetry={() => setReloadKey((k) => k + 1)}
-              retryLabel={t("shell.picks.retry", "Try again")}
-            />
-          </Card>
-        ) : error ? (
-          <Card padding="none">
-            <ErrorState body={error} onRetry={() => setReloadKey((k) => k + 1)} retryLabel={t("shell.picks.retry", "Try again")} />
-          </Card>
-        ) : ranked.length === 0 ? (
-          <Card padding="none">
-            <EmptyState
-              icon={Star}
-              title={t("shell.picks.emptyTitle", "No standout deals right now")}
-              body={t("shell.picks.emptyBody", "We only list vehicles priced clearly below similar ads. Check back after the next update, or browse everything.")}
-              actionLabel={t("shell.picks.browse", "Browse all listings")}
-              onAction={() => navigate("/#market")}
-            />
-          </Card>
-        ) : (
-          <>
-            <div className="space-y-4">
-            {picks.length > 0 ? (
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="cine-eyebrow text-label-2">{t("picks.cine.topPick", "Top pick")}</p>
-                {sortControl}
-              </div>
-            ) : null}
-            {/* Featured — the one hero pick, at 2× weight */}
-            {featured ? <BestPickHero listing={featured} showCashDown={sortMode === "affordability"} /> : null}
-            </div>
-
-            {/* Ranked grid — calm, uniform tiles after the one hero */}
-            {rest.length > 0 && (
-              <CineSection
-                index="01"
-                title={sortMode === "affordability" ? t("picks.lowestCashDown", "Lowest cash down") : t("picks.ranked", "Ranked picks")}
-                body={t("picks.shortlist", "The shortlist")}
-                actions={<Badge variant="neutral" className="num">{t("picks.more", "{n} more", { n: rest.length })}</Badge>}
-              >
-                <m.div
-                  inherit={false}
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true, amount: 0.05 }}
-                  variants={listStagger}
-                  className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-                >
-                  {rest.map((listing, idx) => (
-                    <BestPickCard
-                      key={listing.id}
-                      listing={listing}
-                      rank={idx + 2}
-                      showCashDown={sortMode === "affordability"}
-                      // Stagger the first 8; the rest arrive together.
-                      variants={idx < 8 ? fadeUp : lateFade}
-                    />
-                  ))}
-                </m.div>
-              </CineSection>
-            )}
-          </>
-        )}
-
-        {/* Biggest cuts this week — powered by per-listing price history */}
-        <CineSection
-          index={rest.length > 0 && !loading && !error && !timedOut ? "02" : "01"}
-          id="picks-cuts-heading"
-          title={t("picks.cutsTitle", "Biggest cuts this week")}
-          body={t("shell.picks.cutsSubtitle", "Sellers who lowered their asking price in the last 7 days")}
-        >
-          {!dropsLoaded ? (
-            <div className="space-y-2" role="status" aria-label={t("picks.cutsLoading", "Loading price cuts")}>
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} shape="row" className="h-14 w-full" />
-              ))}
-            </div>
-          ) : drops.length === 0 ? (
-            <EmptyState
-              icon={TrendingDown}
-              title={t("picks.cutsEmptyTitle", "No price cuts this week")}
-              body={t("shell.picks.cutsEmpty", "No price cuts spotted in the last 7 days. They show up here when a seller lowers an asking price.")}
-              className="py-10"
-            />
-          ) : (
-            <ul className="content-in grid border-t border-border sm:grid-cols-2 sm:gap-x-8">
-              {drops.map((drop) => (
-                <li key={drop.listing.id} className="border-b border-border">
-                  <Link to={`/listing/${drop.listing.id}`} className="cine-row group items-center">
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-body font-semibold text-foreground transition-colors duration-short group-hover:text-primary">
-                        {drop.listing.make} {drop.listing.model}{drop.listing.year ? ` ${drop.listing.year}` : ""}
-                      </span>
-                      <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-footnote text-label-2">
-                        <span className="num line-through">{formatPrice(drop.previous_price_lkr)}</span>
-                        <span className="num font-semibold text-foreground">{formatPrice(drop.new_price_lkr)}</span>
-                        <span>· {cleanDistrict(drop.listing.district) || drop.listing.source}</span>
-                      </span>
-                    </span>
-                    <Badge variant="deal-good" className="num shrink-0">−{drop.drop_pct.toFixed(1)}%</Badge>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CineSection>
-
-        {!fullAccess && !loading && !error && (hiddenPickCount > 0 || picks.length > 0) && (
-          <UpgradePrompt
-            title={t("plan.picksTitle", freePlanCopy.picksTitle)}
-            body={t("plan.picksBody", freePlanCopy.picksBody)}
+        </PageSection>
+      ) : timedOut ? (
+        <PageSection>
+          <ErrorState
+            title={t("shell.picks.timeoutTitle", "This is taking longer than usual")}
+            body={t("shell.picks.timeoutBody", "We couldn't load deal picks just now. Try again, or browse all listings.")}
+            onRetry={() => setReloadKey((k) => k + 1)}
+            retryLabel={t("shell.picks.retry", "Try again")}
           />
+        </PageSection>
+      ) : error ? (
+        <PageSection>
+          <ErrorState body={error} onRetry={() => setReloadKey((k) => k + 1)} retryLabel={t("shell.picks.retry", "Try again")} />
+        </PageSection>
+      ) : picks.length === 0 ? (
+        <PageSection>
+          <EmptyPanel
+            image={visuals.pageHomeHeroDusk}
+            title={t("shell.picks.emptyTitle", "No standout deals right now")}
+            body={t("shell.picks.emptyBody", "We only list vehicles priced clearly below similar ads. Check back after the next update, or browse everything.")}
+            action={
+              <Button onClick={() => navigate("/#market")}>{t("shell.picks.browse", "Browse all listings")}</Button>
+            }
+          />
+        </PageSection>
+      ) : (
+        <>
+          <PageSection
+            id="top-pick"
+            eyebrow={t("picks.cine.topPick", "Top pick")}
+            actions={sortControl}
+          >
+            <div className="pk-filters" role="group" aria-label={t("picks.filterAria", "Filter picks")}>
+              {BUDGETS.map((b) => (
+                <button
+                  key={b.key}
+                  type="button"
+                  className="pk-chip"
+                  aria-pressed={budget === b.key}
+                  onClick={() => setBudget(b.key)}
+                >
+                  {t(`picks.budget.${b.key}`, b.label)}
+                </button>
+              ))}
+              {bodyTypes.length > 1
+                ? bodyTypes.map((b) => (
+                    <button
+                      key={b}
+                      type="button"
+                      className="pk-chip"
+                      data-kind="body"
+                      aria-pressed={body === b}
+                      onClick={() => setBody(body === b ? "all" : b)}
+                    >
+                      {vehicleTokenLabel("body", b, t)}
+                    </button>
+                  ))
+                : null}
+            </div>
+
+            {featured ? (
+              <BestPickHero listing={featured} showCashDown={sortMode === "affordability"} />
+            ) : (
+              <p className="text-footnote text-muted-foreground">
+                {t("picks.noneInFilter", "No picks match these filters.")}{" "}
+                <button type="button" className="lp-inline-link" onClick={() => { setBudget("all"); setBody("all"); }}>
+                  {t("picks.clearFilters", "Clear filters")}
+                </button>
+              </p>
+            )}
+          </PageSection>
+
+          {rest.length > 0 ? (
+            <PageSection
+              id="ranked"
+              tone="surface"
+              eyebrow={t("picks.shortlist", "The shortlist")}
+              title={sortMode === "affordability" ? t("picks.lowestCashDown", "Lowest cash down") : t("picks.ranked", "Ranked picks")}
+              actions={<Badge variant="neutral" className="num">{t("picks.more", "{n} more", { n: rest.length })}</Badge>}
+            >
+              <m.div
+                inherit={false}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.05 }}
+                variants={listStagger}
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              >
+                {rest.map((listing, idx) => (
+                  <BestPickCard
+                    key={listing.id}
+                    listing={listing}
+                    rank={idx + 2}
+                    showCashDown={sortMode === "affordability"}
+                    // Stagger the first 8; the rest arrive together.
+                    variants={idx < 8 ? fadeUp : lateFade}
+                  />
+                ))}
+              </m.div>
+            </PageSection>
+          ) : null}
+        </>
+      )}
+
+      {/* Biggest cuts this week — powered by per-listing price history */}
+      <PageSection
+        id="picks-cuts-heading"
+        eyebrow={t("picks.cutsEyebrow", "Price cuts")}
+        title={t("picks.cutsTitle", "Biggest cuts this week")}
+        description={t("shell.picks.cutsSubtitle", "Sellers who lowered their asking price in the last 7 days")}
+      >
+        {!dropsLoaded ? (
+          <div className="space-y-2" role="status" aria-label={t("picks.cutsLoading", "Loading price cuts")}>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} shape="row" className="h-14 w-full" />
+            ))}
+          </div>
+        ) : drops.length === 0 ? (
+          <EmptyPanel
+            image={visuals.pageHomeHeroDusk}
+            title={t("picks.cutsEmptyTitle", "No price cuts this week")}
+            body={t("shell.picks.cutsEmpty", "No price cuts spotted in the last 7 days. They show up here when a seller lowers an asking price.")}
+          />
+        ) : (
+          <ul className="grid border-t border-border sm:grid-cols-2 sm:gap-x-8">
+            {drops.map((drop) => (
+              <li key={drop.listing.id} className="border-b border-border">
+                <Link to={`/listing/${drop.listing.id}`} className="pk-cut-row group">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-body font-semibold text-foreground transition-colors group-hover:text-primary">
+                      {drop.listing.make} {drop.listing.model}
+                      {drop.listing.year ? ` ${drop.listing.year}` : ""}
+                    </span>
+                    <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-footnote text-label-2">
+                      <s className="num">{formatPrice(drop.previous_price_lkr)}</s>
+                      <ArrowRight aria-hidden className="h-3 w-3 self-center" />
+                      <span className="num font-semibold text-foreground">{formatPrice(drop.new_price_lkr)}</span>
+                      <span>· {cleanDistrict(drop.listing.district) || drop.listing.source}</span>
+                    </span>
+                  </span>
+                  <Badge variant="deal-good" className="num shrink-0">−{drop.drop_pct.toFixed(1)}%</Badge>
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
-      </PageBody>
-    </PageCanvas>
+      </PageSection>
+
+      <PageSection
+        id="how"
+        tone="surface"
+        eyebrow={t("picks.how.eyebrow", "Method")}
+        title={t("picks.how.title", "How picks are chosen")}
+      >
+        <FaqList
+          items={[
+            {
+              q: t("picks.how.q1", "What makes a car a best pick?"),
+              a: t("picks.how.a1", "Its asking price is clearly below the typical price for similar ads, and the gap is real, not a typo. Gaps of 35% or more are treated as suspicious and never ranked as picks."),
+            },
+            {
+              q: t("picks.how.q2", "Does a low price mean a good car?"),
+              a: t("picks.how.a2", "No. A low price is a reason to look, not a reason to pay. Check the ad's Trust Check and see the car before you pay anything."),
+            },
+            {
+              q: t("picks.how.q3", "Where do the numbers come from?"),
+              a: t("picks.how.a3", "Public ads, scanned daily, compared with similar cars by make, model, year and mileage. The full method is on the How we price page."),
+            },
+          ]}
+        />
+        <p className="mt-6">
+          <Link to="/how-we-price" className="lp-inline-link">
+            {t("picks.how.link", "Read how we price")} <ArrowRight aria-hidden className="h-3.5 w-3.5" />
+          </Link>
+        </p>
+      </PageSection>
+
+      {!fullAccess && !loading && !error && (hiddenPickCount > 0 || picks.length > 0) && (
+        <PageSection>
+          <UpgradePrompt title={t("plan.picksTitle", freePlanCopy.picksTitle)} body={t("plan.picksBody", freePlanCopy.picksBody)} />
+        </PageSection>
+      )}
+    </div>
   );
 }

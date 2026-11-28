@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { m } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
@@ -19,6 +20,9 @@ import { ErrorState } from "@/components/ui/error-state";
 import { CineHeader } from "@/components/CineHeader";
 import { CineFigure, CineSection } from "@/components/CineSection";
 import { LkrValue } from "@/components/ui/stat-tile";
+import { ModelTile, TileGrid } from "@/components/hub/hubSections";
+import { useListingPhotos } from "@/components/hub/useListingPhotos";
+import { formatPriceLkrMillions } from "@/lib/formatting";
 import { visuals } from "@/lib/visualAssets";
 import "@/styles/cinematic-pages.css";
 import { PageBody } from "@/components/PageBody";
@@ -71,6 +75,11 @@ export default function EVHub() {
   const topModelsAll = insight?.top_ev_models ?? [];
   const topModels = fullAccess ? topModelsAll : topModelsAll.slice(0, FREE_EV_MODELS_LIMIT);
   const hiddenModelCount = fullAccess ? 0 : Math.max(0, topModelsAll.length - FREE_EV_MODELS_LIMIT);
+  const evItems = useMemo(
+    () => topModels.map((m) => ({ key: `${m.make}|${m.model}`, make: m.make, model: m.model })),
+    [topModels],
+  );
+  const evPhotos = useListingPhotos(evItems, !insightQuery.isPending);
   const benchmark = insight?.hybrid_benchmark ?? null;
 
   const annualFuelSavingLkr = (TCO_FUEL_COST_PER_KM_PETROL_LKR - TCO_FUEL_COST_PER_KM_EV_LKR) * TCO_KM_PER_YEAR;
@@ -177,41 +186,21 @@ export default function EVHub() {
                 ))}
               </div>
             ) : (
-              <ul className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-3 ${topModels.length >= 4 ? "xl:grid-cols-4" : ""}`}>
+              <TileGrid>
                 {topModels.map((model, i) => (
-                  <m.li
+                  <ModelTile
                     key={`${model.make}-${model.model}`}
-                    variants={listItem}
-                    custom={i}
-                    initial="hidden"
-                    animate="show"
-                    className="list-none"
-                  >
-                    <Link
-                      to={`/cars/${encodeURIComponent(slugifyHubSegment(model.make))}/${encodeURIComponent(slugifyHubSegment(model.model))}`}
-                      className="group flex h-full flex-col justify-between gap-6 rounded-card border border-border bg-card p-5 no-underline transition-[border-color,box-shadow] duration-medium ease-decelerate hover:border-primary/30 hover:shadow-e2"
-                    >
-                      <span className="flex items-start justify-between gap-3">
-                        <span className="min-w-0">
-                          <span className="block text-caption font-semibold tabular-nums text-primary">{String(i + 1).padStart(2, "0")}</span>
-                          <span className="mt-1 block text-callout font-semibold text-foreground transition-colors duration-short group-hover:text-primary">
-                            {model.make} {model.model}
-                          </span>
-                        </span>
-                        <ArrowRight aria-hidden className="cine-row__arrow mt-1 h-4 w-4 shrink-0 text-label-2 group-hover:text-primary" />
-                      </span>
-                      <span>
-                        <span className="cine-card__price block text-title2 leading-none text-foreground">
-                          <LkrValue value={model.median_price_lkr} />
-                        </span>
-                        <span className="mt-1.5 block text-caption text-label-2">
-                          {t("ev.modelListings", "{n} listings · median", { n: model.listing_count })}
-                        </span>
-                      </span>
-                    </Link>
-                  </m.li>
+                    to={`/cars/${encodeURIComponent(slugifyHubSegment(model.make))}/${encodeURIComponent(slugifyHubSegment(model.model))}`}
+                    eyebrow={String(i + 1).padStart(2, "0")}
+                    title={`${model.make} ${model.model}`}
+                    meta={t("ev.modelListingsMedian", "{n} listings · median {price}", {
+                      n: model.listing_count,
+                      price: formatPriceLkrMillions(model.median_price_lkr),
+                    })}
+                    listing={evPhotos.get(`${model.make}|${model.model}`)}
+                  />
                 ))}
-              </ul>
+              </TileGrid>
             )}
             {!fullAccess && !pending && (hiddenModelCount > 0 || topModels.length > 0) ? (
               <UpgradePrompt

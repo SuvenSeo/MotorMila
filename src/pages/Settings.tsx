@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { visuals } from "@/lib/visualAssets";
 import { Link } from "react-router-dom";
 import { AnimatePresence, m } from "motion/react";
 import {
@@ -148,6 +149,8 @@ export default function Settings() {
     <PageCanvas ambient="none">
       <PageHeader
         size="compact"
+        image={visuals.pageHomeHeroCoastal}
+        imagePosition="55% 65%"
         eyebrow={t("settings.eyebrow", "Preferences")}
         eyebrowIcon={SlidersHorizontal}
         title={t("settings.title", "Personalize Motormila")}

@@ -53,6 +53,11 @@ EXCLUDE_COLS = {
     # Lifecycle flag is owned by listing_lifecycle, not by dump merges —
     # merging an old dump must not resurrect deactivated listings.
     "is_active",
+    # Personal data (PDPA): the merged DB is published publicly, so seller
+    # contact details / owner email of user-submitted ads never enter it.
+    "contact_name",
+    "contact_phone",
+    "owner_user_id",
 }
 
 CONTENT_COLS = [

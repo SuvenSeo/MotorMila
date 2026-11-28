@@ -1,5 +1,14 @@
 # Motormila Disaster Recovery Plan
 
+> **Current backup posture (updated 2026-11-22). This section supersedes anything below that disagrees.**
+>
+> * **System of record:** the `merged-db` GitHub release (`merged-motormila.db.gz`), maintained by `manus-to-live.yml`. Neon is an optional archive; the Supabase sections below are historical.
+> * **Nightly backup:** `nightly-db-backup.yml` (21:40 UTC) verifies the current `merged-db` asset (`gunzip -t`, `PRAGMA quick_check`, non-empty catalog) and copies it to the **private** R2 bucket `vars.R2_BACKUP_BUCKET` under `backups/merged-db/YYYY-MM-DD/`, with a `.sha256` and a `LATEST` pointer. Retention: 30 dailies + the first backup of each month for 12 months.
+> * **Restore drill:** `weekly-restore-drill.yml` (Sun 23:10 UTC) downloads `LATEST`, checks sha256, runs a full `integrity_check`, checks size/freshness thresholds, boots the API on the restored file and smoke-tests `/health` and `/api/v1/listings`. Failures alert Slack.
+> * **Neon pg_dump:** `daily-db-backup.yml` is manual-only (Neon egress quota). Run it before risky schema changes.
+> * **RPO / RTO:** RPO <= 24 h for the catalog (nightly copy; plus the live `merged-db` asset itself). RTO about 1 h: download a dated copy from R2, `gh release upload merged-db <file> --clobber`, then run `manus-to-live.yml` with `publish-full-catalog=true`.
+> * **Restore a specific day:** `R2_BACKUP_BUCKET=... python backend/scripts/ops/r2_backup.py download --key backups/merged-db/2026-11-21/merged-motormila.db.gz --out restore.db.gz`
+
 **Owner:** suvenseoras@gmail.com · 0758504424  
 **Last reviewed:** 2026-07-28  
 **Scope:** Production data, backend API, pipeline auth

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { visuals } from "@/lib/visualAssets";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { m } from "motion/react";
@@ -135,6 +136,8 @@ export default function EVChargers() {
           "ev.chargersDescription",
           "Cached Open Charge Map points for Sri Lanka. This is not live occupancy — confirm a stall before you travel.",
         )}
+        image={visuals.alt2PageFeaturesBg}
+        imagePosition="60% 50%"
       >
         <Button asChild variant="secondary">
           <Link to="/ev-hub">

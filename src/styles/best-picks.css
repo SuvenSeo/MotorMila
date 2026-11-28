@@ -1,0 +1,50 @@
+/* ==========================================================================
+   Best picks — on top of page-templates.css.
+   Signature: the week's biggest real cut, shown as one big number with the
+   old price struck through and the new one beside it.
+   ========================================================================== */
+
+.pk-cut { margin-top: 0.5rem; min-height: 6rem; }
+.pk-cut__link { display: block; max-width: 40rem; color: #fff; text-decoration: none; }
+.pk-cut__link:focus-visible { outline: 2px solid #fff; outline-offset: 6px; border-radius: 6px; }
+.pk-cut__figure {
+  margin: 0.375rem 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 2.2rem + 5vw, 5.75rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+.pk-cut__line { font-size: var(--text-body); line-height: 1.4; color: rgb(255 255 255 / 0.85); }
+.pk-cut__name { font-weight: 600; color: #fff; transition: color 180ms ease; }
+.pk-cut__link:hover .pk-cut__name { color: hsl(213 100% 78%); }
+.pk-cut__old { white-space: nowrap; color: rgb(255 255 255 / 0.6); text-decoration-thickness: 1.5px; }
+.pk-cut__new { white-space: nowrap; font-weight: 600; color: #fff; }
+
+.pk-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+.pk-chip {
+  min-height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.pk-chip[data-kind="body"] { border-style: dashed; }
+.pk-chip:hover { border-color: hsl(var(--foreground) / 0.3); }
+.pk-chip[aria-pressed="true"] { background: hsl(var(--foreground)); color: hsl(var(--background)); border-color: hsl(var(--foreground)); border-style: solid; }
+.pk-chip:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+.pk-cut-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 0.25rem;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+}
+.pk-cut-row:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; border-radius: 6px; }

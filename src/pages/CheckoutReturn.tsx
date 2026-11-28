@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { visuals } from "@/lib/visualAssets";
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock, Receipt, XCircle } from "lucide-react";
 import { m } from "motion/react";
@@ -83,7 +84,7 @@ export default function CheckoutReturn() {
 
   return (
     <PageCanvas ambient="none">
-      <PageHeader size="compact" eyebrow={t("acct.checkout.eyebrow", "Checkout")} eyebrowIcon={Receipt} title={title} description={body} />
+      <PageHeader size="compact" image={visuals.pageHomeHeroDusk} imagePosition="58% 70%" eyebrow={t("acct.checkout.eyebrow", "Checkout")} eyebrowIcon={Receipt} title={title} description={body} />
       <div className="layout-shell pb-20">
         <m.div variants={fadeUp} className="max-w-xl">
           <Card role="status" aria-live="polite" className="space-y-5">

@@ -44,7 +44,7 @@ function readDictionary(name) {
 }
 
 const CORE_PREFIXES = [
-  // Shell chrome — the modules App.tsx imports statically (Navbar → NavMoreMenu,
+  // Shell chrome — the modules App.tsx imports statically (SiteHeader,
   // MobileBottomNav, MotormilaTearFooter, RouteMeta, effect gates) plus the
   // error boundaries in main.tsx and the home hero above the fold.
   "shell", "nav", "common", "footer", "seo", "mobile", "home", "hero",

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { visuals } from "@/lib/visualAssets";
 import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowRight, Gauge } from "lucide-react";
 import { PageBody } from "@/components/PageBody";
@@ -9,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { useAppPreferences } from "@/lib/appPreferences";
 import { LISTING_SOURCES } from "@/lib/listingSources";
 import { HOW_WE_PRICE_ANCHORS } from "@/lib/howWePrice";
+import { WorkedExample } from "@/components/pricing/WorkedExample";
+import "@/styles/listing-page.css";
 
 /**
  * Numbers quoted on this page mirror the scoring code so the explainer never
@@ -102,9 +105,12 @@ export default function HowWePrice() {
           "howPrice.description",
           "Plain-language notes on how MotorMila works out a fair price, what the deal badges mean, and where the numbers can be wrong.",
         )}
+        image={visuals.priceIntelligenceBg}
+        imagePosition="55% 45%"
       />
 
       <PageBody className="pb-20 pt-8 lg:pt-14">
+        <WorkedExample />
         <div className="grid gap-10 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-16 xl:gap-24">
           {/* On this page: a numbered hairline index, sticky beside the text on desktop. */}
           <nav aria-label={t("howPrice.tocAria", "On this page")} className="cine-hwp-toc min-w-0">

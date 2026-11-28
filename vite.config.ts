@@ -4,6 +4,49 @@ type OutputBundle = Rollup.OutputBundle;
 type OutputChunk = Rollup.OutputChunk;
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { isAllowedImageHost } from "./functions/img";
+
+/**
+ * Dev-only stand-in for the `/img` Pages Function (functions/img.ts), which
+ * the Vite dev server doesn't run. Without it the listing gallery's WebGL
+ * morph can never load a texture locally, so it can't be tested before
+ * deploy. Same host allowlist as production; not an open proxy.
+ */
+function devImageProxy(): Plugin {
+  return {
+    name: "motormila-dev-img-proxy",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use("/img", async (req, res) => {
+        const raw = new URL(req.url ?? "", "http://dev.local").searchParams.get("u");
+        let target: URL;
+        try {
+          target = new URL(String(raw));
+        } catch {
+          res.statusCode = 400;
+          res.end();
+          return;
+        }
+        if (!/^https?:$/.test(target.protocol) || !isAllowedImageHost(target.hostname)) {
+          res.statusCode = 403;
+          res.end();
+          return;
+        }
+        try {
+          const upstream = await fetch(target, { headers: { "user-agent": "Mozilla/5.0 (Motormila dev image proxy)" } });
+          res.statusCode = upstream.status;
+          res.setHeader("Content-Type", upstream.headers.get("content-type") ?? "image/jpeg");
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.setHeader("Cache-Control", "public, max-age=3600");
+          res.end(Buffer.from(await upstream.arrayBuffer()));
+        } catch {
+          res.statusCode = 502;
+          res.end();
+        }
+      });
+    },
+  };
+}
 
 /**
  * Route-aware early hints, injected into index.html at build time.
@@ -13,18 +56,18 @@ import path from "path";
  * script in <head> looks at location.pathname and adds, before any JS:
  * - modulepreload for the matching route chunk and its static imports
  *   (home → Dashboard, /listing/:id → ListingDetail), and
- * - on "/", a high-priority preload of the hero AVIF with the SAME
- *   srcset/sizes AtmosphericImage renders (so the browser picks the same file).
- * The hero file is the default variant (DEFAULT_HERO_VARIANT_ID "studio-bay"
- * in src/lib/heroVariants.ts → assets/page_home_hero_studio*.avif).
+ * - on "/", a high-priority preload of the first home-hero photo with the
+ *   SAME srcset/sizes HeroSlideshow renders (so the browser picks the same
+ *   file): assets/hero/hero-colombo*.webp.
  */
 function routeEarlyHints(): Plugin {
   const ROUTES: Array<{ test: string; page: string }> = [
     { test: 'p==="/"', page: "src/pages/Dashboard.tsx" },
     { test: 'p.indexOf("/listing/")===0', page: "src/pages/ListingDetail.tsx" },
   ];
-  const HERO_SM = "page_home_hero_studio-sm.avif";
-  const HERO_LG = "page_home_hero_studio.avif";
+  // First slide of the home photo hero (src/components/home/HeroSlideshow.tsx).
+  const HERO_SM = "hero-colombo-sm.webp";
+  const HERO_LG = "hero-colombo.webp";
 
   function chunkFor(bundle: OutputBundle, page: string): OutputChunk | undefined {
     const chunks = Object.values(bundle).filter((f): f is OutputChunk => f.type === "chunk");
@@ -84,7 +127,7 @@ function routeEarlyHints(): Plugin {
         const lg = assetFile(bundle, HERO_LG);
         const hero =
           sm && lg
-            ? `if(p==="/"){var l=d.createElement("link");l.rel="preload";l.as="image";l.type="image/avif";l.setAttribute("imagesrcset","/${sm} 960w, /${lg} 1920w");l.setAttribute("imagesizes","100vw");l.setAttribute("fetchpriority","high");d.head.appendChild(l);}`
+            ? `if(p==="/"){var l=d.createElement("link");l.rel="preload";l.as="image";l.type="image/webp";l.setAttribute("imagesrcset","/${sm} 960w, /${lg} 1600w");l.setAttribute("imagesizes","100vw");l.setAttribute("fetchpriority","high");d.head.appendChild(l);}`
             : "";
         if (!cases.length && !hero) return html;
         const script =
@@ -110,7 +153,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react(), routeEarlyHints()],
+  plugins: [react(), routeEarlyHints(), devImageProxy()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

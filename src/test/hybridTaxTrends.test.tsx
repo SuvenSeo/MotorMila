@@ -113,6 +113,27 @@ vi.mock("@/services/api", () => ({
     generated_at: "2026-07-14T00:00:00Z",
   }),
   formatPrice: (v: number | null) => (v == null ? "N/A" : `Rs. ${(v / 1_000_000).toFixed(1)}M`),
+  // Report sections added in the Trends redesign (districts, on sale, market index).
+  getMakeModelInsight: vi.fn().mockResolvedValue({
+    make: "Toyota",
+    model: "Aqua",
+    total: 40,
+    avg_price_lkr: 6_500_000,
+    median_price_lkr: 6_400_000,
+    top_districts: [
+      { district: "Colombo", count: 20, avg_price_lkr: 6_900_000 },
+      { district: "Gampaha", count: 12, avg_price_lkr: 6_200_000 },
+    ],
+  }),
+  getListings: vi.fn().mockResolvedValue({ listings: [], total: 0 }),
+  getPriceIndex: vi.fn().mockResolvedValue({
+    base_period: "2026-09",
+    points: [
+      { period: "2026-09", index_value: 100, mom_change_pct: null },
+      { period: "2026-10", index_value: 101.2, mom_change_pct: 1.2 },
+    ],
+    segments: {},
+  }),
 }));
 
 vi.mock("@/data/districts", () => ({
@@ -157,9 +178,13 @@ async function renderTrends() {
       </AuthProvider>
     </AppPreferencesProvider>,
   );
-  await waitFor(() => {
-    expect(screen.getByRole("combobox", { name: /make/i })).toHaveTextContent("Toyota");
-  });
+  // The first render in a run pays for the page's lazy chunks; give that room under load.
+  await waitFor(
+    () => {
+      expect(screen.getByRole("combobox", { name: /make/i })).toHaveTextContent("Toyota");
+    },
+    { timeout: 6000 },
+  );
   return result;
 }
 
@@ -176,17 +201,17 @@ describe("Trends page — hybrid tax arbitrage section (UI)", () => {
     vi.mocked(api.getHybridBands).mockResolvedValue(MOCK_HYBRID_BANDS);
   });
 
-  it("renders the hybrid tax arbitrage section heading", async () => {
+  it("renders the hybrid tax bands section heading", async () => {
     await renderTrends();
     await waitFor(() => {
-      expect(screen.getByText("Hybrid tax arbitrage bands")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Hybrid tax bands" })).toBeInTheDocument();
     });
   });
 
   it("shows the 1500 cc cliff callout", async () => {
     await renderTrends();
     await waitFor(() => {
-      expect(screen.getByText(/1,500 cc excise cliff/i)).toBeInTheDocument();
+      expect(screen.getByText("1,500 cc excise cliff")).toBeInTheDocument();
     });
   });
 
@@ -276,5 +301,32 @@ describe("Trends page — hybrid tax arbitrage section (UI)", () => {
     await waitFor(() => {
       expect(screen.getByText(new RegExp(stepUpStr.replace(",", ",?")))).toBeInTheDocument();
     });
+  });
+});
+
+describe("Trends page — report sections", () => {
+  beforeEach(() => {
+    vi.mocked(api.getMakes).mockResolvedValue([{ make: "Toyota", count: 10 }]);
+    vi.mocked(api.getModels).mockResolvedValue([{ model: "Aqua", count: 5 }]);
+    vi.mocked(api.getHybridBands).mockResolvedValue(MOCK_HYBRID_BANDS);
+  });
+
+  it("ranks the lane's districts and marks the lowest average", async () => {
+    await renderTrends();
+    const list = await screen.findByRole("list", { name: "Where it's listed" });
+    expect(list).toHaveTextContent("Colombo");
+    expect(list).toHaveTextContent("Lowest average");
+  });
+
+  it("shows the whole-market index against its base month", async () => {
+    await renderTrends();
+    expect(await screen.findByText("101.2")).toBeInTheDocument();
+    expect(screen.getByText(/Base .*2026 = 100/)).toBeInTheDocument();
+  });
+
+  it("offers the price questions with structured data", async () => {
+    const { container } = await renderTrends();
+    expect(screen.getByText("Are these sale prices?")).toBeInTheDocument();
+    expect(container.querySelector('script[type="application/ld+json"]')).not.toBeNull();
   });
 });

@@ -1,0 +1,20 @@
+/* ==========================================================================
+   Dealer workspace — an app, not a marketing page: a compact header and a
+   sticky left rail beside the work. No hero photo.
+   ========================================================================== */
+
+.dw-header { padding: calc(var(--nav-offset) + 1.5rem) 0 1.5rem; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--background)); }
+@media (min-width: 1024px) { .dw-header { padding-bottom: 2rem; } }
+
+.dw-layout { display: block; padding-top: 1.5rem; }
+@media (min-width: 1024px) {
+  .dw-layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3rem; padding-top: 2.5rem; align-items: start; }
+}
+.dw-rail { display: none; }
+@media (min-width: 1024px) {
+  .dw-rail { display: block; position: sticky; top: calc(var(--nav-offset) + 1.25rem); }
+}
+
+/* The page canvas clips with overflow:hidden, which makes it a scroll container
+   and stops the sticky rail from sticking. `clip` clips the same way without that. */
+.page-canvas:has(.dw-layout) { overflow: clip; }

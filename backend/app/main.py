@@ -27,6 +27,7 @@ from app.core.db_guard import (
     find_db_unavailable,
     retry_after_seconds,
 )
+from app.core.failover_guard import FailoverWriteGuardMiddleware
 from app.core.http_security import CSRFOriginMiddleware, StrictCORSHeadersMiddleware
 from app.core.origins import cors_allowlist
 
@@ -219,6 +220,10 @@ if any(origin == "*" for origin in allow_origins):
 
 # CORS configuration — restrict to methods/headers actually used by the frontend.
 # Cookie-CSRF guard sits inside CORS so allowed-origin 403s stay readable.
+# Innermost: while serving the SQLite failover dump, refuse writes with 503
+# instead of accepting data that is lost at failback. Inside CORS so browsers
+# can read the 503.
+app.add_middleware(FailoverWriteGuardMiddleware)
 app.add_middleware(CSRFOriginMiddleware)
 app.add_middleware(
     CORSMiddleware,

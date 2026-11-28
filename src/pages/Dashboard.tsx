@@ -1,6 +1,6 @@
 import { scrollBehavior, duration, ease, spring, press, useReducedMotionOrLowData } from "@/lib/motion";
 import { silhouetteFor } from "@/lib/vehicleSilhouette";
-import { Fragment, forwardRef, memo, type CSSProperties, startTransition, useDeferredValue, useImperativeHandle, useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
+import { forwardRef, memo, startTransition, useDeferredValue, useImperativeHandle, useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { useDeferredMount } from "@/hooks/useDeferredMount";
 import { useOffscreenPause } from "@/hooks/useOffscreenPause";
@@ -8,10 +8,10 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { AnimatePresence, m, motion } from "motion/react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigationType } from "react-router-dom";
-import { FilterState, CarListing, DashboardInsights, DistrictVelocityPoint } from "@/types/car";
+import { FilterState, CarListing, DashboardInsights, DistrictPrice, DistrictVelocityPoint } from "@/types/car";
 import { getPriceDrops,
   getStats, getListings, getMakes,
-  formatPrice, getDashboardInsights, LISTINGS_PAGE_SIZE, getDistrictVelocity,
+  formatPrice, getDashboardInsights, LISTINGS_PAGE_SIZE, getDistrictVelocity, getDistrictPrices,
 } from "@/services/api";
 import { useLiveMarketSnapshot } from "@/hooks/useLiveMarketSnapshot";
 import { useCompareTray } from "@/lib/compareTray";
@@ -21,12 +21,8 @@ import { MarketSignalsStrip } from "@/components/MarketSignalsStrip";
 import { FuelMixStrip } from "@/components/FuelMixStrip";
 import { DataFreshnessIndicator } from "@/components/DataFreshnessIndicator";
 import { SnapshotModeNotice } from "@/components/SnapshotModeNotice";
-import { HeroPlate } from "@/components/HeroPlate";
-import { HeroVariantPicker } from "@/components/HeroVariantPicker";
-import { useHeroVariantLab } from "@/hooks/useHeroVariantLab";
 import "@/styles/cinematic.css";
 import { RevealSection } from "@/components/RevealSection";
-import { SourceCredits } from "@/components/SourceCredits";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -38,8 +34,12 @@ import { AnimatedNumber } from "@/components/ui/animated-number";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { HomeBrowse } from "@/components/home/HomeBrowse";
 import { TrendingDown,
   BellOff,
+  BellRing,
+  Scale,
+  ShieldCheck,
   Heart,
   ArrowRight,
   ArrowUpRight,
@@ -71,7 +71,6 @@ import { useServerMarketAlerts } from "@/hooks/useServerMarketAlerts";
 import { QUERY_STALE } from "@/lib/queryPolicy";
 import { FreePlanBanner } from "@/components/FreePlanBanner";
 import { HeroBanners } from "@/components/HeroBanners";
-import { ProFeatureLock } from "@/components/ProFeatureLock";
 import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { useAuth } from "@/lib/authContext";
 import { freePlanText, hasFullPlatformAccess } from "@/lib/planLimits";
@@ -85,6 +84,11 @@ import { NoResultsState, type AlertStatus } from "@/components/search/NoResultsS
 import { Reveal } from "@/components/motion/Reveal";
 import { HeroFlipWords } from "@/components/motion/HeroFlipWords";
 import { BorderBeam } from "@/components/ui/border-beam";
+import { HeroSlideshow } from "@/components/home/HeroSlideshow";
+import { HomeMethod, HomeTools } from "@/components/home/HomeSections";
+import { formatSourceName } from "@/lib/sourceAttribution";
+import "@/styles/home.css";
+import "@/styles/home-photo-hero.css";
 
 // First-load entrance: capped stagger (30ms/item, the first ~10 rows) so a
 // long list never makes the last row wait.
@@ -150,6 +154,7 @@ const FilterSheetHost = memo(
 );
 
 const EMPTY_VELOCITY_POINTS: DistrictVelocityPoint[] = [];
+const EMPTY_DISTRICTS: DistrictPrice[] = [];
 
 const HERO_POPULAR_SCANS = [
   { label: "Toyota Aqua", make: "Toyota", model: "Aqua" },
@@ -243,6 +248,12 @@ export default function Dashboard() {
     queryFn: getMakes,
     staleTime: QUERY_STALE.market,
   });
+  const districtPricesQuery = useQuery({
+    queryKey: ["district-prices"],
+    queryFn: getDistrictPrices,
+    staleTime: QUERY_STALE.market,
+  });
+  const heroDistricts = districtPricesQuery.data ?? EMPTY_DISTRICTS;
   const insightsQuery = useQuery({
     queryKey: ["dashboard-insights"],
     queryFn: getDashboardInsights,
@@ -514,6 +525,13 @@ export default function Dashboard() {
     scrollToMarket();
   }, [scrollToMarket, setFilters]);
 
+  const pickHeroDistrict = useCallback((district: string) => {
+    startTransition(() => {
+      setFilters((prev) => ({ ...prev, district, page: 1 }));
+    });
+    scrollToMarket();
+  }, [scrollToMarket, setFilters]);
+
   const totalPages = Math.max(0, Math.ceil(total / LISTINGS_PAGE_SIZE));
   const goToPage = useCallback((page: number) => {
     setFilters((prev) => ({ ...prev, page: Math.max(1, page) }));
@@ -597,14 +615,34 @@ export default function Dashboard() {
   const marketPulseSources = Number(stats?.source_count || liveMarketSnapshot?.source_status?.length || 0);
   const isPriceUnavailableMode = filters.price_availability === "unavailable";
   const listingFreshnessAt = liveMarketSnapshot?.latest_listing_at ?? stats?.last_updated ?? null;
-  const { variant: heroVariant, setVariantId: setHeroVariantId, showPicker: showHeroLab } = useHeroVariantLab();
-  // The hero carries its own palette (styles/cinematic.css): ink stage and white
-  // type in dark mode, plaster stage and warm-ink type in light mode.
+  // Live source ledger for the hero: real per-marketplace counts, biggest first.
+  const heroSources = useMemo(
+    () => (liveMarketSnapshot?.source_status || [])
+      .map((st) => ({ source: st.source, listings: Number(st.listings_found || 0) }))
+      .filter((st) => st.listings > 0)
+      .sort((a, b) => b.listings - a.listings),
+    [liveMarketSnapshot?.source_status],
+  );
+  // Name the biggest marketplaces instead of an abstract "12 sources".
+  const heroSourceLine = useMemo(() => {
+    const named = heroSources.slice(0, 3).map((s) => formatSourceName(s.source));
+    const rest = Math.max(0, (marketPulseSources || heroSources.length) - named.length);
+    if (named.length < 3) {
+      return t(
+        "home.hero.bodyGeneric",
+        "Motormila reads vehicle ads from Sri Lanka's marketplaces and shows what similar vehicles are asking, so you can negotiate with evidence instead of guesswork.",
+      );
+    }
+    return t(
+      "home.hero.bodySources",
+      "Motormila reads every ad on {a}, {b}, {c} and {n} more marketplaces, then shows what similar vehicles are asking, so you can negotiate with evidence instead of guesswork.",
+      { a: named[0], b: named[1], c: named[2], n: rest },
+    );
+  }, [heroSources, marketPulseSources, t]);
   const heroStatsLoading = marketPulseListings <= 0 && statsQuery.isPending && !liveMarketSnapshot;
   // Suggestions popover rows follow the theme (bg-popover surface).
   const heroPopularBtnClass =
     "w-full rounded-2xl px-3 py-2.5 text-left text-footnote font-medium text-foreground transition-colors hover:bg-surface";
-  const heroTitleWords = t("hero.title", "Sri Lanka's entire vehicle market,").split(/\s+/).filter(Boolean);
 
   // ═════════════════════════════════════════════════════════════════
   // RENDER
@@ -612,313 +650,296 @@ export default function Dashboard() {
 
   return (
     <div className="relative min-h-screen">
-      {/* Banners float over the hero (which runs under the transparent header), so no strip appears above it. */}
+      {/* Banners sit just under the header, above the hero. */}
       <HeroBanners>
         <FreePlanBanner />
       </HeroBanners>
-      {showHeroLab ? (
-        <HeroVariantPicker activeId={heroVariant.id} onSelect={setHeroVariantId} />
-      ) : null}
 
-      {/* ── HERO — Cinematic stage ("Showroom") ───────────────────────
-          Layers (back → front): photo plate (scroll drift, slow settle) ·
-          light bloom · scrim · grain · exposure lift · letterbox curtain.
-          The plate holds still under the pointer: only the page scroll moves it. */}
+      {/* ── HERO — the live market as evidence ────────────────────────
+          No stock photography: the right-hand fan is three real ads from
+          today's feed, and every number on the left is read from the feed.
+          Text is painted on arrival (no entrance masks); only the fan
+          settles in, and not at all under reduced motion. */}
       <section
         ref={heroSectionRef}
         id="overview"
-        className="cine-hero -mt-[var(--nav-offset)] pt-[var(--nav-offset)]"
-        style={{ "--cine-pos": heroVariant.objectPosition } as CSSProperties}
+        data-nav-stage="photo"
+        className="home-photo-hero -mt-[var(--nav-offset)]"
       >
-        <div aria-hidden className="cine-hero__stage">
-          <div className="cine-drift">
-            <div className="cine-settle">
-              <HeroPlate
-                key={heroVariant.id}
-                variant={heroVariant}
-                className="cine-hero__img"
-                priority
-                sizes="100vw"
-              />
+        <HeroSlideshow districts={heroDistricts} onPickDistrict={pickHeroDistrict} />
+
+        <div className="home-photo-hero__inner">
+          <div className="home-hero__copy">
+            <div className="home-hero__status">
+              <span aria-hidden className="home-hero__pulse" />
+              <span className="font-semibold text-foreground">{t("home.hero.statusLive", "Live market")}</span>
+              {marketPulseListings > 0 ? (
+                <>
+                  <span aria-hidden className="text-muted-foreground/60">·</span>
+                  <span className="num">
+                    <AnimatedNumber value={marketPulseListings} /> {t("home.hero.adsWord", "ads")}
+                  </span>
+                </>
+              ) : heroStatsLoading ? (
+                <Skeleton shape="text" className="h-3.5 w-24" />
+              ) : null}
+              {listingFreshnessAt ? (
+                <>
+                  <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">·</span>
+                  <DataFreshnessIndicator
+                    latestListingAt={liveMarketSnapshot?.latest_listing_at}
+                    lastUpdated={stats?.last_updated}
+                    variant="subline"
+                    className="hidden normal-case tracking-normal text-muted-foreground sm:inline"
+                  />
+                </>
+              ) : null}
             </div>
-          </div>
-          <div className="cine-hero__bloom" />
-          <div className="cine-hero__scrim" />
-          <div className="cine-grain" />
-          <div className="cine-exposure" />
-          <div className="cine-letterbox cine-letterbox--top" />
-          <div className="cine-letterbox cine-letterbox--bottom" />
-        </div>
 
-        <div className="cine-hero__content">
-          <div className="cine-lift max-w-[44rem] lg:max-w-[min(52vw,50rem)]">
-            <p className="cine-kicker cine-in text-footnote font-medium" style={{ "--i": 0, "--cine-t0": "0.25s" } as CSSProperties}>
-              <span aria-hidden className="cine-kicker__no whitespace-nowrap">Nº 01</span>
-              <span aria-hidden className="cine-kicker__rule hidden sm:block" />
-              <span>{t("shell.home.kicker", "Every vehicle ad in Sri Lanka, one search")}</span>
-            </p>
-
-            <h1 className="cine-title mt-5 sm:mt-6">
-              <span className="block">
-                {heroTitleWords.map((word, i) => (
-                  <Fragment key={`${word}-${i}`}>
-                    <span className="cine-word">
-                      <span className="cine-word__in" style={{ "--i": i } as CSSProperties}>{word}</span>
-                    </span>
-                    {i < heroTitleWords.length - 1 ? " " : null}
-                  </Fragment>
-                ))}
-              </span>
-              {/* Accent enters without a mask so its headlight glow is never clipped. */}
-              <span className="cine-title__accent cine-accent-in" style={{ "--i": heroTitleWords.length } as CSSProperties}>
-                {/* Rotating accent word — fixed-width box, pauses offscreen/hidden tab,
-                    static "priced." under reduced motion or low-data mode. */}
-                <HeroFlipWords
-                  align="start"
-                  words={[
-                    t("hero.accentWord2", "priced."),
-                    t("hero.accentWord3", "tracked."),
-                    t("hero.accentWord4", "compared."),
-                    t("hero.titleAccent", "decoded."),
-                  ]}
-                />
-              </span>
+            <h1 className="home-hero__title">
+              <span className="block">{t("home.hero.titleLead", "Know the fair price")}</span>
+              <span className="home-hero__title-accent block">{t("home.hero.titleAccent", "before you call.")}</span>
             </h1>
 
-            <p className="cine-body cine-in mt-4 max-w-[34rem] text-pretty text-body sm:mt-6 sm:text-body-lg" style={{ "--i": 1, "--cine-t0": "0.75s" } as CSSProperties}>
-              {t(
-                "shell.home.bodyNoCount",
-                "Vehicle ads from Sri Lanka's marketplaces in one search, with price history and a fair-price range for each.",
-              )}
+            <p className="home-hero__body">
+              {heroSourceLine}
             </p>
 
-            <div className="cine-in mt-7 w-full max-w-2xl sm:mt-9" style={{ "--i": 2, "--cine-t0": "0.75s" } as CSSProperties}>
-                <div className="relative">
-                  <BorderBeam
-                    size="md"
-                    colorVariant="ice"
-                    theme={resolvedTheme === "light" ? "light" : "dark"}
-                    staticColors
-                    borderRadius={999}
-                    duration={3.2}
-                    strength={1}
-                    brightness={2}
-                    glowSize={1.4}
-                    css={`
-                      [data-beam="{id}"][data-active]::after,
-                      [data-beam="{id}"][data-fading]::after {
-                        padding: 2px;
-                      }
-                    `}
-                    active={!motionStill}
-                  >
-                    <m.div
-                      animate={{ scale: heroFocused && !motionStill ? 1.015 : 1 }}
-                      transition={spring.smooth}
-                      className={cn("cine-search", heroFocused && "hero-search--focused")}
-                    >
-                    <div className="cine-search__inner">
-                    <Search aria-hidden className="ml-3.5 h-5 w-5 shrink-0 text-[var(--cine-hero-fg-4)]" />
-                    <label htmlFor="hero-search" className="sr-only">{t("common.search", "Search")} vehicles</label>
-                    <input
-                      id="hero-search"
-                      value={heroSearch}
-                      onChange={(e) => { setHeroSearch(e.target.value); setHeroSuggestions([]); setHeroSearchMessage(null); setHeroActiveIdx(-1); }}
-                      onFocus={() => { setHeroSuggestionsOpen(true); setHeroFocused(true); }}
-                      onBlur={() => { setHeroFocused(false); window.setTimeout(() => { setHeroSuggestionsOpen(false); setHeroActiveIdx(-1); }, 120); }}
-                      onKeyDown={(e) => {
-                        if (showHeroPopular) {
-                          if (e.key === "ArrowDown") {
+            <div className="mt-8 w-full max-w-[40rem]">
+              <div className="relative">
+                <BorderBeam
+                  size="md"
+                  colorVariant="ice"
+                  theme={resolvedTheme === "light" ? "light" : "dark"}
+                  staticColors
+                  borderRadius={999}
+                  duration={3.2}
+                  strength={0.9}
+                  brightness={1.6}
+                  glowSize={1.1}
+                  css={`
+                    [data-beam="{id}"][data-active]::after,
+                    [data-beam="{id}"][data-fading]::after {
+                      padding: 2px;
+                    }
+                  `}
+                  active={heroFocused && !motionStill}
+                >
+                  <div className={cn("home-search", heroFocused && "home-search--focused")}>
+                    <Search aria-hidden className="ml-4 h-5 w-5 shrink-0 text-muted-foreground" />
+                    <label htmlFor="hero-search" className="sr-only">{t("home.hero.searchLabel", "Search vehicles by make, model or keyword")}</label>
+                    <div className="relative min-w-0 flex-1">
+                      {/* Cycling examples stand in for the placeholder until the field is used. */}
+                      {!heroSearch && !heroFocused ? (
+                        <span aria-hidden className="home-search__hint">
+                          <span>{t("home.hero.searchTry", "Try")}</span>{" "}
+                          <HeroFlipWords
+                            align="start"
+                            className="font-semibold text-foreground"
+                            words={HERO_POPULAR_SCANS.map((s) => s.label)}
+                          />
+                        </span>
+                      ) : null}
+                      <input
+                        id="hero-search"
+                        value={heroSearch}
+                        onChange={(e) => { setHeroSearch(e.target.value); setHeroSuggestions([]); setHeroSearchMessage(null); setHeroActiveIdx(-1); }}
+                        onFocus={() => { setHeroSuggestionsOpen(true); setHeroFocused(true); }}
+                        onBlur={() => { setHeroFocused(false); window.setTimeout(() => { setHeroSuggestionsOpen(false); setHeroActiveIdx(-1); }, 120); }}
+                        onKeyDown={(e) => {
+                          if (showHeroPopular) {
+                            if (e.key === "ArrowDown") {
+                              e.preventDefault();
+                              setHeroActiveIdx((i) => (i + 1) % HERO_POPULAR_SCANS.length);
+                            } else if (e.key === "ArrowUp") {
+                              e.preventDefault();
+                              setHeroActiveIdx((i) => (i <= 0 ? HERO_POPULAR_SCANS.length - 1 : i - 1));
+                            } else if (e.key === "Escape") {
+                              setHeroSuggestionsOpen(false);
+                              setHeroActiveIdx(-1);
+                            } else if (e.key === "Enter") {
+                              e.preventDefault();
+                              const pick = heroActiveIdx >= 0 ? HERO_POPULAR_SCANS[heroActiveIdx] : null;
+                              if (pick) {
+                                setHeroSearch(pick.label);
+                                setHeroSuggestionsOpen(false);
+                                focusModel(pick.make, pick.model);
+                              } else {
+                                runHeroSearch();
+                              }
+                            }
+                            return;
+                          }
+                          if (e.key === "ArrowDown" && heroSuggestions.length) {
                             e.preventDefault();
-                            setHeroActiveIdx((i) => (i + 1) % HERO_POPULAR_SCANS.length);
-                          } else if (e.key === "ArrowUp") {
+                            setHeroSuggestionsOpen(true);
+                            setHeroActiveIdx((i) => (i + 1) % heroSuggestions.length);
+                          } else if (e.key === "ArrowUp" && heroSuggestions.length) {
                             e.preventDefault();
-                            setHeroActiveIdx((i) => (i <= 0 ? HERO_POPULAR_SCANS.length - 1 : i - 1));
+                            setHeroActiveIdx((i) => (i <= 0 ? heroSuggestions.length - 1 : i - 1));
                           } else if (e.key === "Escape") {
                             setHeroSuggestionsOpen(false);
                             setHeroActiveIdx(-1);
                           } else if (e.key === "Enter") {
                             e.preventDefault();
-                            const pick = heroActiveIdx >= 0 ? HERO_POPULAR_SCANS[heroActiveIdx] : null;
-                            if (pick) {
-                              setHeroSearch(pick.label);
-                              setHeroSuggestionsOpen(false);
-                              focusModel(pick.make, pick.model);
-                            } else {
-                              runHeroSearch();
-                            }
+                            if (heroActiveIdx >= 0 && heroSuggestions[heroActiveIdx]) applyHeroSuggestion(heroSuggestions[heroActiveIdx]);
+                            else runHeroSearch();
                           }
-                          return;
-                        }
-                        if (e.key === "ArrowDown" && heroSuggestions.length) {
-                          e.preventDefault();
-                          setHeroSuggestionsOpen(true);
-                          setHeroActiveIdx((i) => (i + 1) % heroSuggestions.length);
-                        } else if (e.key === "ArrowUp" && heroSuggestions.length) {
-                          e.preventDefault();
-                          setHeroActiveIdx((i) => (i <= 0 ? heroSuggestions.length - 1 : i - 1));
-                        } else if (e.key === "Escape") {
-                          setHeroSuggestionsOpen(false);
-                          setHeroActiveIdx(-1);
-                        } else if (e.key === "Enter") {
-                          e.preventDefault();
-                          if (heroActiveIdx >= 0 && heroSuggestions[heroActiveIdx]) applyHeroSuggestion(heroSuggestions[heroActiveIdx]);
-                          else runHeroSearch();
-                        }
-                      }}
-                      placeholder="Aqua, Vezel, Wagon R…"
-                      spellCheck={false}
-                      autoCorrect="off"
-                      autoCapitalize="none"
-                      role="combobox"
-                      aria-expanded={showHeroSuggestions || showHeroPopular}
-                      aria-controls="hero-suggestions"
-                      aria-autocomplete="list"
-                      aria-activedescendant={heroActiveIdx >= 0 ? `hero-suggestion-${heroActiveIdx}` : undefined}
-                      type="search"
-                      enterKeyHint="search"
-                      className="h-14 min-w-0 flex-1 bg-transparent text-body font-semibold text-[var(--cine-hero-fg)] outline-none placeholder:text-[var(--cine-hero-fg-4)] [&::-webkit-search-cancel-button]:hidden"
-                    />
-                    <Button type="button" onClick={runHeroSearch} size="md" className="mr-0.5 h-11 px-6 text-footnote">
+                        }}
+                        placeholder={heroFocused ? t("home.hero.searchPlaceholder", "Make, model or keyword") : ""}
+                        spellCheck={false}
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        role="combobox"
+                        aria-expanded={showHeroSuggestions || showHeroPopular}
+                        aria-controls="hero-suggestions"
+                        aria-autocomplete="list"
+                        aria-activedescendant={heroActiveIdx >= 0 ? `hero-suggestion-${heroActiveIdx}` : undefined}
+                        type="search"
+                        enterKeyHint="search"
+                        className="h-14 w-full min-w-0 bg-transparent px-3 text-callout font-medium text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+                      />
+                    </div>
+                    <Button type="button" onClick={runHeroSearch} size="md" className="mr-1.5 h-11 shrink-0 px-6 text-footnote">
                       {t("common.search", "Search")}
                     </Button>
-                    </div>
-                    </m.div>
-                  </BorderBeam>
+                  </div>
+                </BorderBeam>
 
-                  {showHeroPopular ? (
-                    <div id="hero-suggestions" role="listbox" className="absolute inset-x-0 bottom-full z-50 mb-2 overflow-hidden rounded-card border border-border bg-popover p-1.5 shadow-e3">
-                      <p className="px-3 py-2 text-caption font-semibold text-muted-foreground">
-                        {t("home.popular", "Popular")}
-                      </p>
-                      {HERO_POPULAR_SCANS.map((item, idx) => (
-                        <button
-                          key={item.label}
-                          type="button"
-                          role="option"
-                          id={`hero-suggestion-${idx}`}
-                          aria-selected={idx === heroActiveIdx}
-                          // Combobox options are picked with the arrow keys (aria-activedescendant), not Tab:
-                          // the list unmounts 120ms after the input blurs, so a tabbable option dropped focus to <body>.
-                          tabIndex={-1}
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => {
-                            setHeroSearch(item.label);
-                            setHeroSuggestionsOpen(false);
-                            focusModel(item.make, item.model);
-                          }}
-                          className={`${heroPopularBtnClass} ${idx === heroActiveIdx ? "bg-surface" : ""}`}
-                        >
-                          {item.label}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-
-                  {showHeroSuggestions && (
-                    <div id="hero-suggestions" role="listbox" className="absolute inset-x-0 bottom-full z-50 mb-2 overflow-hidden rounded-card border border-border bg-popover p-1.5 shadow-e3">
-                      {heroSuggestionsLoading ? (
-                        <p className="px-3 py-2 text-caption text-muted-foreground">{t("common.searching", "Searching...")}</p>
-                      ) : heroSuggestions.length ? (
-                        <div className="max-h-[240px] overflow-y-auto">
-                          {heroSuggestions.map((s, idx) => (
-                            <button
-                              key={`${s.id}-${s.make}-${s.model}`} type="button" role="option"
-                              id={`hero-suggestion-${idx}`}
-                              tabIndex={-1}
-                              aria-selected={idx === heroActiveIdx}
-                              onMouseDown={(e) => e.preventDefault()} onClick={() => applyHeroSuggestion(s)}
-                              className={`flex w-full items-center justify-between rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-surface ${idx === heroActiveIdx ? "bg-surface" : ""}`}
-                            >
-                              <span className="text-footnote font-medium text-foreground">{s.make} {s.model} {s.year}</span>
-                              <span className="text-caption font-semibold text-primary-bright num">
-                                {isReasonableListingPrice(Number(s.price_lkr)) ? formatPrice(s.price_lkr || null) : "—"}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      ) : <p className="px-3 py-2 text-caption text-muted-foreground">{t("home.noMatches", "No matches.")}</p>}
-                    </div>
-                  )}
-                </div>
-
-                {heroSearchMessage && (
-                  <p className="mt-2 text-caption font-medium text-[var(--cine-hero-accent)]">
-                    {heroSearchMessage}
-                  </p>
-                )}
-
-                {/* Category quick links — bikes and three-wheelers sit right next to cars */}
-                <nav
-                  aria-label={t("shell.home.categories", "Browse by type")}
-                  className="mt-4 flex flex-wrap gap-2"
-                >
-                  {HOME_CATEGORIES.map((cat) => {
-                    const active = (filters.vehicle_category || "cars") === cat.value;
-                    return (
-                      <m.button
-                        key={cat.value}
+                {showHeroPopular ? (
+                  <div id="hero-suggestions" role="listbox" className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-card border border-border bg-popover p-1.5 shadow-e3">
+                    <p className="px-3 py-2 text-caption font-semibold text-muted-foreground">
+                      {t("home.popular", "Popular")}
+                    </p>
+                    {HERO_POPULAR_SCANS.map((item, idx) => (
+                      <button
+                        key={item.label}
                         type="button"
-                        onClick={() => browseCategory(cat.value)}
-                        aria-pressed={active}
-                        {...(motionStill ? {} : press)}
-                        className={cn(
-                          "tap-44 relative isolate inline-flex min-h-10 items-center rounded-full border px-4 text-footnote font-semibold transition-colors",
-                          // Active chip takes no .cine-chip: its colour rule would
-                          // beat the pill-ink utility and hide the label.
-                          active ? "border-transparent text-[var(--cine-hero-pill-fg)]" : "cine-chip",
-                        )}
+                        role="option"
+                        id={`hero-suggestion-${idx}`}
+                        aria-selected={idx === heroActiveIdx}
+                        // Combobox options are picked with the arrow keys (aria-activedescendant), not Tab:
+                        // the list unmounts 120ms after the input blurs, so a tabbable option dropped focus to <body>.
+                        tabIndex={-1}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setHeroSearch(item.label);
+                          setHeroSuggestionsOpen(false);
+                          focusModel(item.make, item.model);
+                        }}
+                        className={`${heroPopularBtnClass} ${idx === heroActiveIdx ? "bg-surface" : ""}`}
                       >
-                        {active ? (
-                          /* Selected pill slides between chips (layoutId needs motion.*).
-                             Ink on the light stage, white on the dark one. */
-                          <motion.span
-                            aria-hidden
-                            layoutId="home-category-pill"
-                            transition={motionStill ? { duration: 0 } : spring.snappy}
-                            className="absolute inset-0 -z-10 rounded-full bg-[var(--cine-hero-pill-bg)] shadow-[0_0_24px_-4px_var(--cine-hero-pill-glow)]"
-                          />
-                        ) : null}
-                        {t(cat.labelKey, cat.fallback)}
-                      </m.button>
-                    );
-                  })}
-                </nav>
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+
+                {showHeroSuggestions && (
+                  <div id="hero-suggestions" role="listbox" className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-card border border-border bg-popover p-1.5 shadow-e3">
+                    {heroSuggestionsLoading ? (
+                      <p className="px-3 py-2 text-caption text-muted-foreground">{t("common.searching", "Searching...")}</p>
+                    ) : heroSuggestions.length ? (
+                      <div className="max-h-[240px] overflow-y-auto">
+                        {heroSuggestions.map((s, idx) => (
+                          <button
+                            key={`${s.id}-${s.make}-${s.model}`} type="button" role="option"
+                            id={`hero-suggestion-${idx}`}
+                            tabIndex={-1}
+                            aria-selected={idx === heroActiveIdx}
+                            onMouseDown={(e) => e.preventDefault()} onClick={() => applyHeroSuggestion(s)}
+                            className={`flex w-full items-center justify-between rounded-control px-3 py-2.5 text-left transition-colors hover:bg-surface ${idx === heroActiveIdx ? "bg-surface" : ""}`}
+                          >
+                            <span className="text-footnote font-medium text-foreground">{s.make} {s.model} {s.year}</span>
+                            <span className="text-caption font-semibold text-primary-text num">
+                              {isReasonableListingPrice(Number(s.price_lkr)) ? formatPrice(s.price_lkr || null) : "—"}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : <p className="px-3 py-2 text-caption text-muted-foreground">{t("home.noMatches", "No matches.")}</p>}
+                  </div>
+                )}
+              </div>
+
+              {heroSearchMessage && (
+                <p className="mt-2 text-caption font-medium text-primary-text">
+                  {heroSearchMessage}
+                </p>
+              )}
+
+              {/* Category quick links — bikes and three-wheelers sit right next to cars */}
+              <nav
+                aria-label={t("shell.home.categories", "Browse by type")}
+                className="mt-4 flex flex-wrap gap-2"
+              >
+                {HOME_CATEGORIES.map((cat) => {
+                  const active = (filters.vehicle_category || "cars") === cat.value;
+                  return (
+                    <m.button
+                      key={cat.value}
+                      type="button"
+                      onClick={() => browseCategory(cat.value)}
+                      aria-pressed={active}
+                      {...(motionStill ? {} : press)}
+                      className={cn(
+                        "tap-44 relative isolate inline-flex min-h-10 items-center rounded-full border px-4 text-footnote font-semibold transition-colors",
+                        active ? "border-transparent text-background" : "home-chip",
+                      )}
+                    >
+                      {active ? (
+                        /* Selected pill slides between chips (layoutId needs motion.*). */
+                        <motion.span
+                          aria-hidden
+                          layoutId="home-category-pill"
+                          transition={motionStill ? { duration: 0 } : spring.snappy}
+                          className="absolute inset-0 -z-10 rounded-full bg-foreground"
+                        />
+                      ) : null}
+                      {t(cat.labelKey, cat.fallback)}
+                    </m.button>
+                  );
+                })}
+              </nav>
             </div>
+
+            {/* Proof points — each one is something the product actually does. */}
+            <ul className="home-hero__proof">
+              <li>
+                <ShieldCheck aria-hidden className="h-4 w-4 text-deal-good-text" />
+                {t("home.hero.proofSources", "Original ad and source credited on every listing")}
+              </li>
+              <li>
+                <Scale aria-hidden className="h-4 w-4 text-deal-good-text" />
+                <Link to="/how-we-price" className="underline-offset-4 hover:text-foreground hover:underline">
+                  {t("home.hero.proofMethod", "Fair-price method published in full")}
+                </Link>
+              </li>
+              <li>
+                <BellRing aria-hidden className="h-4 w-4 text-deal-good-text" />
+                {t("home.hero.proofFree", "Free to use during the beta")}
+              </li>
+            </ul>
           </div>
 
-          {/* Credits strip — the live market, in numbers. Never a made-up
-              figure: the live count shows a skeleton while loading and drops
-              out if the feed has no number. */}
-          <dl className="cine-strip cine-in mt-10 grid grid-cols-3 gap-x-4 gap-y-4 py-5 sm:mt-12 sm:grid-cols-4 sm:py-6 lg:mt-14" style={{ "--i": 4, "--cine-t0": "0.8s" } as CSSProperties}>
-            {marketPulseListings > 0 || heroStatsLoading ? (
-              <div className="min-w-0">
-                <dt className="cine-stat__label text-caption font-medium">{t("shell.home.stat.live", "Live ads")}</dt>
-                <dd className="cine-stat__value num mt-1.5 font-display text-title3 font-semibold sm:text-title2">
-                  {marketPulseListings > 0 ? (
-                    <AnimatedNumber value={marketPulseListings} />
-                  ) : (
-                    <Skeleton shape="text" className="cine-skel h-6 w-20" />
-                  )}
-                </dd>
-              </div>
-            ) : null}
-            <div className="min-w-0">
-              <dt className="cine-stat__label text-caption font-medium">{t("shell.home.stat.sources", "Sources")}</dt>
-              <dd className="cine-stat__value num mt-1.5 font-display text-title3 font-semibold sm:text-title2">
-                {marketPulseSources > 0 ? <AnimatedNumber value={marketPulseSources} /> : "12"}
-              </dd>
-            </div>
-            <div className="min-w-0">
-              <dt className="cine-stat__label text-caption font-medium">{t("shell.home.stat.history", "Price records")}</dt>
-              <dd className="cine-stat__value num mt-1.5 font-display text-title3 font-semibold sm:text-title2">360,000+</dd>
-            </div>
-            <div className="hidden min-w-0 sm:block">
-              <dt className="cine-stat__label text-caption font-medium">{t("shell.home.hud.title", "AI Value")}</dt>
-              <dd className="mt-1.5 text-footnote text-[var(--cine-hero-fg-3)]">{t("shell.home.hud.body", "Fair-price range on every ad")}</dd>
-            </div>
-          </dl>
         </div>
+
+        {/* Source ledger — where the ads come from, with live counts. */}
+        {heroSources.length ? (
+          <div className="home-ledger">
+            <div className="home-ledger__inner">
+              <p className="home-ledger__label">{t("home.hero.ledgerLabel", "Reading ads from")}</p>
+              <ul className="home-ledger__list">
+                {heroSources.map((s) => (
+                  <li key={s.source}>
+                    <span className="font-semibold text-foreground">{formatSourceName(s.source)}</span>
+                    <span className="num text-muted-foreground">{s.listings.toLocaleString()}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ) : null}
       </section>
 
       <section id="market" className="scroll-mt-20">
@@ -929,7 +950,7 @@ export default function Dashboard() {
             <Reveal className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <h2 className="font-display text-title1 font-semibold tracking-tight text-foreground sm:text-large">
-                  {isPriceUnavailableMode ? t("common.unpricedInventory", "Unpriced inventory") : t("common.inventory", "Inventory")}
+                  {isPriceUnavailableMode ? t("common.unpricedInventory", "Unpriced inventory") : t("home.vehiclesForSale", "Vehicles for sale")}
                 </h2>
                 {loadingListings ? (
                   <Skeleton shape="text" className="h-6 w-20" />
@@ -1157,9 +1178,9 @@ export default function Dashboard() {
         <>
           {/* ── Market pulse — what's moving (below the listings grid) ───── */}
           <RevealSection className="cv-auto border-t border-border">
-            <div className="mx-auto max-w-[1560px] px-5 py-14 sm:px-6 lg:py-20">
+            <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-6 lg:px-10 lg:py-24">
               <SectionHeader eyebrow={t("home.marketPulse", "Market pulse")} title={t("home.whatsMoving", "What's moving right now")} />
-              <div className="grid gap-10 lg:grid-cols-3">
+              <div className={cn("grid gap-10", fullAccess ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
 
                 <div>
                   <div className="mb-5 flex items-center justify-between">
@@ -1190,8 +1211,8 @@ export default function Dashboard() {
                   )}
                 </div>
 
-                {/* Hot deals */}
-                <ProFeatureLock label={t("shell.home.bestDealsLock", "Best deals")}>
+                {/* Hot deals — Pro signal; free visitors simply get two columns, no locked stub. */}
+                {fullAccess ? (
                 <div>
                   <div className="mb-5 flex items-center justify-between">
                     <h3 className="font-display text-body font-semibold tracking-tight text-foreground flex items-center gap-2">
@@ -1224,7 +1245,7 @@ export default function Dashboard() {
                     <p className="text-caption text-muted-foreground">{t("home.noDeals", "No deals found in current slice")}</p>
                   )}
                 </div>
-                </ProFeatureLock>
+                ) : null}
                 {/* Price cuts (7d) */}
                 <div>
                   <div className="mb-5 flex items-center justify-between">
@@ -1265,58 +1286,31 @@ export default function Dashboard() {
             </div>
           </RevealSection>
 
-          {/* ── Trust bar — only claims this page backs with data ─────── */}
-          <section className="cv-auto border-b border-border bg-background">
-            <div className="mx-auto max-w-[1560px] px-5 py-8 sm:px-6">
-              <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-3">
-                <div>
-                  <dt className="text-footnote font-medium text-muted-foreground">{t("shell.home.trust.sources", "Sources")}</dt>
-                  <dd className="mt-1 text-body font-semibold text-foreground">
-                    {marketPulseSources > 0
-                      ? t("shell.home.trust.sourcesValue", "{n} Sri Lankan marketplaces, credited on every listing", { n: marketPulseSources })
-                      : t("shell.home.trust.sourcesFallback", "Sri Lankan marketplaces, credited on every listing")}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-footnote font-medium text-muted-foreground">{t("shell.home.trust.types", "Vehicle types")}</dt>
-                  <dd className="mt-1 text-body font-semibold text-foreground">
-                    {t("shell.home.trust.typesValue", "Cars, bikes, three-wheelers, vans and lorries")}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-footnote font-medium text-muted-foreground">{t("shell.home.trust.updated", "Last updated")}</dt>
-                  <dd className="mt-1 text-body font-semibold text-foreground">
-                    {listingFreshnessAt ? (
-                      <DataFreshnessIndicator
-                        latestListingAt={liveMarketSnapshot?.latest_listing_at}
-                        lastUpdated={stats?.last_updated}
-                        variant="subline"
-                        className="text-body font-semibold normal-case tracking-normal text-foreground"
-                      />
-                    ) : (
-                      t("shell.home.trust.updatedPending", "Waiting for the first update")
-                    )}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </section>
+          {/* ── Browse bands: shop by type, then the most listed models (real ad photos) ── */}
+          <HomeBrowse
+            categories={HOME_CATEGORIES.map((c) => ({ value: c.value, label: t(c.labelKey, c.fallback) }))}
+            models={trendingModels}
+            onBrowseCategory={browseCategory}
+          />
 
-          {/* ── MARKET PULSE ────────────────────────────────────────── */}
+          {/* ── Method — how the fair price is worked out (trust) ───────── */}
+          <HomeMethod sourceCount={marketPulseSources || heroSources.length} />
+
+          {/* ── More market data ───────────────────────────────────────── */}
           <RevealSection className="cv-auto border-t border-border">
-            <div className="mx-auto max-w-[1560px] px-5 py-14 sm:px-6 lg:py-20">
-              <SectionHeader eyebrow={t("shell.home.moreData", "More market data")} title={t("shell.home.moreDataTitle", "Fuel mix, price signals and demand by district")} />
+            <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-6 lg:px-10 lg:py-24">
+              <SectionHeader eyebrow={t("shell.home.moreData", "More market data")} title={t("home.dataTitle", "Fuel mix and price signals")} />
               <div className="space-y-6">
                 <FuelMixStrip />
                 <MarketSignalsStrip />
               </div>
 
-              {/* District demand velocity */}
+              {/* District demand velocity — Pro only; nothing rendered for free visitors. */}
+              {fullAccess ? (
               <div className="mt-12 border-t border-border pt-8">
-                <ProFeatureLock label={t("shell.home.districtDemandLock", "Demand by district")}>
                 <div className="mb-5 flex items-center justify-between">
                   <div>
-                    <p className="text-footnote font-medium text-primary">{t("shell.home.districtDemand", "Demand by district")}</p>
+                    <p className="text-footnote font-medium text-primary-text">{t("shell.home.districtDemand", "Demand by district")}</p>
                     <h3 className="mt-1 font-display text-body font-semibold tracking-tight text-foreground">
                       {t("shell.home.districtDemandTitle", "Where new ads are appearing — last 7 days")}
                     </h3>
@@ -1330,8 +1324,8 @@ export default function Dashboard() {
                 </div>
                 <Suspense
                   fallback={
-                    <div className="h-[420px] rounded-xl border border-border bg-card flex items-center justify-center">
-                      <div aria-hidden className="w-10 h-10 rounded-full border-2 border-primary/20 border-t-emerald-500 animate-spin" />
+                    <div className="flex h-[420px] items-center justify-center rounded-card border border-border bg-card">
+                      <div aria-hidden className="h-10 w-10 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
                     </div>
                   }
                 >
@@ -1350,54 +1344,28 @@ export default function Dashboard() {
                     />
                   </div>
                 </Suspense>
-                </ProFeatureLock>
               </div>
-
-              {/* Tool links */}
-              <div className="mt-12 border-t border-border pt-8">
-                <p className="mb-4 text-footnote font-medium text-muted-foreground">{t("shell.nav.tools", "Tools")}</p>
-                <div className="flex flex-wrap gap-2">
-                {[
-                  { label: t("shell.nav.valueMyVehicle", "What's my vehicle worth?"), to: "/estimate" },
-                  { label: t("shell.nav.priceTrends", "Price trends"), to: "/trends" },
-                  { label: t("shell.nav.importTax", "Import tax calculator"), to: "/calculator" },
-                  { label: t("shell.nav.electric", "Electric & hybrid"), to: "/ev-hub" },
-                  { label: t("shell.nav.officialUpdates", "Tax & customs updates"), to: "/official-pulse" },
-                ].map((tool) => (
-                  <Link key={tool.label} to={tool.to}
-                    className="group/tool flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 text-caption font-semibold text-foreground no-underline transition-ui hover:border-primary/30 hover:bg-primary/[0.06] hover:shadow-soft active:scale-[0.98]"
-                  >
-                    {tool.label}
-                    <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-ui group-hover/tool:text-primary group-hover/tool:translate-x-0.5" />
-                  </Link>
-                ))}
-                </div>
-              </div>
+              ) : null}
             </div>
           </RevealSection>
 
+          {/* ── Tools ──────────────────────────────────────────────────── */}
+          <HomeTools />
 
-          {/* ── Market overview (Pro) — deliberately low on the page ─────── */}
-          <section className="cv-auto border-b border-border bg-background">
-            <div className="mx-auto max-w-[1560px] px-5 py-10 sm:px-6 lg:py-14">
-              <ProFeatureLock label={t("shell.home.marketOverviewLock", "Full market overview")}>
-                <Suspense fallback={null}>
-                  {!liveMarketSnapshot && !stats && !dashboardInsights ? (
-                    <MarketIntelligenceSkeleton />
-                  ) : (
-                    <MarketIntelligencePanel snapshot={liveMarketSnapshot} stats={stats} insights={dashboardInsights} />
-                  )}
-                </Suspense>
-              </ProFeatureLock>
+          {/* ── Market overview — Pro only ─────────────────────────────── */}
+          {fullAccess ? (
+          <section className="cv-auto border-t border-border bg-background">
+            <div className="mx-auto max-w-[1320px] px-5 py-10 sm:px-6 lg:px-10 lg:py-14">
+              <Suspense fallback={null}>
+                {!liveMarketSnapshot && !stats && !dashboardInsights ? (
+                  <MarketIntelligenceSkeleton />
+                ) : (
+                  <MarketIntelligencePanel snapshot={liveMarketSnapshot} stats={stats} insights={dashboardInsights} />
+                )}
+              </Suspense>
             </div>
           </section>
-
-          {/* ── Sources — static credit list (no marquee) ──────────────── */}
-          <SourceCredits
-            items={(liveMarketSnapshot?.source_status || [])
-              .filter((st) => Number(st.listings_found || 0) > 0)
-              .map((st) => ({ source: st.source, listings: Number(st.listings_found || 0) }))}
-          />
+          ) : null}
         </>
       ) : (
         <div aria-hidden className="min-h-[1800px]" />

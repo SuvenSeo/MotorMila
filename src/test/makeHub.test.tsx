@@ -61,15 +61,12 @@ describe("MakeHub", () => {
   it("renders make insight and model links", async () => {
     renderHub();
     await waitFor(() => {
-      expect(screen.getByRole("heading", { name: "Toyota" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { level: 1, name: /Toyota/ })).toBeInTheDocument();
     });
-    expect(screen.getByRole("link", { name: /Aqua/i })).toHaveAttribute(
-      "href",
-      "/cars/toyota/aqua",
-    );
-    expect(screen.getByRole("link", { name: /Colombo/i })).toHaveAttribute(
-      "href",
-      "/locations/colombo",
-    );
+    // Models appear as photo tiles and again as price bars: every link goes to the model page.
+    const aqua = screen.getAllByRole("link", { name: /Aqua/i });
+    expect(aqua.length).toBeGreaterThan(0);
+    aqua.forEach((a) => expect(a).toHaveAttribute("href", "/cars/toyota/aqua"));
+    expect(screen.getByRole("link", { name: /Colombo/i })).toHaveAttribute("href", "/locations/colombo");
   });
 });

@@ -1,0 +1,11 @@
+/* Price index: the line chart and its controls. */
+.pi-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+.pi-chart { display: block; width: 100%; height: auto; margin-top: 1rem; color: hsl(var(--foreground)); }
+.pi-chart__grid { stroke: hsl(var(--foreground) / 0.08); stroke-width: 1; }
+.pi-chart__base { stroke: hsl(var(--foreground) / 0.3); stroke-width: 1; stroke-dasharray: 4 4; }
+.pi-chart__tick { font-size: 11px; fill: hsl(var(--muted-foreground)); }
+.pi-chart__line { stroke: hsl(var(--deal-good)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: 0.9; }
+.pi-chart__line--main { stroke: hsl(var(--primary)); stroke-width: 3; opacity: 1; }
+.pi-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.75rem; padding: 0; list-style: none; font-size: var(--text-caption); color: hsl(var(--muted-foreground)); }
+.pi-legend li[data-main] { color: hsl(var(--primary)); font-weight: 600; }
+.pi-note { margin-top: 1rem; padding: 0.875rem 1rem; border-radius: var(--radius-control); background: hsl(var(--foreground) / 0.04); font-size: var(--text-footnote); line-height: 1.5; color: hsl(var(--muted-foreground)); }

@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Info, Link2, Plus, Search, X } from "lucide-react";
-import { CineHeader } from "@/components/CineHeader";
+import { EmptyPanel, PageHero } from "@/components/page";
 import { visuals } from "@/lib/visualAssets";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/error-state";
 import { Switch } from "@/components/ui/switch";
@@ -15,7 +14,6 @@ import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "
 import { getListingFmv, getListingsBatch } from "@/services/api";
 import { withheldVerdictHeadline } from "@/lib/priceVerdict";
 import type { CarListing } from "@/types/car";
-import { PageCanvas } from "@/components/PageCanvas";
 import { formatLkrFull } from "@/lib/price";
 import { useAppPreferences } from "@/lib/appPreferences";
 import { buildCompareLink } from "@/lib/compareTray";
@@ -30,6 +28,7 @@ import { useNoindexRoute } from "@/components/RouteMeta";
 import { AnimatePresence, motion } from "motion/react";
 import { duration, ease, spring, useReducedMotionOrLowData } from "@/lib/motion";
 import "@/styles/listing-motion.css";
+import "@/styles/compare.css";
 import { SellSpeedBadge } from "@/components/SellSpeedBadge";
 import {
   COMPARE_ROWS,
@@ -367,40 +366,73 @@ export default function Compare() {
 
   const switchRow = "inline-flex min-h-11 cursor-pointer select-none items-center gap-2.5 text-footnote font-medium text-foreground sm:min-h-9";
 
+  const GROUP_LABEL: Record<string, string> = {
+    money: t("comparePage.group.money", "Price & value"),
+    specs: t("comparePage.group.specs", "Specs"),
+    listing: t("comparePage.group.listing", "The ad"),
+  };
+  const colCount = listings.length + 1;
+
   return (
-    <PageCanvas ambient="none">
-      <CineHeader
+    <div className="cmp-page">
+      <PageHero
+        variant="photo"
+        size="short"
+        image={visuals.pageCompareHero}
+        imagePosition="58% 60%"
         eyebrow={
-          <Link to="/" className="inline-flex items-center gap-1 text-current opacity-80 no-underline transition-opacity duration-short hover:opacity-80">
+          <Link to="/" className="inline-flex items-center gap-1 text-current no-underline">
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {t("comparePage.back", "Back to listings")}
           </Link>
         }
-        lead={t("comparePage.cine.lead", "Compare cars")}
+        title={t("comparePage.cine.lead", "Compare cars")}
         accent={t("comparePage.cine.accent", "side by side.")}
         body={t("comparePage.subtitle", "Side by side, up to {max} cars. Prices are asking prices from the original ads.", { max: MAX_COMPARE })}
-        image={visuals.pageCompareHero}
-        imagePosition="58% 60%"
-      >
-        {!error && enough ? (
-          <div className="flex flex-wrap gap-2">
-            {listings.length < MAX_COMPARE ? (
-              <Button asChild variant="secondary">
-                <Link to="/" className="no-underline">
-                  <Plus aria-hidden />
-                  {t("comparePage.addMore", "Add a car")}
-                </Link>
+        actions={
+          !error && enough ? (
+            <>
+              {listings.length < MAX_COMPARE ? (
+                <Button asChild variant="secondary">
+                  <Link to="/" className="no-underline">
+                    <Plus aria-hidden />
+                    {t("comparePage.addMore", "Add a car")}
+                  </Link>
+                </Button>
+              ) : null}
+              <Button type="button" variant="secondary" onClick={copyLink}>
+                <Link2 aria-hidden />
+                {t("comparePage.share", "Share")}
               </Button>
-            ) : null}
-            <Button type="button" variant="secondary" onClick={copyLink}>
-              <Link2 aria-hidden />
-              {t("comparePage.share", "Share")}
-            </Button>
-          </div>
+            </>
+          ) : undefined
+        }
+      >
+        {listings.length > 0 ? (
+          <ul className="cmp-chips" aria-label={t("comparePage.selected", "Cars being compared")}>
+            {listings.map((l) => (
+              <li key={l.id} className="cmp-chip">
+                {!lowData && l.thumbnail_url ? (
+                  <img src={l.thumbnail_url} alt="" width={96} height={72} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                ) : null}
+                <Link to={`/listing/${l.id}`} className="cmp-chip__name">
+                  {l.year} {l.make} {l.model}
+                </Link>
+                <button
+                  type="button"
+                  className="cmp-chip__x"
+                  onClick={() => removeId(Number(l.id))}
+                  aria-label={t("compareTray.removeAria", "Remove {name} from compare", { name: [l.make, l.model].filter(Boolean).join(" ") })}
+                >
+                  <X aria-hidden className="h-4 w-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
         ) : null}
-      </CineHeader>
+      </PageHero>
 
-      <div className="layout-shell pb-16 pt-8 lg:pt-12">
+      <div className="pg-shell cmp-body">
         {loading && listings.length === 0 && (
           <div className="space-y-3" aria-busy="true" aria-label={t("comparePage.loading", "Loading cars to compare")}>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -413,13 +445,11 @@ export default function Compare() {
         )}
 
         {!loading && error && (
-          <Card padding="none">
-            <ErrorState
-              title={t("comparePage.errorTitle", "These cars didn't load")}
-              body={error}
-              onRetry={() => setReloadKey((k) => k + 1)}
-            />
-          </Card>
+          <ErrorState
+            title={t("comparePage.errorTitle", "These cars didn't load")}
+            body={error}
+            onRetry={() => setReloadKey((k) => k + 1)}
+          />
         )}
 
         {!loading && !error && ids.some((id) => !listings.some((row) => Number(row.id) === id)) && (
@@ -438,69 +468,47 @@ export default function Compare() {
         )}
 
         {!loading && !error && (!hasIds || (!enough && listings.length > 0)) && (
-          <section className="cine-panel theme-dark p-5 text-foreground sm:p-8" aria-labelledby="compare-empty-title">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-xl">
-                <p className="cine-eyebrow cine-surface-eyebrow">
-                  {t("comparePage.cine.slotsKicker", "{n} of {max} slots filled", { n: listings.length, max: MAX_COMPARE })}
-                </p>
-                <h2 id="compare-empty-title" className="cine-display mt-3 text-[clamp(1.75rem,1.4rem+1.5vw,2.5rem)] text-white">
+          <section aria-labelledby="compare-empty-title">
+            <EmptyPanel
+              image={visuals.pageCompareHero}
+              title={
+                <span id="compare-empty-title">
                   {listings.length === 1 ? t("comparePage.needOneMore", "Add one more car to compare") : t("comparePage.emptyTitle", "No cars selected yet")}
-                </h2>
-                <p className="mt-3 text-body text-white/70">
-                  {t("comparePage.emptyBody", "Tap “Compare” on any listing to add it here. You can pick up to {max}.", { max: MAX_COMPARE })}
-                </p>
-              </div>
-              <Button asChild size="lg" className="self-start lg:self-auto">
-                <Link to="/" className="no-underline">
-                  {listings.length === 1 ? <Plus aria-hidden /> : <Search aria-hidden />}
-                  {listings.length === 1 ? t("comparePage.addMore", "Add a car") : t("comparePage.browse", "Browse listings")}
-                </Link>
-              </Button>
-            </div>
-            <ol className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {Array.from({ length: MAX_COMPARE }).map((_, i) => {
-                const l = listings[i];
-                const num = String(i + 1).padStart(2, "0");
-                return (
-                  <li key={l ? `l-${l.id}` : `slot-${i}`} className="cine-slot" data-filled={l ? "true" : "false"}>
-                    {l ? (
-                      <>
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="cine-slot__num" aria-hidden>{num}</span>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => removeId(Number(l.id))}
-                            aria-label={t("compareTray.removeAria", "Remove {name} from compare", { name: [l.make, l.model].filter(Boolean).join(" ") })}
-                            className="-mr-1 -mt-1 text-white/70"
-                          >
-                            <X aria-hidden />
-                          </Button>
-                        </div>
-                        {!lowData && l.thumbnail_url ? (
-                          <img src={l.thumbnail_url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" width={480} height={360} className="aspect-[16/10] w-full rounded-control bg-foreground/5 object-cover" />
-                        ) : null}
-                        <Link to={`/listing/${l.id}`} className="min-w-0 text-footnote font-semibold leading-snug text-white no-underline hover:text-[hsl(213_100%_75%)]">
-                          {l.year} {l.make} {l.model}
-                        </Link>
-                      </>
-                    ) : (
-                      <>
-                        <span className="cine-slot__num" aria-hidden>{num}</span>
-                        <span className="text-caption text-white/55">{t("comparePage.cine.openSlot", "Open slot")}</span>
-                      </>
-                    )}
+                </span>
+              }
+              body={t("comparePage.emptyBody", "Tap “Compare” on any listing to add it here. You can pick up to {max}.", { max: MAX_COMPARE })}
+              action={
+                <Button asChild size="lg">
+                  <Link to="/" className="no-underline">
+                    {listings.length === 1 ? <Plus aria-hidden /> : <Search aria-hidden />}
+                    {listings.length === 1 ? t("comparePage.addMore", "Add a car") : t("comparePage.browse", "Browse listings")}
+                  </Link>
+                </Button>
+              }
+            />
+            <div className="mt-8">
+              <h2 className="lp-subhead">{t("comparePage.try.title", "Popular comparisons to start from")}</h2>
+              <ul className="cmp-pairs">
+                {[
+                  { a: ["Toyota", "Aqua"], b: ["Toyota", "Prius"] },
+                  { a: ["Toyota", "Vitz"], b: ["Suzuki", "Swift"] },
+                ].map(({ a, b }) => (
+                  <li key={a[1] + b[1]} className="cmp-pair">
+                    <Link to={`/cars/${a[0].toLowerCase()}/${a[1].toLowerCase()}`}>{a[0]} {a[1]}</Link>
+                    <span aria-hidden>{t("comparePage.vs", " vs ")}</span>
+                    <Link to={`/cars/${b[0].toLowerCase()}/${b[1].toLowerCase()}`}>{b[0]} {b[1]}</Link>
                   </li>
-                );
-              })}
-            </ol>
+                ))}
+              </ul>
+              <p className="mt-2 text-caption text-muted-foreground">
+                {t("comparePage.try.note", "Open a model, then press Compare on the ads you like.")}
+              </p>
+            </div>
           </section>
         )}
 
         {!error && enough && (
-          <div className="content-in">
+          <div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
                 <label className={switchRow}>
@@ -548,13 +556,21 @@ export default function Compare() {
                 <TableBody>
                   {/* "Hide identical rows" fades rows out/in; the rest glide into place (layout). */}
                   <AnimatePresence initial={false}>
-                  {table.getRowModel().rows.map((row) => {
+                  {table.getRowModel().rows.map((row, rowIndex, all) => {
                     const r = row.original;
                     const dim = highlight && !r.differs;
                     const tint = highlight && r.differs;
+                    const newGroup = rowIndex === 0 || all[rowIndex - 1].original.def.group !== r.def.group;
                     return (
+                      <Fragment key={r.def.key}>
+                        {newGroup ? (
+                          <tr className="cmp-group">
+                            <th scope="colgroup" colSpan={colCount}>
+                              {GROUP_LABEL[r.def.group] ?? r.def.group}
+                            </th>
+                          </tr>
+                        ) : null}
                       <motion.tr
-                        key={r.def.key}
                         layout={motionCalm ? false : "position"}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1, transition: { duration: motionCalm ? 0 : duration.medium, ease: ease.standard } }}
@@ -584,6 +600,7 @@ export default function Compare() {
                           ),
                         )}
                       </motion.tr>
+                      </Fragment>
                     );
                   })}
                   </AnimatePresence>
@@ -615,6 +632,6 @@ export default function Compare() {
           </div>
         )}
       </div>
-    </PageCanvas>
+    </div>
   );
 }

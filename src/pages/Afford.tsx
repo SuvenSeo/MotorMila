@@ -15,7 +15,9 @@ import {
   ToolGrid,
   ToolPage,
 } from "@/components/tools/ToolKit";
-import { formatPrice } from "@/services/api";
+import { formatPrice, getListings } from "@/services/api";
+import { ListingRail } from "@/components/page";
+import type { CarListing } from "@/types/car";
 import { useAppPreferences } from "@/lib/appPreferences";
 import {
   buildAffordableSearchUrl,
@@ -75,6 +77,58 @@ function AffordResult({
         {subtitle}. {limitText}
       </p>
     </ResultCard>
+  );
+}
+
+/**
+ * The cars that fit, live: as the budget changes (after a short pause) the rail
+ * reloads with real ads priced at or under the registered-car ceiling.
+ */
+function AffordRail({ maxPriceLkr }: { maxPriceLkr: number }) {
+  const { t } = useAppPreferences();
+  const [state, setState] = useState<{ listings: CarListing[]; total: number; loading: boolean }>({ listings: [], total: 0, loading: true });
+  const ceiling = Math.round(maxPriceLkr / 50_000) * 50_000;
+
+  useEffect(() => {
+    if (!(ceiling > 0)) {
+      setState({ listings: [], total: 0, loading: false });
+      return;
+    }
+    let cancelled = false;
+    setState((prev) => ({ ...prev, loading: true }));
+    const timer = window.setTimeout(() => {
+      getListings({ price_max: ceiling, condition: "used", sort: "best_match", page: 1 })
+        .then(({ listings, total }) => !cancelled && setState({ listings, total, loading: false }))
+        .catch(() => !cancelled && setState({ listings: [], total: 0, loading: false }));
+    }, 450);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [ceiling]);
+
+  if (!(ceiling > 0)) return null;
+  return (
+    <section className="mt-12" aria-labelledby="afford-rail-title" aria-live="polite">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="pg-eyebrow">{t("afford.rail.eyebrow", "Cars that fit")}</p>
+          <h2 id="afford-rail-title" className="pg-section__title mt-2">
+            {state.loading && !state.listings.length
+              ? t("afford.rail.loading", "Finding cars up to {price}…", { price: formatPrice(ceiling) })
+              : t("afford.rail.title", "{n} cars up to {price}", { n: state.total.toLocaleString("en-US"), price: formatPrice(ceiling) })}
+          </h2>
+        </div>
+        <Button asChild variant="secondary" size="sm">
+          <Link to={buildAffordableSearchUrl(ceiling, { condition: "used" })}>{t("trends.forSale.all", "See all on sale")}</Link>
+        </Button>
+      </div>
+      {state.listings.length || state.loading ? (
+        <ListingRail listings={state.listings} loading={state.loading} label={t("afford.rail.label", "Cars within your budget")} />
+      ) : (
+        <p className="text-footnote text-muted-foreground">{t("afford.rail.none", "No ads at or under this price right now.")}</p>
+      )}
+    </section>
   );
 }
 
@@ -215,6 +269,7 @@ export default function Afford() {
           </section>
         }
       />
+      <AffordRail maxPriceLkr={result.registered.maxPriceLkr} />
     </ToolPage>
   );
 }

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>MotorMila homepage directions</title>
+  <style>
+    @font-face {
+      font-family: "Cal Sans Display";
+      src: url("../../public/fonts/cal-sans/cal-sans-display-600.woff2") format("woff2");
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Cal Sans Text";
+      src: url("../../public/fonts/cal-sans/cal-sans-text-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Cal Sans Text";
+      src: url("../../public/fonts/cal-sans/cal-sans-text-600.woff2") format("woff2");
+      font-weight: 600;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body { margin: 0; background: #eae9e5; color: #222526; font: 16px/1.5 "Segoe UI", sans-serif; }
+    h1, h2, h3, h4, p, figure, dl, dd, ul { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    img { display: block; width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: .2em; }
+    :focus-visible { outline: 3px solid #2779e5; outline-offset: 4px; }
+    select { width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid var(--line); background: var(--field); color: inherit; font: inherit; border-radius: var(--control-radius, 6px); }
+    label { display: grid; gap: 6px; min-width: 0; font-size: 14px; font-weight: 600; }
+    .review { max-width: 1320px; margin: 0 auto; padding: 0 32px 40px; }
+    .review-header { padding: 36px 0 24px; }
+    .review-header h1 { font-size: clamp(26px, 4vw, 42px); letter-spacing: -.045em; line-height: 1.1; }
+    .review-header p { margin-top: 8px; color: #4f5856; }
+    .review-nav { position: sticky; z-index: 2; top: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 7px 0; background: #eae9e5; border-bottom: 1px solid #cacac4; }
+    .review-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 11px; border-radius: 5px; font-size: 14px; font-weight: 650; }
+    .review-nav a:hover { background: #d8d8d2; }
+    .direction { scroll-margin-top: 82px; padding-top: 26px; }
+    .direction + .direction { margin-top: 26px; }
+    .direction-caption { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 20px; margin-bottom: 12px; }
+    .direction-caption h2 { font-size: 21px; letter-spacing: -.02em; }
+    .direction-caption a { color: #3c535f; font-size: 14px; text-decoration: underline; text-underline-offset: .2em; }
+    .frame { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+    .frame [id] { scroll-margin-top: 73px; }
+    .brand { display: inline-flex; align-items: center; flex: 0 0 auto; min-height: 44px; }
+    .brand img { width: 124px; height: auto; }
+    .site-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 22px; font-size: 14px; font-weight: 600; }
+    .site-nav a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+    .action { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border-radius: var(--control-radius, 6px); background: var(--accent); color: var(--action-text); white-space: nowrap; font-weight: 650; }
+    .action:hover { background: var(--accent-hover); text-decoration: none; }
+    .price { font-variant-numeric: tabular-nums; }
+    .sample-note { color: var(--muted); font-size: 14px; }
+
+    .search-first {
+      --surface: #fff; --ink: #17242d; --muted: #52616b; --line: #d2dde3; --field: #fff;
+      --accent: #145ac4; --accent-hover: #124b9e; --action-text: #fff; --control-radius: 8px;
+      font-family: "Cal Sans Text", "Segoe UI", sans-serif;
+    }
+    .a-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; padding: 10px 40px; background: #fff; border-bottom: 1px solid #dde5e9; }
+    .a-hero { background: #edf4f7; padding: 33px 40px 26px; }
+    .a-intro { display: grid; align-items: center; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; margin-bottom: 24px; }
+    .a-intro h3 { max-width: 600px; margin-bottom: 12px; font: 600 clamp(37px, 5.4vw, 66px)/1.01 "Cal Sans Display", "Segoe UI", sans-serif; letter-spacing: -.045em; }
+    .a-intro p { max-width: 42ch; color: var(--muted); }
+    .a-intro img { aspect-ratio: 2.12; max-height: 218px; object-fit: cover; border-radius: 8px; }
+    .a-search { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; padding: 16px; border: 1px solid #d2dfe5; border-radius: 12px; background: #fff; }
+    .a-source { display: flex; gap: 4px 16px; flex-wrap: wrap; margin-top: 16px; color: var(--muted); font-size: 14px; }
+    .a-source strong { color: #314958; }
+    .a-stock { padding: 24px 40px 30px; }
+    .a-stock h4 { font: 600 27px/1.15 "Cal Sans Display", "Segoe UI", sans-serif; letter-spacing: -.025em; }
+    .a-stock .sample-note { margin-top: 4px; }
+    .a-stock ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 15px; }
+    .a-stock li { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; }
+    .a-stock li span { font-size: 14px; color: var(--muted); }
+    .a-stock li b { color: #145ac4; font-size: 17px; }
+
+    .market-guide {
+      --surface: #f5f2e9; --ink: #192c25; --muted: #536158; --line: #cccbbd;
+      --accent: #19392e; --accent-hover: #275342; --action-text: #fffdf6; --control-radius: 2px;
+      font-family: Arial, sans-serif;
+    }
+    .b-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px 16px; min-height: 66px; padding: 4px 32px; border-bottom: 1px solid var(--line); }
+    .b-head .brand { grid-column: 2; grid-row: 1; }
+    .b-head .site-nav:first-of-type { grid-column: 1; grid-row: 1; }
+    .b-head .site-nav:last-child { justify-content: flex-end; }
+    .b-feature { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); gap: 0; padding: 23px 32px 0; }
+    .b-feature figure { display: flex; flex-direction: column; background: #e4e7de; }
+    .b-feature img { flex-grow: 1; height: 0; min-height: 300px; object-fit: cover; object-position: 57% 50%; }
+    .b-feature figcaption { display: flex; flex-wrap: wrap; gap: 0 12px; justify-content: space-between; align-items: baseline; padding: 12px 15px; background: #e4e7de; font-size: 14px; }
+    .b-feature figcaption span { color: #46574d; }
+    .b-story { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 28px 30px 28px clamp(24px, 4vw, 61px); background: #eae8db; }
+    .b-story > p:first-child { margin-bottom: 10px; color: #445951; font-size: 14px; font-weight: 700; }
+    .b-story h3 { max-width: 10ch; font: 700 clamp(38px, 5.1vw, 65px)/.97 Arial, sans-serif; letter-spacing: -.075em; }
+    .b-story h3 + p { max-width: 38ch; margin: 15px 0 20px; color: #40564b; }
+    .b-market { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; margin: 22px 32px 0; padding: 20px 0 28px; border-top: 1px solid var(--line); }
+    .b-market h4 { font-size: 23px; letter-spacing: -.04em; }
+    .b-market .price { font-size: 22px; letter-spacing: -.025em; }
+    .b-market .sample-note { margin-top: 6px; }
+    .b-links { display: grid; align-content: start; }
+    .b-links details { border-bottom: 1px solid var(--line); }
+    .b-links summary { align-content: center; min-height: 44px; cursor: pointer; font-size: 14px; font-weight: 700; }
+    .b-links summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+    .b-links details p { padding-bottom: 12px; color: var(--muted); font-size: 14px; }
+
+    .price-desk {
+      --surface: #151b1f; --ink: #f1f5f2; --muted: #acbbb5; --line: #3b4947; --field: #202a2d;
+      --accent: #afe369; --accent-hover: #c3ee8d; --action-text: #172016; --control-radius: 5px;
+      color-scheme: dark;
+    }
+    .c-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 24px; min-height: 64px; padding: 7px 30px; border-bottom: 1px solid var(--line); }
+    .c-head .site-nav a { color: #d3ddd9; }
+    .c-head .site-nav a:first-child { color: #afe369; }
+    .c-workspace { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 465px; }
+    .c-filters { display: grid; align-content: start; gap: 14px; padding: 26px 20px; background: #1a2225; border-right: 1px solid var(--line); }
+    .c-filters h4 { font-size: 18px; }
+    .c-filters .filter-fields { display: grid; gap: 11px; }
+    .c-filters label { color: #c3cfca; }
+    .c-result { padding: 24px 30px 28px; }
+    .c-result h3 { font-size: clamp(29px, 4.2vw, 48px); line-height: 1.04; letter-spacing: -.055em; }
+    .c-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin: 17px 0; padding: 13px 16px; border-left: 3px solid #afe369; background: #232f2a; }
+    .c-summary dt { color: #c5d3c9; font-size: 14px; }
+    .c-summary dd { color: #f1f5f2; font-size: clamp(16px, 2vw, 24px); font-weight: 650; }
+    .c-summary div:last-child dd { color: #afe369; }
+    .c-rows li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .85fr) minmax(0, .9fr); align-items: center; gap: 8px 12px; min-height: 54px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .c-rows li:first-child { min-height: 35px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    .c-rows span { color: #bdcbc6; font-size: 14px; }
+    .c-rows .price, .c-rows li:first-child span:last-child { text-align: right; }
+    .c-result .sample-note { margin-top: 12px; }
+
+    @media (max-width: 800px) {
+      .review { padding: 0 20px 30px; }
+      .a-head, .a-hero, .a-stock { padding-inline: 22px; }
+      .a-intro { gap: 24px; }
+      .a-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .b-head, .b-feature { padding-inline: 22px; }
+      .b-market { margin-inline: 22px; }
+      .b-story { padding: 22px; }
+      .b-feature img { min-height: 235px; }
+      .c-workspace { grid-template-columns: 174px minmax(0, 1fr); }
+      .c-head, .c-result { padding-inline: 20px; }
+      .c-filters { padding-inline: 14px; }
+    }
+    @media (max-width: 560px) {
+      .review { padding: 0 10px 25px; }
+      .review-header { padding: 24px 6px 12px; }
+      .review-nav { gap: 0; }
+      .review-nav a { padding-inline: 7px; font-size: 13px; }
+      .direction { padding-top: 18px; }
+      .direction + .direction { margin-top: 12px; }
+      .direction-caption { margin-inline: 6px; }
+      .frame [id] { scroll-margin-top: 68px; }
+      .brand img { width: 106px; }
+      .site-nav { gap: 0 12px; }
+      .action { min-width: 0; padding-inline: 10px; font-size: 14px; }
+      .a-head, .a-hero, .a-stock { padding-inline: 16px; }
+      .a-head { padding-block: 4px; }
+      .a-intro { grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
+      .a-intro h3 { font-size: 39px; }
+      .a-intro img { max-height: 100px; }
+      .a-hero { padding-block: 22px 16px; }
+      .a-search { gap: 9px; padding: 10px; }
+      .a-stock { padding-block: 18px; }
+      .a-stock ul { grid-template-columns: 1fr; }
+      .a-stock li { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; }
+      .a-stock li span { grid-row: 2; }
+      .a-stock li b { grid-column: 2; grid-row: 1 / span 2; }
+      .b-head { grid-template-columns: auto 1fr; padding: 4px 16px; }
+      .b-head .brand { grid-column: 1; grid-row: 1; }
+      .b-head .site-nav:first-of-type { grid-column: 2; justify-content: flex-end; }
+      .b-head .site-nav:last-child { display: none; }
+      .b-feature { grid-template-columns: 1fr; padding: 12px 12px 0; }
+      .b-feature img { height: auto; min-height: 0; aspect-ratio: 1.87; }
+      .b-feature figcaption { padding-inline: 10px; }
+      .b-story { padding: 21px 14px; }
+      .b-story h3 { max-width: 13ch; font-size: 43px; }
+      .b-story h3 + p { margin-block: 11px 15px; }
+      .b-market { grid-template-columns: 1fr; gap: 14px; margin: 15px 16px 0; padding-block: 14px 18px; }
+      .c-head { min-height: 53px; padding: 4px 16px; }
+      .c-workspace { display: flex; flex-direction: column; }
+      .c-filters { gap: 9px; padding: 13px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .c-filters .filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 8px; }
+      .c-filters h4 { font-size: 16px; }
+      .c-result { padding: 18px 16px; }
+      .c-summary { grid-template-columns: 1fr; gap: 8px; padding: 10px 12px; }
+      .c-summary > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; }
+      .c-rows li { grid-template-columns: minmax(0, 1fr) auto; }
+      .c-rows li span:nth-child(2) { grid-column: 1; grid-row: 2; }
+      .c-rows li:first-child span:nth-child(2) { display: none; }
+      .c-rows li .price { grid-column: 2; grid-row: 1 / span 2; }
+    }
+  </style>
+</head>
+<body>
+  <main class="review">
+    <header class="review-header">
+      <h1>Choose a MotorMila homepage</h1>
+      <p>Three design previews with sample prices and illustrative vehicle imagery.</p>
+    </header>
+    <nav class="review-nav" aria-label="Homepage directions">
+      <a href="#search-first">A · Search first</a>
+      <a href="#market-guide">B · Market guide</a>
+      <a href="#price-desk">C · Price desk</a>
+    </nav>
+
+    <section id="search-first" class="direction" aria-labelledby="a-title">
+      <header class="direction-caption">
+        <h2 id="a-title">A. Search first</h2>
+        <a href="https://www.autotempest.com/">Reference · AutoTempest</a>
+      </header>
+      <div class="frame search-first">
+        <header class="a-head">
+          <a class="brand" href="#search-first" aria-label="MotorMila, search first"><img src="../../public/logo-wordmark-light.svg" width="124" height="25" alt=""></a>
+          <nav class="site-nav" aria-label="Search first navigation">
+            <a href="#a-start">Buy</a><a href="#a-stock">Prices</a><a href="#a-sources">Sources</a>
+          </nav>
+        </header>
+        <section id="a-start" class="a-hero" aria-labelledby="a-headline">
+          <div class="a-intro">
+            <div><h3 id="a-headline">Find your next car in Sri Lanka.</h3><p>Search listings across marketplaces and compare asking prices before you call a seller.</p></div>
+            <img src="../../assets/categories_lineup.webp" width="660" height="310" alt="A mix of compact cars and SUVs parked near the coast">
+          </div>
+          <div class="a-search" role="group" aria-label="Sample search controls">
+            <label>Make and model<select><option>All models</option><option>Toyota Aqua</option><option>Honda Vezel</option><option>Suzuki Wagon R</option></select></label>
+            <label>District<select><option>All districts</option><option>Colombo</option><option>Gampaha</option><option>Kandy</option></select></label>
+            <label>Max price<select><option>No maximum</option><option>LKR 8 million</option><option>LKR 12 million</option><option>LKR 16 million</option></select></label>
+            <a class="action" href="#a-stock">Sample results <span aria-hidden="true">→</span></a>
+          </div>
+          <p id="a-sources" class="a-source">Sources include <strong>ikman</strong><strong>Riyasewana</strong><strong>AutoLanka</strong></p>
+        </section>
+        <section id="a-stock" class="a-stock">
+          <h4>Explore asking prices</h4>
+          <p class="sample-note">Sample listings across three districts</p>
+          <ul>
+            <li><strong>Toyota Aqua · 2018</strong><span>Colombo · 64,000 km</span><b class="price">LKR 8,900,000</b></li>
+            <li><strong>Suzuki Wagon R · 2018</strong><span>Gampaha · 72,000 km</span><b class="price">LKR 7,250,000</b></li>
+            <li><strong>Honda Vezel · 2019</strong><span>Kandy · 78,000 km</span><b class="price">LKR 12,800,000</b></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <section id="market-guide" class="direction" aria-labelledby="b-title">
+      <header class="direction-caption">
+        <h2 id="b-title">B. Market guide</h2>
+        <a href="https://www.pcarmarket.com/">Reference · PCARMARKET</a>
+      </header>
+      <div class="frame market-guide">
+        <header class="b-head">
+          <a class="brand" href="#market-guide" aria-label="MotorMila, market guide"><img src="../../public/logo-wordmark-light.svg" width="124" height="25" alt=""></a>
+          <nav class="site-nav" aria-label="Market guide navigation"><a href="#b-feature">Discover</a><a href="#b-market">Prices</a></nav>
+          <nav class="site-nav" aria-label="Market guide shortcuts"><a href="#b-market">Buyer guides</a></nav>
+        </header>
+        <section id="b-feature" class="b-feature" aria-labelledby="b-headline">
+          <figure>
+            <img src="../../assets/alt_category_suv_white.webp" width="700" height="429" alt="A white Toyota Land Cruiser in front of the Colombo waterfront">
+            <figcaption><strong>Toyota Land Cruiser 250</strong><span>Illustrative photo · Colombo</span></figcaption>
+          </figure>
+          <div class="b-story">
+            <p>Market guide · SUVs</p>
+            <h3 id="b-headline">What is a Land Cruiser worth?</h3>
+            <p>See how asking prices vary by model year, mileage and district before committing to a viewing.</p>
+            <a class="action" href="#b-market">Explore SUV prices <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+        <section id="b-market" class="b-market" aria-label="More buying research">
+          <div>
+            <h4>Colombo SUV price range</h4>
+            <p class="price"><strong>LKR 37.5–45.0 million</strong></p>
+            <p class="sample-note">Sample range for comparable Land Cruiser 250 listings.</p>
+          </div>
+          <div class="b-links">
+            <details><summary>What moves SUV prices?</summary><p>Start with model year and mileage, then compare trim, import history and condition.</p></details>
+            <details><summary>What should I check before a viewing?</summary><p>Ask for a service history and match the vehicle identification number to the registration.</p></details>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="price-desk" class="direction" aria-labelledby="c-title">
+      <header class="direction-caption">
+        <h2 id="c-title">C. Price desk</h2>
+        <a href="https://www.pistonheads.com/buy/search">Reference · PistonHeads</a>
+      </header>
+      <div class="frame price-desk">
+        <header class="c-head">
+          <a class="brand" href="#price-desk" aria-label="MotorMila, price desk"><img src="../../public/logo-wordmark-dark.svg" width="124" height="25" alt=""></a>
+          <nav class="site-nav" aria-label="Price desk navigation"><a href="#c-prices">Market prices</a><a href="#c-results">Listings</a></nav>
+        </header>
+        <div class="c-workspace">
+          <section class="c-filters" aria-labelledby="c-filter-title">
+            <h4 id="c-filter-title">Vehicle filters</h4>
+            <div class="filter-fields">
+              <label>Model<select><option>Toyota Aqua</option><option>Honda Vezel</option><option>Suzuki Wagon R</option></select></label>
+              <label>Year<select><option>2018–2020</option><option>2015–2017</option><option>2021–2024</option></select></label>
+              <label>District<select><option>All districts</option><option>Colombo</option><option>Gampaha</option><option>Kandy</option></select></label>
+              <a class="action" href="#c-results">See sample listings</a>
+            </div>
+          </section>
+          <section id="c-prices" class="c-result" aria-labelledby="c-headline">
+            <h3 id="c-headline">Toyota Aqua prices</h3>
+            <p class="sample-note">2018–2020 · Comparable asking prices across Sri Lanka</p>
+            <dl class="c-summary">
+              <div><dt>Example asking price</dt><dd class="price">LKR 8,900,000</dd></div>
+              <div><dt>Estimated fair range</dt><dd class="price">LKR 8.6–9.2M</dd></div>
+            </dl>
+            <section id="c-results" aria-label="Sample comparable listings">
+              <ul class="c-rows">
+                <li aria-hidden="true"><span>Comparable vehicles</span><span>District · Mileage</span><span>Asking price</span></li>
+                <li><strong>Aqua S · 2018</strong><span>Colombo · 64,000 km</span><b class="price">LKR 8,900,000</b></li>
+                <li><strong>Aqua G · 2019</strong><span>Gampaha · 71,000 km</span><b class="price">LKR 9,050,000</b></li>
+                <li><strong>Aqua S · 2020</strong><span>Kandy · 58,000 km</span><b class="price">LKR 9,200,000</b></li>
+              </ul>
+            </section>
+            <p class="sample-note">Illustrative estimate. Compare mileage and condition before using a price range.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

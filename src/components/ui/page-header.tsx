@@ -2,6 +2,8 @@ import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { PageHero } from "@/components/page/PageHero";
+import type { VisualAsset } from "@/lib/visualAssets";
 
 export type PageHeaderStat = { label: string; value: React.ReactNode; hint?: React.ReactNode };
 
@@ -20,6 +22,14 @@ type PageHeaderProps = {
   children?: React.ReactNode;
   /** Rendered as the <h1> (default) or <h2>. */
   as?: "h1" | "h2";
+  /**
+   * A house photograph: renders the full-bleed photo hero (page kit) instead
+   * of the plain title block. `large` → full height, `compact` → short.
+   */
+  image?: VisualAsset;
+  imagePosition?: string;
+  /** Live data about what the photo shows (photo hero only). */
+  caption?: React.ReactNode;
 };
 
 /**
@@ -39,7 +49,29 @@ export function PageHeader({
   className,
   children,
   as: Heading = "h1",
+  image,
+  imagePosition,
+  caption,
 }: PageHeaderProps) {
+  if (image && Heading === "h1") {
+    return (
+      <PageHero
+        variant="photo"
+        size={size === "large" ? "full" : "short"}
+        image={image}
+        imagePosition={imagePosition}
+        caption={caption}
+        // The kit eyebrow carries its own dot; the icon would double the marker.
+        eyebrow={eyebrow}
+        title={title}
+        body={description}
+        actions={actions}
+        stats={stats}
+      >
+        {children}
+      </PageHero>
+    );
+  }
   const large = size === "large";
   const centered = align === "center";
   return (

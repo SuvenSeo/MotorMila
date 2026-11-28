@@ -1,0 +1,280 @@
+/* ============================================================================
+   Home hero v3 — full-bleed photography
+   One district photograph at a time (HeroSlideshow), captioned with that
+   district's live market, under a scrim that keeps white type legible in
+   both themes. The header runs transparent over it ([data-nav-stage="photo"]).
+   ========================================================================== */
+
+.home-photo-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: min(100svh, 940px);
+  overflow: hidden;
+  background: #0c0a09;
+  color: #fff;
+}
+
+@media (max-width: 1023.98px) {
+  .home-photo-hero { min-height: max(100svh - 4.5rem, 640px); }
+}
+
+/* ── Slideshow ── */
+
+.hero-show {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.hero-show__frames { position: absolute; inset: 0; }
+
+.hero-show__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1.4s var(--ease-standard);
+}
+
+.hero-show__img--on {
+  opacity: 1;
+  animation: hero-push 9s linear both;
+}
+
+@keyframes hero-push {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+/* Left-weighted for the copy, plus a top band for the header and a floor
+   for the caption and ledger. */
+.hero-show__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(8 6 4 / 0.55) 0%, rgb(8 6 4 / 0) 22%),
+    linear-gradient(0deg, rgb(8 6 4 / 0.82) 0%, rgb(8 6 4 / 0) 38%),
+    linear-gradient(90deg, rgb(8 6 4 / 0.78) 0%, rgb(8 6 4 / 0.42) 46%, rgb(8 6 4 / 0) 72%);
+}
+
+@media (max-width: 1023.98px) {
+  .hero-show__scrim {
+    background:
+      linear-gradient(180deg, rgb(8 6 4 / 0.6) 0%, rgb(8 6 4 / 0.35) 35%, rgb(8 6 4 / 0.55) 60%, rgb(8 6 4 / 0.9) 100%);
+  }
+}
+
+/* ── Caption: district + live numbers, bottom right ── */
+
+.hero-show__caption {
+  position: absolute;
+  right: 2rem;
+  bottom: 5.25rem;
+  z-index: 2;
+  display: grid;
+  justify-items: end;
+  gap: 0.875rem;
+  max-width: 26rem;
+  text-align: right;
+}
+
+@media (max-width: 1023.98px) {
+  .hero-show__caption { display: none; }
+}
+
+.hero-show__place {
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+  color: #fff;
+  text-align: right;
+  animation: hero-caption-in 700ms var(--ease-decelerate) both;
+  outline: none;
+  border-radius: 0.75rem;
+}
+
+.hero-show__place:focus-visible { box-shadow: 0 0 0 2px #fff; }
+
+@keyframes hero-caption-in {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.hero-show__district {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.hero-show__stats {
+  font-size: var(--text-footnote);
+  line-height: 1.35;
+  color: rgb(255 255 255 / 0.82);
+}
+
+.hero-show__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  color: #fff;
+  opacity: 0.9;
+}
+
+.hero-show__place:hover .hero-show__cta { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+
+.hero-show__dots { display: flex; gap: 0.375rem; }
+
+.hero-show__dot {
+  position: relative;
+  width: 2.5rem;
+  height: 1.25rem;
+  outline: none;
+}
+
+.hero-show__dot::before,
+.hero-show__dot-fill {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  border-radius: 2px;
+  translate: 0 -50%;
+}
+
+.hero-show__dot::before { background: rgb(255 255 255 / 0.3); }
+
+.hero-show__dot-fill {
+  background: #fff;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.hero-show__dot[data-on="true"] .hero-show__dot-fill { transform: scaleX(1); }
+
+.hero-show[data-running="true"] .hero-show__dot[data-on="true"] .hero-show__dot-fill {
+  animation: hero-dot-fill 7s linear both;
+}
+
+@keyframes hero-dot-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.hero-show__dot:focus-visible::before { background: #fff; }
+
+/* ── Copy over the photo ── */
+
+.home-photo-hero__inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: calc(var(--nav-offset) + 2.5rem) 1.25rem 7rem;
+}
+
+@media (min-width: 640px) { .home-photo-hero__inner { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) { .home-photo-hero__inner { padding: calc(var(--nav-offset) + 3rem) 2rem 8.5rem; } }
+
+.home-photo-hero .home-hero__copy { max-width: 44rem; }
+
+.home-photo-hero .home-hero__status {
+  border-color: rgb(255 255 255 / 0.2);
+  background: rgb(0 0 0 / 0.3);
+  color: rgb(255 255 255 / 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.home-photo-hero .home-hero__status .text-foreground { color: #fff; }
+.home-photo-hero .home-hero__status .text-muted-foreground { color: rgb(255 255 255 / 0.75); }
+
+.home-photo-hero .home-hero__title {
+  max-width: 14ch;
+  color: #fff;
+  font-size: clamp(2.75rem, 1.1rem + 5.2vw, 5.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  text-shadow: 0 2px 30px rgb(0 0 0 / 0.25);
+}
+
+.home-photo-hero .home-hero__title-accent { color: rgb(255 255 255 / 0.62); }
+
+:root:lang(si) .home-photo-hero .home-hero__title,
+:root:lang(ta) .home-photo-hero .home-hero__title {
+  max-width: none;
+  font-size: clamp(1.875rem, 1rem + 3vw, 3.5rem);
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.home-photo-hero .home-hero__body { color: rgb(255 255 255 / 0.82); max-width: 36rem; }
+
+/* The search stays a solid surface — the one bright, inviting object. */
+.home-photo-hero .home-search {
+  border-color: transparent;
+  box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.6);
+}
+
+.home-photo-hero .home-chip {
+  border-color: rgb(255 255 255 / 0.24);
+  background: rgb(0 0 0 / 0.26);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.home-photo-hero .home-chip:hover { border-color: rgb(255 255 255 / 0.5); }
+
+/* Active chip: white pill, ink label (the layoutId pill is bg-foreground). */
+.home-photo-hero nav[aria-label] .bg-foreground { background: #fff; }
+.home-photo-hero nav[aria-label] .text-background { color: #0c0a09; }
+
+.home-photo-hero .home-hero__proof { color: rgb(255 255 255 / 0.78); }
+.home-photo-hero .home-hero__proof svg { color: rgb(134 239 172); }
+.home-photo-hero .home-hero__proof a:hover { color: #fff; }
+
+/* ── Source ledger, docked at the bottom of the photo ── */
+
+.home-photo-hero .home-ledger {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  border-top-color: rgb(255 255 255 / 0.14);
+  background: rgb(0 0 0 / 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.home-photo-hero .home-ledger__inner { max-width: 1440px; }
+@media (min-width: 1024px) { .home-photo-hero .home-ledger__inner { padding-inline: 2rem; } }
+
+.home-photo-hero .home-ledger__label { color: rgb(255 255 255 / 0.65); }
+.home-photo-hero .home-ledger .text-foreground { color: #fff; }
+.home-photo-hero .home-ledger .text-muted-foreground { color: rgb(255 255 255 / 0.65); }
+
+html.low-data .home-photo-hero :is(.home-ledger, .home-chip, .home-hero__status) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-show__img { transition: none; transform: none; }
+  .hero-show__img--on { animation: none; }
+  .hero-show__place { animation: none; }
+  .hero-show[data-running="true"] .hero-show__dot[data-on="true"] .hero-show__dot-fill { animation: none; }
+}

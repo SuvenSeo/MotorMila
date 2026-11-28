@@ -4,10 +4,21 @@ import { DeferredSection } from '@/components/DeferredSection';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useParams, useNavigate, useLocation, useNavigationType, Link } from 'react-router-dom';
 import {
-  ArrowLeft, ExternalLink, MapPin, Calendar,
-  Share2, Fuel, Gauge, Settings2, MessageCircle,
-  Car as CarIcon, ArrowRight, Zap, Sparkles, ShieldCheck, Clock, Database, AlertTriangle, PlugZap, Scale,
-  TrendingDown, Layers
+  ArrowLeft,
+  MapPin,
+  Calendar,
+  Share2,
+  Fuel,
+  Gauge,
+  Settings2,
+  MessageCircle,
+  Car as CarIcon,
+  Zap,
+  Sparkles,
+  Clock,
+  AlertTriangle,
+  PlugZap,
+  Scale,
 } from 'lucide-react';
 import { getListingGeo, getListingHistoryReport, getListingSafetyResearch, formatPrice } from '@/services/api';
 import { peekListingSeed, peekRecentBundle, takeListingBundle, type ListingBundle } from '@/lib/listingHandoff';
@@ -19,32 +30,21 @@ import type { TrustRelatedListing } from '@/lib/trustSignals';
 import type { EnrichmentEnvelope, ListingFmvDetail, SafetyResearchResponse } from '@/services/api';
 import type { CarListing, PriceHistoryInfo, SellerTrustProfile } from '@/types/car';
 import { fmvSummaryFromVerdict } from '@/lib/fmv';
-import { isVerdictOk, priceFloorLkr, resolveListingVerdict, withheldVerdictDetail, withheldVerdictHeadline } from '@/lib/priceVerdict';
+import { isVerdictOk, priceFloorLkr, resolveListingVerdict } from '@/lib/priceVerdict';
 import { plausibleEngineCc } from '@/lib/engineCapacity';
-import { ListingImageCarousel } from '@/components/ListingImageCarousel';
 import { getListingImageList, pickVehicleImageUrl } from '@/lib/listingImage';
 import { toast } from 'sonner';
 import { NhtsaModelsCard } from '@/components/NhtsaModelsCard';
 import { SafetyResearchCard } from '@/components/SafetyResearchCard';
 import { listingVin } from '@/lib/dataSanity';
 import { ListingGeoCard } from '@/components/ListingGeoCard';
-import { FmvExplainer } from '@/components/FmvExplainer';
 import { useCompareTray } from '@/lib/compareTray';
 import { useNoindexRoute } from '@/components/RouteMeta';
 import { useWatchlist } from '@/lib/watchlist';
-import { DealLadder } from '@/components/DealLadder';
 import { formatListedDateTime } from '@/lib/listing-card-meta';
 import { vehicleTokenLabel } from '@/lib/vehicleTokens';
-import { LeaseCalculator } from '@/components/LeaseCalculator';
-import { TaxBreakdown } from '@/components/TaxBreakdown';
-import { CashToOwnStrip } from '@/components/CashToOwnStrip';
-import { HybridCliffBadge } from '@/components/HybridCliffBadge';
-import { MileageTrustChip } from '@/components/MileageTrustChip';
-import { SellSpeedChip } from '@/components/SellSpeedChip';
-import { AdvertHealthChip } from '@/components/AdvertHealthChip';
 import { ListingHistoryReport } from '@/components/ListingHistoryReport';
 import { UpgradePrompt } from '@/components/UpgradePrompt';
-import { inferFinanceClass } from '@/lib/cashToOwn';
 import { useAppPreferences } from '@/lib/appPreferences';
 import { useAuth } from '@/lib/authContext';
 import {
@@ -60,19 +60,24 @@ import { SaveHeartIcon } from '@/components/listing/SaveHeart';
 import { trackEvent } from '@/lib/analytics';
 import { canonicalizeMake, canonicalizeModel } from '@/lib/makeNormalization';
 import { ListingLeadActions } from '@/components/money/ListingLeadActions';
-import { computeDealBadge, dealBadgeFromVerdict, DEAL_TEXT_CLASSES, formatLkrShort } from '@/lib/dealBadge';
+import { computeDealBadge, dealBadgeFromVerdict } from '@/lib/dealBadge';
 import { detectListingLeaseTakeover } from '@/lib/leaseTakeover';
-import { estimateListingMonthly, formatMonthlyLkr } from '@/lib/listingFinance';
-import { DealBadge, type DealWhyData } from '@/components/listing/DealBadge';
+import { estimateListingMonthly } from '@/lib/listingFinance';
+import type { DealWhyData } from '@/components/listing/DealBadge';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { BeforeYouPayStrip } from '@/components/listing/BeforeYouPayStrip';
 import { ListingStickyBar } from '@/components/listing/ListingStickyBar';
-import { SimilarCarsStrip } from '@/components/listing/SimilarCarsStrip';
-import { AnimatedPrice } from '@/components/listing/AnimatedPrice';
-import { AiValueMeter } from '@/components/listing/AiValueMeter';
+import { PriceCheck } from '@/components/listing/PriceCheck';
+import { ListingState } from '@/components/listing/ListingState';
+import { PricePanel, type PricePanelProps } from '@/components/listing/PricePanel';
+import { ListingGallery } from '@/components/listing/ListingGallery';
+import { ListingSpecs, type SpecRow } from '@/components/listing/ListingSpecs';
+import { ListingAreaPanel } from '@/components/listing/ListingAreaPanel';
+import { OwnershipPlanning } from '@/components/listing/OwnershipPlanning';
+import { ReportBlockHead } from '@/components/listing/ReportBlockHead';
+import { ListingRail, ReportBlock, SectionTabs } from '@/components/page';
 import { silhouetteFor } from '@/lib/vehicleSilhouette';
 import '@/styles/cinematic-pages.css';
 import '@/styles/listing-page.css';
@@ -125,7 +130,7 @@ export default function ListingDetail() {
     viewport: { once: true, margin: '0px 0px -8% 0px' },
     variants: motionCalm ? fadeIn : fadeUp,
   } as const;
-  const { t, localeTag, language, resolvedTheme } = useAppPreferences();
+  const { t, localeTag } = useAppPreferences();
   const { hasProAccess, isAdmin } = useAuth();
   const fullAccess = hasFullPlatformAccess({ hasProAccess, isAdmin });
   // A card tap hands over its listing + decoded photo (lib/listingHandoff):
@@ -332,51 +337,10 @@ export default function ListingDetail() {
     });
   }, [listing]);
 
-  // ── Loading ────────────────────────────────────────────────
-  if (loading) {
-    return (
-      <div className="min-h-screen">
-        <div className="mx-auto max-w-[1320px] animate-pulse space-y-6 px-5 py-16 sm:px-6">
-          <div className="skeleton-shimmer h-4 w-28 rounded" />
-          <div className="skeleton-shimmer h-10 w-2/3 rounded" />
-          <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
-            <div className="skeleton-shimmer h-[320px] rounded-[2rem]" />
-            <div className="skeleton-shimmer h-[320px] rounded-[2rem]" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (loadError) {
-    return (
-      <div className="flex min-h-[70vh] items-center justify-center px-5">
-        <div className="max-w-sm text-center" role="alert">
-          <h1 className="font-display text-title3 font-semibold">{t("listing.loadFailed", "This listing couldn't load")}</h1>
-          <p className="mt-2 text-body text-muted-foreground">{t("listing.retryBody", "Check your connection and try again. This does not mean the listing was removed.")}</p>
-          <div className="mt-5 flex justify-center gap-3">
-            <Button onClick={() => setReloadKey((key) => key + 1)}>{t("common.retry", "Try again")}</Button>
-            <Button variant="secondary" onClick={() => navigate('/')}>{t("listing.returnInventory", "Return to inventory")}</Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ── Not found ──────────────────────────────────────────────
-  if (!listing) {
-    return (
-      <div className="flex min-h-[70vh] items-center justify-center px-5">
-        <div className="text-center">
-          <CarIcon className="mx-auto mb-4 h-8 w-8 text-muted-foreground" />
-          <p className="text-caption font-medium text-muted-foreground">{t("listing.unavailable", "Unavailable")}</p>
-          <h1 className="mt-2 font-display text-title3 font-semibold text-foreground">{t("listing.notFound", "Listing not found")}</h1>
-          <p className="mt-2 max-w-sm text-caption text-muted-foreground">{t("listing.notFoundBody", "The source may have removed it or the ID is no longer in the live index.")}</p>
-          <Button type="button" className="mt-5" onClick={() => navigate('/')}>{t("listing.returnInventory", "Return to inventory")}</Button>
-        </div>
-      </div>
-    );
-  }
+  // ── Loading / error / not found ────────────────────────────
+  if (loading) return <ListingState kind="loading" />;
+  if (loadError) return <ListingState kind="error" onRetry={() => setReloadKey((key) => key + 1)} onHome={() => navigate('/')} />;
+  if (!listing) return <ListingState kind="notFound" onHome={() => navigate('/')} />;
 
   // ── Derived data ───────────────────────────────────────────
   const attribution = getSourceAttribution(listing);
@@ -418,7 +382,7 @@ export default function ListingDetail() {
     method: fmvDetail?.method ?? null,
   };
   const fmvSummary = hasPrice && !lease.isLeaseTakeover ? fmvSummaryFromVerdict(listingPrice, verdict, t) : null;
-  const fmvKind = fmvSummary?.verify_first ? 'verify' : fmvSummary?.band === 'below' ? 'below' : fmvSummary?.band === 'above' ? 'above' : 'fair';
+  const fmvKind: PricePanelProps['fmvKind'] = fmvSummary?.verify_first ? 'verify' : fmvSummary?.band === 'below' ? 'below' : fmvSummary?.band === 'above' ? 'above' : 'fair';
   const monthly = hasPrice
     ? estimateListingMonthly({
         priceLkr: listingPrice,
@@ -457,147 +421,30 @@ export default function ListingDetail() {
     { label: t("common.condition", "Condition"), value: vehicleTokenLabel("condition", listing.condition, t), icon: Sparkles },
     { label: t("common.body", "Body"), value: vehicleTokenLabel("body", listing.body_type, t), icon: CarIcon },
   ].filter((s): s is { label: string; value: string; icon: typeof Calendar } => Boolean(s.value));
+  // Specs shows only what we know: the car's own fields, then where it is and
+  // when we first saw it.
+  const specRows: SpecRow[] = [
+    ...keySpecs,
+    ...(listing.district ? [{ label: t("common.district", "District"), value: listing.district, icon: MapPin }] : []),
+    ...(listedDateTime ? [{ label: t("listing.tab.listedRow", "First seen"), value: listedDateTime, icon: Clock }] : []),
+  ];
+  const sections = [
+    { id: 'price-check', label: t("listing.tab.price", "Price check") },
+    { id: 'specs', label: t("listing.tab.specs", "Specs") },
+    { id: 'history', label: t("listing.tab.history", "History") },
+    { id: 'area', label: t("listing.tab.area", "Area") },
+    { id: 'similar', label: t("listing.tab.similar", "Similar") },
+  ];
 
   const silhouette = silhouetteFor(listing);
   const heroPlaceholder = seed?.heroSrc && String(seed.listing.id) === String(listing.id) ? seed.heroSrc : null;
   const priceCut = priceHistory && priceHistory.cut_count > 0 ? priceHistory : null;
 
   // ── Blocks (some render in both the mobile flow and the desktop sidebar) ──
-  const renderPriceBlock = (placement: 'mobile' | 'desktop') => (
-    <div className={cn("lp-card p-5 sm:p-6", placement === 'desktop' && "shadow-e2")}>
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="lp-label">{t("listing.askingPrice", "Asking price")}</h2>
-        {hasPrice && fmvSummary && (
-          <span className={cn("num text-caption font-semibold", DEAL_TEXT_CLASSES[fmvKind])}>{fmvSummary.shortLabel}</span>
-        )}
-      </div>
-      <p className="lp-price mt-3 text-foreground">
-        {hasPrice ? <AnimatedPrice priceLkr={listingPrice} /> : t("listing.unlisted", "Unlisted")}
-      </p>
-      {dataReady && hasPrice && !lease.isLeaseTakeover && isVerdictOk(verdict) && (
-        <AiValueMeter verdict={verdict} className="mt-5" />
-      )}
-      {deal.kind !== 'none' && (
-        <DealBadge badge={deal} tone="soft" size="md" why={deal.kind === 'lease' ? null : dealWhy} className="mt-4 flex-wrap" />
-      )}
-      {lease.isLeaseTakeover && lease.monthlyLkr && (
-        <p className="mt-2 text-footnote leading-relaxed text-muted-foreground">
-          {lease.monthsRemaining
-            ? t("listing.leaseTerms", "The ad also mentions {months} instalments of {monthly} still to pay.", {
-                months: lease.monthsRemaining,
-                monthly: formatMonthlyLkr(lease.monthlyLkr),
-              })
-            : t("listing.leaseMonthly", "The ad also mentions instalments of {monthly} a month still to pay.", {
-                monthly: formatMonthlyLkr(lease.monthlyLkr),
-              })}
-        </p>
-      )}
-      {monthly && (
-        <p className="num mt-3 text-footnote text-muted-foreground">
-          {t("listing.monthlyLine", "{amount} est. /mo", { amount: formatMonthlyLkr(monthly.monthlyLkr) })}
-          <span className="text-muted-foreground">
-            {' · '}
-            {t("listing.monthlyBasis", "{ltv}% loan (CBSL cap), {rate}% over {years} yrs", {
-              ltv: monthly.ltvPct,
-              rate: monthly.ratePct,
-              years: monthly.termYears,
-            })}
-          </span>
-        </p>
-      )}
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        {priceCut && (
-          <Badge
-            className="gap-1"
-            title={t("listing.priceCutTitle", "Downward price moves since Motormila first saw this ad")}
-          >
-            <TrendingDown aria-hidden className="h-3 w-3 text-primary" />
-            {t("listing.priceCut", "Price cut {n}×", { n: priceCut.cut_count })}
-            {priceCut.change_pct !== null && priceCut.change_pct < 0 && <span className="num">({priceCut.change_pct}%)</span>}
-          </Badge>
-        )}
-        {seenOnSites && (
-          <Badge className="num gap-1">
-            <Layers aria-hidden className="h-3 w-3" /> {t("listingCard.onSites", "On {n} sites", { n: seenOnSites })}
-          </Badge>
-        )}
-        <SellSpeedChip listing={listing} />
-        <AdvertHealthChip listing={listing} />
-        <HybridCliffBadge fuelType={listing.fuel_type} engineCc={engineCc} />
-      </div>
-
-      {placement === 'desktop' && (
-        <div className="mt-6 space-y-3 border-t border-border pt-5">
-          {listingUrl ? (
-            <a
-              href={listingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent("contact_on_source_clicked", { listing_id: listing.id, source: listing.source, placement: "sidebar" })}
-              className={cn(buttonVariants({ size: "lg" }), "h-12 w-full no-underline text-body font-semibold")}
-            >
-              {t("listing.viewOnSource", "View on {source}", { source: attribution.sourceName })}
-              <ExternalLink aria-hidden className="h-4 w-4" />
-            </a>
-          ) : (
-            <p className="text-caption text-muted-foreground">{t("listing.noSourceLink", "The original ad link isn't available for this listing.")}</p>
-          )}
-          <p className="text-caption leading-relaxed text-muted-foreground">
-            {t("listing.contactNote", "Opens the original ad. Motormila doesn't share seller phone numbers.")}
-          </p>
-        </div>
-      )}
-    </div>
-  );
-
-  const renderFmvCard = () => (
-    <section aria-labelledby="fmv-card-title" className="lp-card p-5 sm:p-6">
-      <h2 id="fmv-card-title" className="lp-label">{t("listing.typicalPrice", "Typical asking price")}</h2>
-      {lease.isLeaseTakeover ? (
-        <p className="mt-2 text-footnote leading-relaxed text-muted-foreground">
-          {t("listing.leaseNoFmv", "This is a lease takeover, so the price shown isn't the full price. We don't compare it with typical prices or give it a deal rating.")}
-        </p>
-      ) : fmvSummary ? (
-        <>
-          <p className="num mt-2 font-display text-title2 font-semibold tracking-tight text-foreground">{formatLkrShort(fmvSummary.fmv_lkr)}</p>
-          <p className={`mt-0.5 text-footnote font-bold ${DEAL_TEXT_CLASSES[fmvKind]}`}>{fmvSummary.label}</p>
-          {fmvDetail && fmvDetail.method !== "insufficient_data" && (
-            <p className="mt-1 text-caption text-muted-foreground">
-              {fmvDetail.sample_size > 0 ? t("listing.compsLine", "{n} comparable listings", { n: fmvDetail.sample_size }) : ""}
-              {fmvDetail.confidence !== "none" ? ` · ${t("listing.confidenceLine", "{level} confidence", { level: fmvDetail.confidence })}` : ""}
-            </p>
-          )}
-          {hasPrice && (
-            <div className="mt-3">
-              <DealLadder askingPrice={listingPrice} marketMedianLkr={fmvSummary.fmv_lkr} verdict={verdict} />
-            </div>
-          )}
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
-            <FmvExplainer
-              compsCount={fmvDetail?.sample_size ?? 0}
-              confidence={fmvDetail?.confidence ?? "none"}
-              method={fmvDetail?.method}
-              fmvLkr={fmvSummary.fmv_lkr}
-              updatedAt={fmvDetail?.updated_at}
-              locale={language}
-            />
-          </div>
-          <p className="mt-2 text-caption text-muted-foreground">
-            {t("deal.whyAsking", "These are asking prices on listing sites, not sale prices.")}
-          </p>
-        </>
-      ) : verdict.status === "withheld" && (verdict.group !== "insufficient_data" || verdict.reason === "generic_model") ? (
-        <>
-          <p className="mt-1 text-footnote font-bold text-foreground">{withheldVerdictHeadline(verdict, t)}</p>
-          <p className="mt-1 text-caption leading-relaxed text-muted-foreground">{withheldVerdictDetail(verdict, t)}</p>
-        </>
-      ) : (
-        <p className="mt-2 text-caption text-muted-foreground">
-          {t("listing.noFmv", "Not enough comparable listings for a confident typical price on this vehicle.")}
-        </p>
-      )}
-    </section>
-  );
+  const priceProps = {
+    listing, hasPrice, listingPrice, fmvSummary, fmvKind, dataReady, verdict, lease, deal, dealWhy,
+    monthly, priceCut, seenOnSites, engineCc, listingUrl, sourceName: attribution.sourceName,
+  };
 
   // Pro upsell sits *below* the FMV card, never between price and valuation.
   // Only when this listing actually has a rating to unlock: "Deal scores are a
@@ -627,9 +474,9 @@ export default function ListingDetail() {
           muted copy flip with the band instead of the page. */}
       <motion.section
         variants={revealItem}
-        className={`lp-stage cine-stage ${resolvedTheme === "light" ? "theme-light" : "theme-dark"} relative z-10 -mt-[var(--nav-offset)] pt-[var(--nav-offset)] text-foreground`}
+        className="lp-stage relative z-10 -mt-[var(--nav-offset)] pt-[var(--nav-offset)] text-foreground"
       >
-        <div className="mx-auto flex max-w-[1280px] flex-col px-5 pb-8 pt-3 sm:px-6 md:pb-10 md:pt-4">
+        <div className="mx-auto flex max-w-[1360px] flex-col px-5 pt-3 sm:px-6 md:pt-4">
           <div className="flex items-center justify-between gap-3">
             <Button type="button" variant="ghost" size="sm" onClick={handleBack} className="group -ml-2 text-muted-foreground">
               <ArrowLeft aria-hidden className="transition-transform duration-short group-hover:-translate-x-0.5" /> {t("common.back", "Back")}
@@ -665,7 +512,7 @@ export default function ListingDetail() {
           </div>
 
           {/* Title — one editorial block above the photos at every width. */}
-          <div className="max-w-3xl pb-7 pt-6 md:pb-9 md:pt-8">
+          <div className="max-w-4xl pb-6 pt-5 md:pb-8 md:pt-7">
             <p className="lp-eyebrow mb-4">
               {t("listing.listedOnSource", "Listed on {source}", { source: attribution.sourceName })}
               {attribution.checkedAgo ? ` · ${t("listing.lastChecked", "last checked {ago}", { ago: attribution.checkedAgo })}` : ''}
@@ -692,100 +539,17 @@ export default function ListingDetail() {
             <h1 className="lp-title text-foreground">
               {displayName}{listing.year ? <span className="text-muted-foreground"> · {listing.year}</span> : null}
             </h1>
-            {listing.title && listing.title !== displayName && (
+            {listing.title && ![displayName, `${displayName} ${listing.year ?? ""}`.trim()].includes(listing.title.trim()) && (
               <p className="mt-4 max-w-2xl text-body font-medium leading-relaxed text-muted-foreground">{listing.title}</p>
             )}
           </div>
 
-          {/* Gallery — filmstrip: 4:3 frames, the next photo peeks in (md+),
-              swipe / arrows / ←→ keys, tap for the full-screen viewer. */}
-          <div
-            data-listing-gallery
-            data-hero-ph={heroPlaceholder ? "" : undefined}
-            data-single={galleryImages.length <= 1 ? "" : undefined}
-            className="lp-gallery cine-gallery"
-          >
-            <div className="cine-gallery__frame group">
-              {heroPlaceholder && (
-                // The card's photo (already decoded): shows under the hero
-                // until the full-size photo lands, and is what the card → listing
-                // View Transition morphs into when the hero isn't ready yet.
-                <img
-                  src={heroPlaceholder}
-                  alt=""
-                  aria-hidden
-                  data-listing-hero-ph=""
-                  referrerPolicy="no-referrer"
-                  className="cine-gallery__ph"
-                />
-              )}
-              {!heroPlaceholder && galleryImages.length > 0 && !heroPainted && (
-                // No card photo to hand over (a shared link, a reload): a quiet
-                // plate holds the frame while the full-size photo decodes.
-                <div aria-hidden className="lp-hero-load" />
-              )}
-              <ListingImageCarousel
-                images={galleryImages}
-                listingId={listing.id}
-                alt={displayName}
-                variant="detail"
-                morph
-                source={listing.source}
-                silhouette={silhouette}
-                priority
-                onHeroPaint={handleHeroPaint}
-                className="relative w-full"
-                frameClassName="h-[var(--g-h)]"
-                slideClassName="cine-gallery__slide"
-                trackClassName="cine-gallery__track"
-              />
-              {/* Source credit for hotlinked photos. Fixed bright blue: sits on a dark scrim. */}
-              <span className="cine-gallery__credit vt-overlay pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-1 rounded-full border border-white/10 bg-black/60 px-2.5 py-1 text-caption font-semibold text-[#6CB8FF]">
-                <Database aria-hidden className="h-3 w-3" /> {t("listingImage.credit", "Photo: {source}", { source: attribution.sourceName })}
-              </span>
-              <div className="cine-nophoto">
-                <p className="cine-eyebrow cine-surface-eyebrow">{t("listing.noPhoto.kicker", "No photos on Motormila")}</p>
-                <p className="cine-display text-title3 text-white">{displayName}</p>
-                {listingUrl && (
-                  <a
-                    href={listingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3.5 text-caption font-semibold text-white no-underline hover:bg-white/10"
-                  >
-                    {t("listing.noPhoto.cta", "See the photos on {source}", { source: attribution.sourceName })}
-                    <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-                  </a>
-                )}
-              </div>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              {listing.district && (
-                <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface-2/70 px-3 text-caption font-medium text-muted-foreground">
-                  <MapPin aria-hidden className="h-3.5 w-3.5 text-primary-bright" /> {listing.district}
-                </span>
-              )}
-              {trackedDays && (
-                <span className="num inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface-2/70 px-3 text-caption font-medium text-muted-foreground">
-                  <Clock aria-hidden className="h-3.5 w-3.5 text-primary-bright" /> {t("listing.tracked", "Tracked {days}", { days: `${trackedDays}d` })}
-                </span>
-              )}
-              {listedDateTime && (
-                <span
-                  className="num inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface-2/70 px-3 text-caption font-medium text-muted-foreground"
-                  title={t("listing.listedTitle", "When Motormila first spotted this ad — usually within hours of it going live on the source site.")}
-                >
-                  <Calendar aria-hidden className="h-3.5 w-3.5 text-primary-bright" /> {t("listing.listed", "Listed {date}", { date: listedDateTime })}
-                </span>
-              )}
-            </div>
-          </div>
         </div>
       </motion.section>
 
       {/* Content */}
-      <div className="relative z-10 mx-auto max-w-[1280px] px-5 py-8 sm:px-6 lg:py-12">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8">
+      <div className="relative z-10 mx-auto max-w-[1360px] px-5 pb-8 sm:px-6 lg:pb-16">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-10">
 
           {/* ── MAIN ──────────────────────────────────────────── */}
           {/* flex gap, not space-y: Tailwind's `space-y > :not([hidden]) ~ :not([hidden])`
@@ -793,212 +557,202 @@ export default function ListingDetail() {
               elements, ~35 ms at 4× CPU per deferred section). */}
           <div className="flex min-w-0 flex-col gap-6">
 
+            {/* 1. Photos — first in the main column, level with the price panel. */}
+            <motion.div variants={revealItem}>
+              <ListingGallery
+                listing={listing}
+                displayName={displayName}
+                galleryImages={galleryImages}
+                heroPlaceholder={heroPlaceholder}
+                heroPainted={heroPainted}
+                onHeroPaint={handleHeroPaint}
+                silhouette={silhouette}
+                sourceName={attribution.sourceName}
+                listingUrl={listingUrl}
+                trackedDays={trackedDays}
+                listedDateTime={listedDateTime}
+              />
+            </motion.div>
+
             {/* 2. Price + badge (mobile flow; desktop shows it in the sidebar) */}
             {isMobileFlow && (
             <motion.div variants={revealItem} className="space-y-3 lg:hidden">
-              {renderPriceBlock('mobile')}
+              <PricePanel placement="mobile" {...priceProps} />
               <BeforeYouPayStrip collapsible idSuffix="mobile" />
             </motion.div>
             )}
 
-            {/* 3. Key specs — only what we actually know */}
-            {rest && keySpecs.length > 0 && (
-              <DeferredSection minHeight={180}>
-              <motion.section {...onScroll} aria-labelledby="key-specs-title" className="space-y-3">
-                <h2 id="key-specs-title" className="lp-label">{t("listing.keySpecs", "Key specs")}</h2>
-                <dl className="lp-specs">
-                  {keySpecs.map((s) => (
-                    <div key={s.label} className="lp-spec">
-                      <dt className="flex items-center gap-1.5 text-caption font-medium text-muted-foreground">
-                        <s.icon aria-hidden className="h-3.5 w-3.5 shrink-0 text-primary" />
-                        {s.label}
-                      </dt>
-                      <dd className="num mt-2 truncate font-display text-title3 font-semibold leading-none tracking-tight text-foreground">{s.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <MileageTrustChip mileageKm={listing.mileage_km} year={listing.year} />
-              </motion.section>
-              </DeferredSection>
-            )}
-
-            {/* 4. FMV / why (mobile flow) + Pro upsell below it */}
-            {rest && isMobileFlow && (
-            <DeferredSection minHeight={280}>
-            <motion.div {...onScroll} className="space-y-3 lg:hidden">
-              {renderFmvCard()}
-              {renderProUpsell()}
-            </motion.div>
-            </DeferredSection>
-            )}
-
-            {/* 5. Price history */}
-            {rest && priceHistory && priceHistory.points.length > 0 && (
-              <DeferredSection minHeight={224}>
-              <motion.div {...onScroll}>
-                <Suspense fallback={<div className="h-56 rounded-card border border-border bg-surface-1 skeleton-shimmer" />}>
-                  <ListingPriceTimeline
-                    history={priceHistory}
-                    marketMedianLkr={fmvLkr}
-                    listingTitle={displayName}
-                  />
-                </Suspense>
-              </motion.div>
+            {/* 3. Phones: the Pro upsell sits straight under the price panel. */}
+            {rest && isMobileFlow && renderProUpsell() && (
+              <DeferredSection minHeight={120}>
+                <motion.div {...onScroll} className="lg:hidden">
+                  {renderProUpsell()}
+                </motion.div>
               </DeferredSection>
             )}
 
             {rest ? (
               <>
-              {/* 6. Trust Check */}
-              <DeferredSection minHeight={420}>
-              <motion.div {...onScroll} className="cv-section">
-                <TrustCheckPanel
-                  listing={listing}
-                  verdict={dataReady ? verdict : null}
-                  pricePoints={priceHistory?.points ?? null}
-                  related={relatedListings}
-                />
-              </motion.div>
-              {listing.id != null && <ListingHistoryReport listingId={listing.id} />}
-              </DeferredSection>
-
-              {/* 7. Finance planner */}
-              {hasPrice && (lease.isLeaseTakeover ? (
-                <DeferredSection minHeight={140}>
-                <motion.section {...onScroll} className="lp-card cv-section p-5 sm:p-6">
-                  <h2 className="lp-label">{t("listing.ownershipPlanning", "Ownership planning")}</h2>
-                  <p className="mt-2 text-footnote leading-relaxed text-muted-foreground">
-                    {t("listing.leaseNoFinance", "Finance estimates are hidden: the price on a lease takeover isn't the full price. Ask the seller for the settlement letter from the finance company first.")}
-                  </p>
-                </motion.section>
-                </DeferredSection>
-              ) : (() => {
-                // brand_new already covers API-normalized "unregistered"/new imports
-                const isUnregistered =
-                  listing.condition === 'brand_new' ||
-                  (typeof listing.year === 'number' && listing.year >= 2025);
-                const financeClass = inferFinanceClass({
-                  condition: listing.condition,
-                  fuelType: listing.fuel_type,
-                  year: listing.year,
-                });
-                return (
-                  <DeferredSection lazy minHeight={520}>
-                  <motion.div {...onScroll} className="cv-section space-y-4">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h2 className="lp-label">{t("listing.ownershipPlanning", "Ownership planning")}</h2>
-                      <Link to="/afford" className="text-caption font-semibold text-primary no-underline hover:underline">
-                        {t("listing.whatCanIAfford", "What else fits my budget?")}
-                      </Link>
-                    </div>
-                    <CashToOwnStrip priceLkr={listingPrice} financeClass={financeClass} />
-                    <div className="grid items-start gap-4 md:grid-cols-2">
-                      <LeaseCalculator price={listingPrice} financeClass={financeClass} />
-                      {isUnregistered ? (
-                        <TaxBreakdown
-                          price={listingPrice}
-                          engineCapacity={engineCc}
-                          initialFuelType={importFuelType}
-                        />
-                      ) : (
-                        <div className="lp-card flex flex-col gap-4 p-5 sm:p-6">
-                          <div>
-                            <h2 className="lp-label">{t("listing.importDutyTax", "Import duty and tax")}</h2>
-                            <p className="mt-2 text-footnote leading-relaxed text-label-2">
-                              {t(
-                                "listing.importDutyRegistered",
-                                "This vehicle is already registered in Sri Lanka, so import duty doesn't apply to buying it. Curious what importing the same spec fresh would cost under today's gazette?",
-                              )}
-                            </p>
-                          </div>
-                          <Link
-                            to={`/calculator?tab=landed-cost&fuel=${importFuelType}${typeof listing.engine_cc === 'number' ? `&cc=${listing.engine_cc}` : ''}`}
-                            className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "w-fit no-underline")}
-                          >
-                            {t("listing.modelFreshImport", "Model a fresh import")} <ArrowRight aria-hidden />
-                          </Link>
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                  </DeferredSection>
-                );
-              })())}
-
-              {/* 8. Details */}
-              <DeferredSection minHeight={150}>
-              <motion.div {...onScroll} className="lp-card cv-section p-5 sm:p-6">
-                <h2 className="lp-label mb-3">{t("listing.description", "Description")}</h2>
-                <p className="whitespace-pre-wrap text-body leading-[1.75] text-label-2">
-                  {listing.description || t("listing.noDescription", "The seller didn't add a description. Open the original ad for full details.")}
-                </p>
-              </motion.div>
-              </DeferredSection>
-
-              {/* Seller — info only; the one contact CTA lives in the price card / sticky bar */}
-              <DeferredSection minHeight={150}>
-              <motion.section {...onScroll} aria-labelledby="seller-title" className="lp-card cv-section p-5 sm:p-6">
-                <div className="mb-3 flex items-center gap-2">
-                  <ShieldCheck aria-hidden className="h-4 w-4 text-primary" />
-                  <h2 id="seller-title" className="lp-label">{t("listing.sellerInfo", "Seller information")}</h2>
+                {/* Report: sticky section tabs, then one block per question a buyer asks. */}
+                <div className="pg-tabs-wrap">
+                  <SectionTabs sections={sections} label={t("common.sections", "Sections")} />
                 </div>
-                <p className="text-body font-bold leading-tight text-foreground">{sellerHeadline}</p>
-                {sellerName && <p className="mt-1 truncate text-caption font-medium text-muted-foreground">{sellerName}</p>}
-                <p className="mt-2 text-caption leading-relaxed text-muted-foreground">
-                  {t("listing.sellerContactNote", "Contact the seller through {source}. Motormila doesn't share seller phone numbers.", { source: attribution.sourceName })}
-                </p>
-              </motion.section>
-              </DeferredSection>
 
-              <DeferredSection minHeight={150}>
-              <motion.div {...onScroll} className="cv-section">
-                <ListingLeadActions
-                  listingId={listing.id ?? undefined}
-                  vehicle={[listing.year, displayMake, displayModel].filter(Boolean).join(' ')}
-                  priceLkr={hasPrice ? listingPrice : undefined}
-                  district={listing.district ?? undefined}
-                />
-              </motion.div>
-              </DeferredSection>
+                <div className="lp-blocks">
+                  {/* ── Price check ── */}
+                  <ReportBlock id="price-check">
+                    <ReportBlockHead
+                      id="price-check"
+                      title={t("listing.tab.price", "Price check")}
+                      description={t("listing.block.price", "Is this a fair price? Here is where it sits against similar ads.")}
+                    />
+                    <DeferredSection minHeight={420}>
+                      <motion.div {...onScroll} className="cv-section">
+                        <PriceCheck
+                          askingLkr={hasPrice ? listingPrice : null}
+                          listing={listing}
+                          verdict={verdict}
+                          summary={fmvSummary}
+                          fmv={fmvDetail}
+                          comps={similar}
+                          rowComps={visibleSimilar}
+                          isLeaseTakeover={lease.isLeaseTakeover}
+                        />
+                      </motion.div>
+                    </DeferredSection>
+                    {hasPrice && (
+                      <DeferredSection lazy minHeight={lease.isLeaseTakeover ? 140 : 520}>
+                        <motion.div {...onScroll} className="mt-6">
+                          <OwnershipPlanning
+                            listing={listing}
+                            priceLkr={listingPrice}
+                            isLeaseTakeover={lease.isLeaseTakeover}
+                            importFuelType={importFuelType}
+                            engineCc={engineCc}
+                          />
+                        </motion.div>
+                      </DeferredSection>
+                    )}
+                  </ReportBlock>
 
-              <DeferredSection minHeight={300}>
-              <div className="grid gap-5 md:grid-cols-2">
-                {listing.make && (
+                  {/* ── Specs ── */}
+                  <ReportBlock id="specs">
+                    <ReportBlockHead
+                      id="specs"
+                      title={t("listing.tab.specs", "Specs")}
+                      description={t("listing.block.specs", "What we know about this car, as the seller listed it.")}
+                    />
+                    <DeferredSection minHeight={420}>
+                      <motion.div {...onScroll} className="cv-section">
+                        <ListingSpecs
+                          rows={specRows}
+                          listing={listing}
+                          description={listing.description}
+                          sellerHeadline={sellerHeadline}
+                          sellerName={sellerName}
+                          sourceName={attribution.sourceName}
+                        >
+                          {listing.make && (
+                            <div className="grid gap-5 md:grid-cols-2">
+                              <SafetyResearchCard research={safetyResearch} vin={listingVin(listing)} />
+                              <NhtsaModelsCard make={listing.make} model={listing.model ?? undefined} compact vin={listingVin(listing)} />
+                            </div>
+                          )}
+                        </ListingSpecs>
+                      </motion.div>
+                    </DeferredSection>
+                  </ReportBlock>
+
+                  {/* ── History ── */}
+                  <ReportBlock id="history">
+                    <ReportBlockHead
+                      id="history"
+                      title={t("listing.tab.history", "History")}
+                      description={t("listing.block.history", "How the price has moved, and whether the ad checks out.")}
+                    />
+                    <DeferredSection minHeight={420}>
+                      <div className="space-y-6">
+                        {priceHistory && priceHistory.points.length > 0 ? (
+                          <motion.div {...onScroll}>
+                            <Suspense fallback={<div className="h-56 rounded-card border border-border bg-surface-1 skeleton-shimmer" />}>
+                              <ListingPriceTimeline
+                                history={priceHistory}
+                                marketMedianLkr={fmvLkr}
+                                listingTitle={displayName}
+                              />
+                            </Suspense>
+                          </motion.div>
+                        ) : (
+                          <p className="text-footnote leading-relaxed text-muted-foreground">
+                            {t("listing.history.none", "No price changes recorded yet. We check this ad every day and will show any change here.")}
+                          </p>
+                        )}
+                        <motion.div {...onScroll} className="cv-section">
+                          <TrustCheckPanel
+                            listing={listing}
+                            verdict={dataReady ? verdict : null}
+                            pricePoints={priceHistory?.points ?? null}
+                            related={relatedListings}
+                          />
+                        </motion.div>
+                        {listing.id != null && <ListingHistoryReport listingId={listing.id} />}
+                      </div>
+                    </DeferredSection>
+                  </ReportBlock>
+
+                  {/* ── Area ── */}
+                  <ReportBlock id="area">
+                    <ReportBlockHead
+                      id="area"
+                      title={t("listing.tab.area", "Area")}
+                      description={t("listing.block.area", "How this model is priced where the car is.")}
+                    />
+                    <DeferredSection lazy minHeight={360}>
+                      <motion.div {...onScroll} className="cv-section">
+                        <ListingAreaPanel make={displayMake} model={displayModel} district={listing.district || null}>
+                          <ListingGeoCard geo={listingGeo} />
+                        </ListingAreaPanel>
+                      </motion.div>
+                    </DeferredSection>
+                  </ReportBlock>
+
+                  {/* ── Similar ── */}
+                  <ReportBlock id="similar">
+                    <ReportBlockHead
+                      id="similar"
+                      title={t("listing.tab.similar", "Similar")}
+                      description={t("listing.block.similar", "Other cars you could call about instead.")}
+                    />
+                    <DeferredSection lazy minHeight={300}>
+                      <motion.div {...onScroll} className="cv-section">
+                        {visibleSimilar.length > 0 ? (
+                          <ListingRail listings={visibleSimilar} label={t("listing.similarTitle", "Similar vehicles")} />
+                        ) : (
+                          <p className="text-footnote leading-relaxed text-muted-foreground">{t("listing.noPeers", "No active peers tracked.")}</p>
+                        )}
+                        {trackedDays && (
+                          <p className="mt-4 text-caption leading-relaxed text-muted-foreground">
+                            {trackedDays === 1
+                              ? t("listing.insightLineOne", "Tracked for 1 day.")
+                              : t("listing.insightLine", "Tracked for {days} days.", { days: trackedDays })}
+                            {avgPeerDays ? ` ${t("listing.insightPeers", "Similar ads average {days} days.", { days: avgPeerDays })}` : ''}
+                          </p>
+                        )}
+                      </motion.div>
+                    </DeferredSection>
+                  </ReportBlock>
+                </div>
+
+                <DeferredSection minHeight={150}>
                   <motion.div {...onScroll} className="cv-section">
-                    <SafetyResearchCard research={safetyResearch} vin={listingVin(listing)} />
+                    <ListingLeadActions
+                      listingId={listing.id ?? undefined}
+                      vehicle={[listing.year, displayMake, displayModel].filter(Boolean).join(' ')}
+                      priceLkr={hasPrice ? listingPrice : undefined}
+                      district={listing.district ?? undefined}
+                    />
                   </motion.div>
-                )}
-                <motion.div {...onScroll} className="cv-section">
-                  <ListingGeoCard geo={listingGeo} />
-                </motion.div>
-              </div>
-              </DeferredSection>
-              {listing.make && (
-                <DeferredSection minHeight={200}>
-                <motion.div {...onScroll} className="cv-section">
-                  <NhtsaModelsCard make={listing.make} model={listing.model ?? undefined} compact vin={listingVin(listing)} />
-                </motion.div>
                 </DeferredSection>
-              )}
-              {trackedDays && (
-                <p className="text-caption leading-relaxed text-muted-foreground">
-                  {trackedDays === 1
-                    ? t("listing.insightLineOne", "Tracked for 1 day.")
-                    : t("listing.insightLine", "Tracked for {days} days.", { days: trackedDays })}
-                  {avgPeerDays ? ` ${t("listing.insightPeers", "Similar ads average {days} days.", { days: avgPeerDays })}` : ''}
-                </p>
-              )}
-
-              {/* 9. Similar */}
-              <DeferredSection lazy minHeight={300}>
-                <motion.div {...onScroll} className="cv-section">
-                  <SimilarCarsStrip
-                    listings={visibleSimilar}
-                    fullAccess={fullAccess}
-                    title={t("listing.similarTitle", "Similar vehicles")}
-                  />
-                </motion.div>
-              </DeferredSection>
               </>
             ) : (
               <div aria-hidden className="min-h-[1200px]" />
@@ -1008,8 +762,7 @@ export default function ListingDetail() {
           {/* ── SIDEBAR (desktop) ─────────────────────────────── */}
           {isDesktop && (
           <aside className="hidden flex-col gap-6 lg:sticky lg:top-20 lg:flex">
-            <motion.div variants={revealItem}>{renderPriceBlock('desktop')}</motion.div>
-            {rest && <DeferredSection first minHeight={280}><motion.div variants={revealItem}>{renderFmvCard()}</motion.div></DeferredSection>}
+            <motion.div variants={revealItem}><PricePanel placement="desktop" {...priceProps} /></motion.div>
             {rest && renderProUpsell() && <DeferredSection first><motion.div variants={revealItem}>{renderProUpsell()}</motion.div></DeferredSection>}
             <BeforeYouPayStrip idSuffix="desktop" />
             {importFuelType === 'electric' && (

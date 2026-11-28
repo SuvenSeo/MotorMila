@@ -1,0 +1,398 @@
+/* ==========================================================================
+   Trends (price report) — page-specific pieces on top of page-templates.css.
+   Signature: the lane picker sits on glass over the hero photo, and the
+   lane's live median answers right under it. Everything below stays quiet.
+   ========================================================================== */
+
+/* ── Lane bar (hero) ─────────────────────────────────────────────────── */
+
+.tr-lane {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0.25rem;
+  max-width: 54rem;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 1.25rem;
+  background: rgb(16 14 12 / 0.5);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+@media (min-width: 768px) {
+  .tr-lane {
+    grid-template-columns: 1.2fr 1.2fr 1fr 1fr auto;
+    border-radius: 9999px;
+  }
+}
+
+.tr-lane__field {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.75rem 1.125rem 0.625rem;
+  transition: background-color 200ms var(--ease-spring-soft, ease);
+}
+.tr-lane__field:hover,
+.tr-lane__field:focus-within { background: rgb(255 255 255 / 0.07); }
+
+/* Hairline dividers: right edge on desktop, a cross on the 2×2 phone grid. */
+.tr-lane__field + .tr-lane__field { border-left: 1px solid rgb(255 255 255 / 0.1); }
+@media (max-width: 767.98px) {
+  .tr-lane__field:nth-child(3) { border-left: 0; }
+  .tr-lane__field:nth-child(n + 3) { border-top: 1px solid rgb(255 255 255 / 0.1); }
+  .tr-lane__field { padding-inline: 1rem; }
+}
+
+.tr-lane__label {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.62);
+  cursor: pointer;
+}
+
+.tr-lane .tr-lane__trigger {
+  height: auto;
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: var(--text-callout);
+  font-weight: 600;
+  color: #fff;
+}
+.tr-lane .tr-lane__trigger:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; border-radius: 0.375rem; }
+.tr-lane .tr-lane__trigger[data-state="open"] { box-shadow: none; }
+.tr-lane .tr-lane__trigger[data-placeholder] { color: rgb(255 255 255 / 0.55); }
+.tr-lane .tr-lane__trigger:disabled { opacity: 0.5; }
+.tr-lane .tr-lane__trigger svg { color: rgb(255 255 255 / 0.6); }
+
+.tr-lane__locked {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.72);
+  text-decoration: none;
+}
+.tr-lane__locked:hover { color: #fff; }
+
+.tr-lane__reset {
+  display: none;
+  place-items: center;
+  margin: 0.5rem 0.5rem 0.5rem 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-self: center;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  transition: background-color 200ms ease, scale 300ms var(--ease-spring, ease);
+}
+.tr-lane__reset:hover { background: rgb(255 255 255 / 0.18); }
+.tr-lane__reset:active { scale: 0.94; }
+@media (min-width: 768px) { .tr-lane__reset { display: grid; } }
+
+.tr-hero-error {
+  margin-top: 0.75rem;
+  font-size: var(--text-footnote);
+  color: rgb(255 255 255 / 0.85);
+}
+.tr-hero-error button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Hero headline: the lane's live answer ──────────────────────────── */
+
+.tr-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 2rem;
+  margin-top: 2rem;
+}
+
+.tr-headline__figure { display: flex; flex-direction: column; }
+
+.tr-headline__value {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 1.8rem + 3.2vw, 4.75rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.tr-headline__basis {
+  margin-top: 0.5rem;
+  font-size: var(--text-caption);
+  color: rgb(255 255 255 / 0.65);
+}
+
+.tr-headline__sentence {
+  display: flex;
+  max-width: 30rem;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-bottom: 0.25rem;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.88);
+  text-wrap: pretty;
+}
+
+/* Direction marker. A rising price is a caution for a buyer, a falling one good news. */
+.tr-change {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-footnote);
+  font-weight: 600;
+}
+.tr-change[data-tone="up"] { color: hsl(var(--deal-caution-text, var(--deal-caution))); }
+.tr-change[data-tone="down"] { color: hsl(var(--deal-good-text)); }
+.tr-change[data-tone="flat"] { color: hsl(var(--muted-foreground)); }
+
+/* ── Body helpers ────────────────────────────────────────────────────── */
+
+.tr-note {
+  padding: 1.25rem 0;
+  font-size: var(--text-body);
+  color: hsl(var(--muted-foreground));
+}
+
+.tr-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 1.25rem;
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  color: hsl(var(--primary-text, var(--primary)));
+  text-decoration: none;
+}
+.tr-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Monthly figures (the chart as a table). */
+.tr-months {
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  background: hsl(var(--card));
+}
+.tr-months > summary {
+  display: flex;
+  min-height: 3rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.125rem;
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  list-style: none;
+}
+.tr-months > summary::-webkit-details-marker { display: none; }
+.tr-months > summary::after {
+  content: "+";
+  font-size: 1.125rem;
+  font-weight: 400;
+  color: hsl(var(--muted-foreground));
+  transition: rotate 300ms var(--ease-spring, ease);
+}
+.tr-months[open] > summary::after { rotate: 45deg; }
+.tr-months__wrap { overflow-x: auto; padding: 0 0.375rem 0.5rem; }
+
+/* ── Districts ───────────────────────────────────────────────────────── */
+
+.tr-districts { display: grid; gap: 0.25rem; }
+
+.tr-district {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "rank name price"
+    "rank bar ads";
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  padding: 0.75rem 0.75rem;
+  border-radius: 0.875rem;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition: background-color 200ms ease;
+}
+.tr-district:hover { background: hsl(var(--foreground) / 0.04); }
+
+@media (min-width: 768px) {
+  .tr-district {
+    grid-template-columns: 2rem minmax(9rem, 14rem) minmax(0, 1fr) 6rem 7rem;
+    grid-template-areas: "rank name bar ads price";
+    gap: 1.25rem;
+    padding: 0.875rem 1rem;
+  }
+}
+
+.tr-district__rank { grid-area: rank; font-size: var(--text-footnote); color: hsl(var(--muted-foreground)); }
+.tr-district__name { grid-area: name; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-weight: 600; }
+.tr-district__tag {
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  background: hsl(var(--deal-good) / 0.12);
+  color: hsl(var(--deal-good-text));
+}
+/* The listing page marks the district this ad is in. */
+.tr-district[aria-current="true"] { background: hsl(var(--primary) / 0.07); box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.28); }
+.tr-district__here {
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.tr-district__bar { grid-area: bar; display: block; height: 0.375rem; border-radius: 9999px; background: hsl(var(--foreground) / 0.07); overflow: hidden; }
+.tr-district__bar > span { display: block; height: 100%; border-radius: inherit; background: hsl(var(--primary)); }
+.tr-district__ads { grid-area: ads; font-size: var(--text-footnote); color: hsl(var(--muted-foreground)); text-align: right; }
+.tr-district__price { grid-area: price; font-weight: 600; text-align: right; }
+
+/* ── Whole market index ──────────────────────────────────────────────── */
+
+.tr-index { display: grid; gap: 1.25rem; }
+@media (min-width: 1024px) { .tr-index { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2rem; align-items: stretch; } }
+
+.tr-index__lead {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 1.5rem;
+  background: hsl(24 16% 7%);
+  color: #fff;
+}
+.tr-index__label { font-size: var(--text-footnote); color: rgb(255 255 255 / 0.65); }
+.tr-index__value {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+.tr-index__meta { margin-top: 0.75rem; font-size: var(--text-footnote); color: rgb(255 255 255 / 0.75); }
+.tr-index__lead .tr-change[data-tone="up"] { color: hsl(38 92% 62%); }
+.tr-index__lead .tr-change[data-tone="down"] { color: hsl(145 50% 62%); }
+.tr-index__base { margin-top: auto; padding-top: 1rem; font-size: var(--text-caption); color: rgb(255 255 255 / 0.55); }
+
+.tr-index__line { display: block; width: 100%; height: 3.5rem; margin-top: 1.5rem; overflow: visible; }
+.tr-index__line path { stroke: hsl(213 100% 64%); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+
+.tr-index__makes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+
+.tr-index__make {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 0.25rem 0.75rem;
+  padding: 1.125rem 1.25rem 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.25rem;
+  background: hsl(var(--card));
+}
+.tr-index__make.is-current { border-color: hsl(var(--primary) / 0.55); box-shadow: 0 0 0 3px hsl(var(--primary) / 0.12); }
+.tr-index__make-name { font-size: var(--text-footnote); font-weight: 600; color: hsl(var(--muted-foreground)); }
+.tr-index__make-value { grid-row: 2; font-family: var(--font-display); font-size: var(--text-title2, 1.75rem); font-weight: 600; color: hsl(var(--foreground)); }
+.tr-index__make .tr-change { grid-row: 2; justify-self: end; align-self: end; padding-bottom: 0.25rem; }
+.tr-index__make .tr-index__line { grid-column: 1 / -1; height: 2rem; margin-top: 0.5rem; }
+.tr-index__make .tr-index__line path { stroke: hsl(var(--primary)); }
+
+/* ── Hybrid bands: price columns on an engine-size axis ─────────────── */
+
+.tr-hybrid__chart {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+@media (min-width: 768px) { .tr-hybrid__chart { gap: 1.25rem; } }
+
+.tr-hybrid__band { display: flex; min-width: 0; flex-direction: column; }
+.tr-hybrid__band[data-tone="good"] { --band: var(--deal-good); }
+.tr-hybrid__band[data-tone="caution"] { --band: var(--deal-caution); }
+.tr-hybrid__band[data-tone="high"] { --band: var(--deal-high); }
+
+.tr-hybrid__plot {
+  position: relative;
+  display: flex;
+  height: clamp(13rem, 10rem + 10vw, 18rem);
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  padding-top: 2.5rem; /* headroom for the cliff label */
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.tr-hybrid__price {
+  margin-bottom: 0.5rem;
+  color: hsl(var(--foreground));
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.tr-hybrid__col {
+  display: block;
+  border-top: 3px solid hsl(var(--band));
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: linear-gradient(180deg, hsl(var(--band) / 0.26), hsl(var(--band) / 0.08));
+  transform-origin: bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html:not(.low-data) .tr-hybrid__col {
+      animation: tr-col-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+  }
+}
+@keyframes tr-col-rise { from { transform: scaleY(0.04); } to { transform: scaleY(1); } }
+
+/* The cliff: a dashed rule at the right edge of the ≤1,500 cc band. */
+.tr-hybrid__cliff {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(-0.375rem - 1px);
+  border-right: 2px dashed hsl(var(--deal-caution) / 0.8);
+}
+@media (min-width: 768px) { .tr-hybrid__cliff { right: calc(-0.625rem - 1px); } }
+.tr-hybrid__cliff > span {
+  position: absolute;
+  top: 0.75rem;
+  right: 0;
+  translate: 50% -50%;
+  white-space: nowrap;
+  border-radius: 9999px;
+  padding: 0.25rem 0.625rem;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  background: hsl(var(--deal-caution));
+  color: hsl(24 16% 9%);
+}
+
+.tr-hybrid__foot { display: grid; gap: 0.125rem; padding-top: 0.875rem; }
+.tr-hybrid__label { font-weight: 600; color: hsl(var(--foreground)); }
+
+.tr-hybrid__note {
+  margin-top: 2rem;
+  padding: 1.25rem 1.375rem;
+  border-left: 3px solid hsl(var(--deal-caution));
+  border-radius: 0 1rem 1rem 0;
+  background: hsl(var(--deal-caution) / 0.08);
+}
+.tr-hybrid__note-title { margin-bottom: 0.375rem; font-weight: 600; color: hsl(var(--foreground)); }

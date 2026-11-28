@@ -179,11 +179,18 @@ def main() -> int:
 
     from decimal import Decimal
 
+    # neon-export dumps are published as public release assets: never copy
+    # the seller contact details / owner email of user-submitted ads.
+    pii_cols = {"contact_name", "contact_phone", "owner_user_id"}
+
     def clean_row(row_map):
         d = dict(row_map)
         for k, v in d.items():
             if isinstance(v, Decimal):
                 d[k] = float(v)
+        for k in pii_cols:
+            if k in d:
+                d[k] = None
         return d
 
     try:

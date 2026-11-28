@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Hubs (make, model, district) — pieces on top of page-templates.css.
+   Signature: the model grid uses real ad photos, not icons.
+   ========================================================================== */
+
+.hub-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) { .hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .hub-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; } }
+
+.hub-grid--3 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+@media (min-width: 640px) { .hub-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Narrow phones: the title is long ("Toyota Land Cruiser Prado"); let it breathe. */
+.hub-tile .pg-photo-card__title { font-size: 1.125rem; }
+@media (min-width: 768px) { .hub-tile .pg-photo-card__title { font-size: 1.25rem; } }
+
+.hub-bars { display: grid; gap: 0.125rem; }
+.hub-bars__row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 11rem) minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.625rem 0.5rem;
+  border-radius: 0.75rem;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition: background-color 180ms ease;
+}
+a.hub-bars__row:hover { background: hsl(var(--foreground) / 0.04); }
+a.hub-bars__row:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 1px; }
+.hub-bars__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-footnote); font-weight: 600; }
+.hub-bars__track { display: block; height: 0.5rem; overflow: hidden; border-radius: 9999px; background: hsl(var(--foreground) / 0.07); }
+.hub-bars__track > span { display: block; height: 100%; border-radius: inherit; background: hsl(var(--primary)); }
+.hub-bars li[data-highlight="true"] .hub-bars__track > span { background: hsl(var(--deal-good)); }
+.hub-bars__value { text-align: right; font-size: var(--text-footnote); font-weight: 600; }
+@media (max-width: 479px) {
+  .hub-bars__row { grid-template-columns: minmax(4.5rem, 7rem) minmax(0, 1fr) 4.75rem; gap: 0.5rem; }
+}
+
+/* Year-of-manufacture chips on the model hero. */
+.hub-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
+.hub-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(16 14 12 / 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #fff;
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.hub-chip:hover { background: rgb(255 255 255 / 0.14); }
+.hub-chip[aria-current="true"] { background: #fff; color: #111; border-color: #fff; }
+.hub-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* "X% below the national median", written once and drawn on a ± bar. */
+.hub-delta { display: grid; gap: 0.75rem; max-width: 32rem; }
+.hub-delta__bar { position: relative; height: 0.5rem; border-radius: 9999px; background: hsl(var(--foreground) / 0.07); }
+.hub-delta__bar::before { content: ""; position: absolute; inset-block: -0.25rem; left: 50%; width: 2px; translate: -50% 0; background: hsl(var(--foreground) / 0.5); }
+.hub-delta__fill { position: absolute; inset-block: 0; border-radius: 9999px; background: hsl(var(--primary)); }
+.hub-delta__fill[data-sign="-"] { background: hsl(var(--deal-good)); }
+.hub-delta__fill[data-sign="+"] { background: hsl(var(--deal-high)); }
+
+/* Full model list: a quiet two-to-four column index under the photo tiles. */
+.hub-list { display: grid; gap: 0.25rem 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) { .hub-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .hub-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.hub-list__link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0.25rem;
+  border-bottom: 1px solid hsl(var(--border));
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+}
+.hub-list__link:hover { color: hsl(var(--primary)); }
+.hub-list__link:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 1px; border-radius: 4px; }
+
+/* Five tiles (home: shop by type). */
+.hub-grid--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) { .hub-grid--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .hub-grid--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }

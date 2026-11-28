@@ -13,9 +13,10 @@ test.describe("listing detail", () => {
     await expect(page.getByText(/asking price/i).first()).toBeVisible();
     await expect(page.getByText(/^Rs \d{1,3}(,\d{3})+$/).first()).toBeVisible();
 
-    // Fair-value (typical asking price) section, backed by the seeded comps.
-    await expect(page.getByRole("heading", { name: "Typical asking price" })).toBeVisible();
-    await expect(page.getByText(/\d+ comparable listings/)).toBeVisible();
+    // Price check block (sticky tabs + range bar), backed by the seeded comps.
+    await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Price check" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Price check", level: 2 })).toBeVisible();
+    await expect(page.getByText("Compared with")).toBeVisible();
     await expect(page.getByText(/not enough comparable listings/i)).toHaveCount(0);
 
     await page.waitForLoadState("networkidle");
@@ -26,6 +27,6 @@ test.describe("listing detail", () => {
     await page.goto("/listing/1");
     await expect(page.getByRole("heading", { level: 1, name: /Toyota Prius · 2017/ })).toBeVisible();
     await expect(page.getByText("Rs 11,500,000").first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Key specs" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Specs", level: 2 })).toBeVisible();
   });
 });

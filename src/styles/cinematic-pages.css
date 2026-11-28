@@ -115,9 +115,13 @@ html.theme-light .cine-stage .cine-display em { color: hsl(var(--primary)); }
   animation: cine-rise 0.8s var(--cine-ease) both;
   animation-delay: calc(var(--cine-t0, 0.05s) + var(--i, 0) * 70ms);
 }
+/* Movement only: page titles and their body copy are visible from the first
+   frame. With an opacity fade they stayed invisible until the animation clock
+   ran — on a slow phone, a slow route load or a background tab, the title of
+   every inner page was simply missing. */
 @keyframes cine-rise {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { transform: translate3d(0, 10px, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
 /* ── Listing detail: stage + filmstrip gallery ──────────────────────────── */
@@ -552,8 +556,8 @@ html.low-data .cine-step-rail__fill { transition: none !important; }
   .cine-header__img { left: 38%; width: 62%; opacity: 0.9; }
   html.theme-light .cine-header__scrim {
     background:
-      linear-gradient(90deg, hsl(var(--background)) 0%, hsl(var(--background)) 34%, hsl(var(--background) / 0.78) 54%, hsl(var(--background) / 0.16) 82%),
-      linear-gradient(180deg, hsl(var(--background) / 0.5) 0%, transparent 38%, hsl(var(--background) / 0.9) 100%);
+      linear-gradient(90deg, hsl(var(--background)) 0%, hsl(var(--background)) 36%, hsl(var(--background) / 0.7) 50%, hsl(var(--background) / 0) 70%),
+      linear-gradient(180deg, hsl(var(--background) / 0.35) 0%, transparent 30%, transparent 80%, hsl(var(--background)) 100%);
   }
   .cine-header__scrim {
     background:
@@ -565,11 +569,19 @@ html.low-data .cine-step-rail__fill { transition: none !important; }
 .cine-header__eyebrow, .cine-surface-eyebrow { color: var(--cine-surface-fg-2); }
 .cine-header__title, .cine-surface-title { color: var(--cine-surface-fg); }
 .cine-header__body, .cine-surface-body { color: var(--cine-surface-fg-2); }
-/* Daylight: the plate is washed toward the page so the ink headline holds. */
-html.theme-light .cine-header__scrim {
-  background: linear-gradient(180deg, hsl(var(--background) / 0.88), hsl(var(--background) / 0.92) 55%, hsl(var(--background)));
+/* Daylight on phones: the photo sits behind the headline, so it is washed
+   toward the page for the ink type. On desktop the photo has its own column
+   (the lg scrim above keeps paper under the copy) and shows at full strength;
+   this rule used to apply at every width and buried the photo there too. */
+@media (max-width: 1023.98px) {
+  html.theme-light .cine-header__scrim {
+    background: linear-gradient(180deg, hsl(var(--background) / 0.82), hsl(var(--background) / 0.9) 55%, hsl(var(--background)));
+  }
+  html.theme-light .cine-header__img { opacity: 0.8; }
 }
-html.theme-light .cine-header__img { opacity: 0.7; }
+@media (min-width: 1024px) {
+  html.theme-light .cine-header__img { opacity: 1; }
+}
 html.theme-light .cine-header__pools { opacity: 0.55; }
 .cine-header__pools {
   position: absolute;
@@ -650,6 +662,17 @@ html.low-data .cine-chart__curtain-wrap { display: none; }
   --deal-red: var(--deal-high);
 }
 html.theme-light .cine-panel { box-shadow: 0 1px 2px hsl(220 30% 10% / 0.06), 0 18px 40px -20px hsl(220 30% 10% / 0.35); }
+/* In daylight the panel follows the page (light surface), but several pages
+   still hard-code white type inside it ("No cars selected yet" on Compare,
+   the How-we-price confidence table…), which rendered white on white. Map
+   them to the theme's ink; photo overlays inside a panel opt out with
+   .cine-on-photo. */
+html.theme-light .cine-panel :is(.text-white, .text-white\/90, .text-white\/85, .text-white\/80):not(.cine-on-photo *) {
+  color: hsl(var(--foreground));
+}
+html.theme-light .cine-panel :is(.text-white\/75, .text-white\/70, .text-white\/65, .text-white\/60, .text-white\/55, .text-white\/50):not(.cine-on-photo *) {
+  color: hsl(var(--muted-foreground));
+}
 
 /* Hairline list: rows divided by rules, no boxes. */
 .cine-list > li + li { border-top: 1px solid hsl(var(--border)); }
@@ -839,3 +862,9 @@ html.low-data .cine-hwp-band__bar { animation: none !important; }
   border-bottom: 1px solid hsl(var(--border));
 }
 .dealer-cells .cine-bar__reveal > span { background: hsl(213 100% 64%); }
+
+/* Accent words in page titles stay upright: Cal Sans ships no italic, so the
+   browser slanted the glyphs synthetically (the "*signals.*" look). Colour
+   alone carries the accent. */
+.cine-display em,
+.cine-header__title em { font-style: normal; }

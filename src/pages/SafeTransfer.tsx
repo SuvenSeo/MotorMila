@@ -137,6 +137,56 @@ async function downloadAgreementPdf(fields: SaleAgreementFields) {
   doc.save(name);
 }
 
+const RING_DAYS = 14;
+
+/** Whole days from today (local midnight) to the deadline date; negative once it has passed. */
+function daysUntil(deadline: string | null | undefined): number | null {
+  if (!deadline) return null;
+  const end = new Date(`${deadline}T00:00:00`);
+  if (Number.isNaN(end.getTime())) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((end.getTime() - today.getTime()) / 86_400_000);
+}
+
+/** The 14-day window as a ring: it empties as the deadline closes and turns red once overdue. */
+function DeadlineRing({ daysLeft }: { daysLeft: number }) {
+  const { t } = useAppPreferences();
+  const overdue = daysLeft < 0;
+  const frac = overdue ? 0 : Math.min(1, daysLeft / RING_DAYS);
+  const r = 26;
+  const c = 2 * Math.PI * r;
+  const label = overdue
+    ? t("transfer.overdue", "{n} days overdue", { n: Math.abs(daysLeft) })
+    : daysLeft === 0
+      ? t("transfer.dueToday", "Due today")
+      : t("transfer.daysLeft", "{n} days left", { n: daysLeft });
+  return (
+    <div className="mt-4 flex items-center gap-4" role="img" aria-label={label}>
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden>
+        <circle cx="32" cy="32" r={r} fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="6" />
+        <circle
+          cx="32"
+          cy="32"
+          r={r}
+          fill="none"
+          stroke={overdue ? "hsl(var(--deal-high))" : "hsl(var(--primary))"}
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - frac)}
+          transform="rotate(-90 32 32)"
+          style={{ transition: "stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1)" }}
+        />
+        <text x="32" y="37" textAnchor="middle" fontSize="16" fontWeight="700" fill="currentColor">
+          {Math.abs(daysLeft)}
+        </text>
+      </svg>
+      <p className={overdue ? "text-footnote font-semibold text-deal-high-text" : "text-footnote font-semibold text-foreground"}>{label}</p>
+    </div>
+  );
+}
+
 /** Safe-Transfer Kit: ownership-transfer checklist, deadline, costs and a printable sale agreement. */
 export default function SafeTransfer() {
   const { t } = useAppPreferences();
@@ -211,6 +261,7 @@ export default function SafeTransfer() {
     { key: "place", label: t("tools.transfer.f.place", "Place") },
   ];
 
+  const daysLeft = daysUntil(deadline);
   const deadlineText = deadline
     ? new Date(`${deadline}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     : null;
@@ -340,6 +391,7 @@ export default function SafeTransfer() {
           ) : (
             <p className="cine-display mt-4 text-[clamp(1.75rem,1.45rem+1vw,2.25rem)] text-foreground">—</p>
           )}
+          {typeof daysLeft === "number" ? <DeadlineRing daysLeft={daysLeft} /> : null}
           <p className="mt-2 text-footnote text-label-2">
             {strict
               ? t("transfer.strictYes", "This falls within strict enforcement (from {date}).", { date: "1 Dec 2026" })

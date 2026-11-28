@@ -14,6 +14,7 @@ const NOINDEX_PREFIXES = [
   "/admin",
   "/motormila/admin",
   "/hero-lab",
+  "/design-system",
   "/checkout",
   "/delete-account",
   // INTERIM (merge review 2026-10-19): legal pages stay out of the index until
@@ -28,7 +29,7 @@ const NOINDEX_PREFIXES = [
 /** Mirrors the <Route> table in App.tsx (and the SPA allowlist in public/_redirects). */
 const KNOWN_ROUTE_PATTERNS: RegExp[] = [
   /^\/$/,
-  /^\/(trends|estimate|calculator|ev-hub|ev-chargers|best-picks|sell|price-index|docs|pricing|privacy|terms|compare|valuation|permits|mobile-app|dealer|settings|alerts|profile|sign-in|sign-up|verify-email|forgot-password|reset-password|hero-lab|admin|pro|pro-preview|official-pulse|afford|safe-transfer|finance|leasing|inspection|insurance|cookies|removal|delete-account|how-we-price|bot)\/?$/,
+  /^\/(trends|estimate|calculator|ev-hub|ev-chargers|best-picks|sell|price-index|docs|pricing|privacy|terms|compare|valuation|permits|mobile-app|dealer|settings|alerts|profile|sign-in|sign-up|verify-email|forgot-password|reset-password|hero-lab|admin|pro|pro-preview|official-pulse|afford|safe-transfer|finance|leasing|inspection|insurance|cookies|removal|delete-account|how-we-price|bot|design-system)\/?$/,
   // The Pro desk carries its mode in the path: /pro, /pro/lanes, /pro/sources…
   /^\/pro(\/[a-z-]+)?\/?$/,
   /^\/checkout\/return\/?$/,

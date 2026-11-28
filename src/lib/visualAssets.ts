@@ -2,6 +2,14 @@
  * Canonical Motormila visual assets (repo-root `assets/*.webp`).
  * Each entry ships a full + `-sm` companion for responsive srcSet.
  */
+import districtColombo from "../../assets/hero/hero-colombo.webp";
+import districtColomboSm from "../../assets/hero/hero-colombo-sm.webp";
+import districtKandy from "../../assets/hero/hero-kandy.webp";
+import districtKandySm from "../../assets/hero/hero-kandy-sm.webp";
+import districtGalle from "../../assets/hero/hero-galle.webp";
+import districtGalleSm from "../../assets/hero/hero-galle-sm.webp";
+import districtGampaha from "../../assets/hero/hero-gampaha.webp";
+import districtGampahaSm from "../../assets/hero/hero-gampaha-sm.webp";
 import darkGarageSilhouette from "../../assets/dark_garage_silhouette.webp";
 import darkGarageSilhouetteSm from "../../assets/dark_garage_silhouette-sm.webp";
 import lostCarFork404 from "../../assets/lost_car_fork_404.webp";
@@ -139,7 +147,31 @@ export const visuals = {
   authNightCity: pair(authNightCity, authNightCitySm),
   /** 404: a coastal road at night forking into the dark (generated, no text/plates). */
   page404Night: pair(page404Night, page404NightSm),
+  /** District photographs shared with the home slideshow (real places, owner-generated). */
+  districtColombo: pair(districtColombo, districtColomboSm),
+  districtKandy: pair(districtKandy, districtKandySm),
+  districtGalle: pair(districtGalle, districtGalleSm),
+  districtGampaha: pair(districtGampaha, districtGampahaSm),
 } as const;
+
+/**
+ * The photo for a district page: the real place when we have it, otherwise a
+ * neutral used-car yard rather than a different town passed off as this one.
+ */
+export function districtVisual(district: string | null | undefined): VisualAsset {
+  switch ((district ?? "").trim().toLowerCase()) {
+    case "colombo":
+      return visuals.districtColombo;
+    case "kandy":
+      return visuals.districtKandy;
+    case "galle":
+      return visuals.districtGalle;
+    case "gampaha":
+      return visuals.districtGampaha;
+    default:
+      return visuals.pageCompareHero;
+  }
+}
 
 export type VisualKey = keyof typeof visuals;
 
@@ -157,12 +189,12 @@ export type HeroImageMeta = {
  */
 export const HERO_AVIF: Record<string, HeroImageMeta> = {
   [pageHomeHero]: { avif: pageHomeHeroAvif, avifSm: pageHomeHeroAvifSm, width: 1920, height: 823 },
-  [pageHomeHeroDusk]: { avif: pageHomeHeroDuskAvif, avifSm: pageHomeHeroDuskAvifSm, width: 1920, height: 823 },
-  [pageHomeHeroCoastal]: { avif: pageHomeHeroCoastalAvif, avifSm: pageHomeHeroCoastalAvifSm, width: 1920, height: 823 },
-  [pageHomeHeroNight]: { avif: pageHomeHeroNightAvif, avifSm: pageHomeHeroNightAvifSm, width: 1920, height: 815 },
+  [pageHomeHeroDusk]: { avif: pageHomeHeroDuskAvif, avifSm: pageHomeHeroDuskAvifSm, width: 1600, height: 900 },
+  [pageHomeHeroCoastal]: { avif: pageHomeHeroCoastalAvif, avifSm: pageHomeHeroCoastalAvifSm, width: 1600, height: 1067 },
+  [pageHomeHeroNight]: { avif: pageHomeHeroNightAvif, avifSm: pageHomeHeroNightAvifSm, width: 1600, height: 900 },
   [pageHomeHeroStudio]: { avif: pageHomeHeroStudioAvif, avifSm: pageHomeHeroStudioAvifSm, width: 1376, height: 768 },
   [pageHomeHeroShowroomDark]: { avif: pageHomeHeroShowroomDarkAvif, avifSm: pageHomeHeroShowroomDarkAvifSm, width: 1672, height: 941 },
   [pageHomeHeroShowroomLight]: { avif: pageHomeHeroShowroomLightAvif, avifSm: pageHomeHeroShowroomLightAvifSm, width: 1672, height: 941 },
-  [authShowroom]: { avif: authShowroomAvif, avifSm: authShowroomAvifSm, width: 1152, height: 1430 },
-  [page404Night]: { avif: page404NightAvif, avifSm: page404NightAvifSm, width: 1920, height: 1072 },
+  [authShowroom]: { avif: authShowroomAvif, avifSm: authShowroomAvifSm, width: 1600, height: 1067 },
+  [page404Night]: { avif: page404NightAvif, avifSm: page404NightAvifSm, width: 1600, height: 1067 },
 };

@@ -71,7 +71,7 @@ html[data-listing-vt]::view-transition-group(site-nav) {
   animation-duration: var(--listing-morph);
   animation-timing-function: var(--ease-decelerate);
 }
-html[data-listing-vt] .site-nav-header {
+html[data-listing-vt] .mm-header {
   transition: none;
 }
 /* Its two poses (scrolled capsule / full bar) don't cross-fade into a doubled

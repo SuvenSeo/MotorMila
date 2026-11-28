@@ -13,7 +13,7 @@ import { prefetchAppShellRoutes } from "@/lib/routePrefetch";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Navbar } from "@/components/Navbar";
+import { SiteHeader } from "@/components/header/SiteHeader";
 import { CommandPaletteHost } from "@/components/CommandPaletteHost";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
@@ -29,6 +29,7 @@ const FeedbackWidget = lazyWithRetry(() =>
   import("@/components/FeedbackWidget").then((m) => ({ default: m.FeedbackWidget }))
 );
 const MotormilaTearFooter = lazyWithRetry(() => import("@/components/MotormilaTearFooter"));
+const FooterLinkGrid = lazyWithRetry(() => import("@/components/FooterLinkGrid"));
 import { CompareTray, CompareProvider } from "@/components/compare/CompareTray";
 // Trial banner lives in Pricing to avoid a new chunk; lazy keeps it out of first paint.
 const TrialCountdownBanner = lazyWithRetry(() =>
@@ -43,8 +44,8 @@ const DealerDashboard = pageRoute(["rest", "account"], () => import("./pages/Dea
 const ListingDetail = pageRoute(["market", "rest"], () => import("./pages/ListingDetail"), "listing-detail");
 const NotFound = pageRoute(["rest"], () => import("./pages/NotFound"));
 const Settings = pageRoute(["account"], () => import("./pages/Settings"), "/settings");
-// /price-index redirects to /trends, so it warms the same chunks.
-const Trends = pageRoute(["rest", "market"], () => import("./pages/Trends"), ["/trends", "/price-index"]);
+const Trends = pageRoute(["rest", "market"], () => import("./pages/Trends"), "/trends");
+const PriceIndexPage = pageRoute(["rest", "market"], () => import("./pages/PriceIndexPage"), "/price-index");
 const Estimate = pageRoute(["tools"], () => import("./pages/Estimate"), "/estimate");
 const Calculator = pageRoute(["tools"], () => import("./pages/Calculator"), "/calculator");
 const EVHub = pageRoute(["content", "rest"], () => import("./pages/EVHub"), "/ev-hub");
@@ -75,6 +76,8 @@ const OfficialPulse = pageRoute(["rest"], () => import("./pages/OfficialPulse"),
 const OfficialPulseDetail = pageRoute(["rest"], () => import("./pages/OfficialPulseDetail"), "pulse-detail");
 const OfficialPulseGuide = pageRoute(["rest"], () => import("./pages/OfficialPulseGuide"), "pulse-guide");
 const HeroLab = lazyWithRetry(() => import("./pages/HeroLab"));
+// Dev-only showcase: the import sits behind import.meta.env.DEV so production builds drop the chunk.
+const DesignSystem = import.meta.env.DEV ? lazyWithRetry(() => import("./pages/DesignSystem")) : () => null;
 const PrivacyPolicy = pageRoute([], () => import("./pages/PrivacyPolicy"), "/privacy");
 const TermsOfService = pageRoute([], () => import("./pages/TermsOfService"), "/terms");
 const Permits = pageRoute(["tools"], () => import("./pages/Permits"), "/permits");
@@ -114,6 +117,11 @@ const MinimalLoader = () => <RouteFallback />;
  * builds only. Production has no route for it (falls through to 404) and no
  * `?heroLab=1` escape hatch.
  */
+/** Template showcase (Phase 0): local development only. */
+function DesignSystemGate() {
+  return import.meta.env.DEV ? <DesignSystem /> : <Navigate to="/" replace />;
+}
+
 function HeroLabGate() {
   return import.meta.env.DEV ? <HeroLab /> : <Navigate to="/" replace />;
 }
@@ -146,7 +154,7 @@ function AppShell() {
     // (mobile nav + compare tray). See src/styles/layers.css.
     <div className="min-h-screen app-shell app-shell-dock-pad selection:bg-primary/20 bg-background">
       <SkipLink />
-      <Navbar />
+      <SiteHeader />
       <CommandPaletteHost />
       {/* Feedback is a dialog opened from the menu / footer — no floating button. */}
       <Suspense fallback={null}>
@@ -161,6 +169,7 @@ function AppShell() {
         </RouteErrorBoundary>
       </main>
       <Suspense fallback={<div aria-hidden className="min-h-[620px] bg-background" />}>
+        <FooterLinkGrid />
         <MotormilaTearFooter />
       </Suspense>
       {/* Bottom dock — one area, stacked: app promo strip → compare tray → bottom nav. */}
@@ -257,7 +266,7 @@ const App = () => {
                   <Route path="/cars/:make" element={<MakeHub />} />
                   <Route path="/locations/:district" element={<DistrictHub />} />
                   {/* Price index: needs months of history before it's meaningful — redirect to Trends meanwhile. */}
-                  <Route path="/price-index" element={<Navigate to="/trends" replace />} />
+                  <Route path="/price-index" element={<PriceIndexPage />} />
                   <Route path="/official-pulse" element={<OfficialPulse />} />
                   <Route path="/official-pulse/guide/:key" element={<OfficialPulseGuide />} />
                   <Route path="/official-pulse/:id" element={<OfficialPulseDetail />} />
@@ -278,6 +287,7 @@ const App = () => {
                   <Route path="/checkout/return" element={<CheckoutReturn />} />
                   <Route path="/compare" element={<Compare />} />
                   <Route path="/compare/:slug" element={<Compare />} />
+                  {import.meta.env.DEV ? <Route path="/design-system" element={<DesignSystemGate />} /> : null}
                   <Route path="/how-we-price" element={<HowWePrice />} />
                   {/** Legacy valuation path: header/footer now point at /estimate. */}
                   <Route path="/valuation" element={<Navigate to="/estimate" replace />} />

@@ -110,9 +110,9 @@ describe("MakeModelHub", () => {
     expect(heading.textContent).toMatch(/Prius/i);
   });
 
-  it("shows the market snapshot section heading", () => {
+  it("shows the live market figures in the hero", async () => {
     renderHub();
-    expect(screen.getByText(/market snapshot/i)).toBeInTheDocument();
+    expect(await screen.findByText(/live listings/i)).toBeInTheDocument();
   });
 
   it("displays live listing count after data loads", async () => {
@@ -170,9 +170,28 @@ describe("MakeModelHub", () => {
     });
   });
 
-  it("shows the price time machine section", async () => {
+  it("shows the price history section", async () => {
     renderHub();
-    // The section is a lazy chunk now, so give the import room under load.
-    expect(await screen.findByText(/Price Time Machine/i, {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /which way are prices moving/i })).toBeInTheDocument();
+  });
+
+  it("offers a year filter once price-by-year data exists", async () => {
+    vi.mocked(api.getModelPriceHistory).mockResolvedValue({
+      make: "Toyota",
+      model: "Prius",
+      from_year: 2010,
+      to_year: 2026,
+      calendar_series: { live_aggregates: [], archive_observations: [] },
+      cross_section_by_yom: [
+        { yom: 2015, listing_count: 12, avg_price_lkr: 8_000_000, median_price_lkr: 7_800_000 },
+        { yom: 2018, listing_count: 9, avg_price_lkr: 9_000_000, median_price_lkr: 8_900_000 },
+      ],
+      counts: { aggregate_points: 0, archive_points: 0, archive_listings: 0, yom_buckets: 2 },
+      interpretation: { calendar_series: "", cross_section_by_yom: "" },
+    });
+    renderHub();
+    const chip = await screen.findByRole("link", { name: "2018" });
+    expect(chip).toHaveAttribute("href", "/cars/toyota/prius/2018");
+    expect(await screen.findByRole("heading", { name: /price by year of manufacture/i })).toBeInTheDocument();
   });
 });
