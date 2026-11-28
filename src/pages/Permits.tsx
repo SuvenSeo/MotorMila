@@ -112,7 +112,7 @@ export default function Permits() {
     },
     {
       q: t("permits.faq.q3", "How does a permit change what a car costs?"),
-      a: t("permits.faq.a3", "It is an extra cost on top of the CIF price, duty and taxes. The Calculator adds it for you so the landed cost is complete."),
+      a: t("permits.faq.a3", "It is an extra cost on top of the CIF price, duty and taxes. Work out the landed cost in the Calculator, then add the permit price from the index above."),
     },
   ];
 
@@ -149,7 +149,7 @@ export default function Permits() {
         }
         actions={
           <Button asChild size="lg">
-            <Link to="/calculator?tab=permits">
+            <Link to="/calculator">
               <Calculator aria-hidden /> {t("permits.calcLink", "Import & Landed Cost Calculator")}
             </Link>
           </Button>
@@ -190,7 +190,7 @@ export default function Permits() {
             )}
             action={
               <Button asChild variant="secondary">
-                <Link to="/calculator?tab=permits">{t("permits.calcLink", "Import & Landed Cost Calculator")}</Link>
+                <Link to="/calculator">{t("permits.calcLink", "Import & Landed Cost Calculator")}</Link>
               </Button>
             }
           />
@@ -230,8 +230,8 @@ export default function Permits() {
 
       <PageSection id="about" tone="surface" eyebrow={t("permits.about.eyebrow", "Explained")} title={t("permits.about.title", "What a permit is")}>
         <FaqList items={faq} />
-        <Link to="/calculator?tab=permits" className="lp-inline-link mt-6 inline-flex">
-          {t("permits.calcLinkHint", "Factor permit costs into your total import estimate")} <ArrowRight aria-hidden className="h-3.5 w-3.5" />
+        <Link to="/calculator" className="mt-6 inline-flex items-center gap-1 text-footnote font-semibold text-primary-text hover:underline">
+          {t("permits.calcLinkHint", "Work out the landed cost, then add the permit price above")} <ArrowRight aria-hidden className="h-3.5 w-3.5" />
         </Link>
       </PageSection>
     </div>

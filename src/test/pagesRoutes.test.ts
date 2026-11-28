@@ -116,7 +116,6 @@ describe("Pages SPA routing", () => {
     const expected: Record<string, string> = {
       "/leasing": "/finance",
       "/admin": "/motormila/admin",
-      "/price-index": "/trends",
       "/valuation": "/estimate",
     };
     for (const [from, to] of Object.entries(expected)) {

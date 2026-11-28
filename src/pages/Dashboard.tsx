@@ -69,8 +69,6 @@ import { ListingCardSkeleton } from "@/components/ListingCardSkeleton";
 import { loadMarketAlerts, patchMarketAlertServerId, removeMarketAlert, saveMarketAlert, summarizeAlertFilters, type MarketAlert } from "@/lib/marketAlerts";
 import { useServerMarketAlerts } from "@/hooks/useServerMarketAlerts";
 import { QUERY_STALE } from "@/lib/queryPolicy";
-import { FreePlanBanner } from "@/components/FreePlanBanner";
-import { HeroBanners } from "@/components/HeroBanners";
 import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { useAuth } from "@/lib/authContext";
 import { freePlanText, hasFullPlatformAccess } from "@/lib/planLimits";
@@ -650,11 +648,6 @@ export default function Dashboard() {
 
   return (
     <div className="relative min-h-screen">
-      {/* Banners sit just under the header, above the hero. */}
-      <HeroBanners>
-        <FreePlanBanner />
-      </HeroBanners>
-
       {/* ── HERO — the live market as evidence ────────────────────────
           No stock photography: the right-hand fan is three real ads from
           today's feed, and every number on the left is read from the feed.

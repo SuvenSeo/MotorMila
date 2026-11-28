@@ -19,7 +19,6 @@
 # Retired paths: real 301s (raw HTML used to be the indexable home shell).
 /leasing /finance 301
 /admin /motormila/admin 301
-/price-index /trends 301
 /valuation /estimate 301
 # Common typed paths (nav labels, old habits): real 301s to the page they mean.
 /prices /trends 301

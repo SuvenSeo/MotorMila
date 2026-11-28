@@ -265,7 +265,7 @@ export const listingEn: Record<string, string> = {
   "permits.faq.q2": "Where do these prices come from?",
   "permits.faq.a2": "They are admin-seeded baselines from research documents, refreshed from permit-sale listings when available. They are indicative, not quotes.",
   "permits.faq.q3": "How does a permit change what a car costs?",
-  "permits.faq.a3": "It is an extra cost on top of the CIF price, duty and taxes. The Calculator adds it for you so the landed cost is complete.",
+  "permits.faq.a3": "It is an extra cost on top of the CIF price, duty and taxes. Work out the landed cost in the Calculator, then add the permit price from the index above.",
   "permits.caption": "Paperwork and a key. Prices here are indicative, not quotes.",
   "permits.stat.tracked": "Entries tracked",
   "permits.stat.types": "{types} permit types",
