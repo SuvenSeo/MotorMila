@@ -41,6 +41,8 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Shield
@@ -417,9 +419,13 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.awaitEac
 // ─────────────────────────────────────────────────────────────
 
 /**
- * Sticky bottom bar on listing detail: full asking price (detail is the one
- * place full rupees are shown) + "View on <source>" primary action. Sits on
- * a translucent surface with a hairline; handles the navigation-bar inset.
+ * Sticky bottom bar on listing detail: the full asking price (detail is the
+ * one place full rupees are shown) with the actions a buyer actually came
+ * for — call the seller, message them on WhatsApp when the source publishes
+ * a number, and open the ad on the marketplace that hosts it.
+ *
+ * The contact buttons only appear when the source exposes a number, so the
+ * bar never offers a call that cannot connect.
  */
 @Composable
 fun DetailActionBar(
@@ -427,6 +433,8 @@ fun DetailActionBar(
     sourceName: String,
     onViewSource: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    onCall: (() -> Unit)? = null,
+    onWhatsApp: (() -> Unit)? = null,
 ) {
     val c = MmColors.current
     Column(modifier.fillMaxWidth().background(c.surfaceRaised)) {
@@ -436,7 +444,7 @@ fun DetailActionBar(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = MmSpacing.gutter, vertical = MmSpacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(MmSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -447,22 +455,63 @@ fun DetailActionBar(
                     color = c.textPrimary,
                 )
             }
+            if (onCall != null) {
+                ContactCircle(
+                    icon = Icons.Filled.Call,
+                    description = stringResource(R.string.mm_detail_call),
+                    onClick = onCall,
+                )
+            }
+            if (onWhatsApp != null) {
+                ContactCircle(
+                    icon = Icons.AutoMirrored.Filled.Chat,
+                    description = stringResource(R.string.mm_detail_whatsapp),
+                    onClick = onWhatsApp,
+                )
+            }
             if (onViewSource != null) {
                 androidx.compose.material3.Surface(
                     onClick = onViewSource,
                     color = c.brand,
                     contentColor = c.textOnBrand,
                     shape = MmShapes.sm,
-                    modifier = Modifier.weight(1.35f).heightIn(min = MmSpacing.touch),
+                    modifier = Modifier.weight(if (onCall != null) 1f else 1.35f).heightIn(min = MmSpacing.touch),
                 ) {
                     Text(
-                        stringResource(R.string.listing_view_on_source, sourceName),
+                        text = if (onCall != null) {
+                            stringResource(R.string.mm_detail_view_ad)
+                        } else {
+                            stringResource(R.string.listing_view_on_source, sourceName)
+                        },
                         style = MmType.current.label,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 2,
                         modifier = Modifier.padding(horizontal = MmSpacing.md, vertical = MmSpacing.sm),
                     )
                 }
             }
+        }
+    }
+}
+
+/** 48dp bordered circle for one contact route (call, WhatsApp). */
+@Composable
+private fun ContactCircle(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    description: String,
+    onClick: () -> Unit,
+) {
+    val c = MmColors.current
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        color = c.surfaceRaised,
+        contentColor = c.textPrimary,
+        shape = MmShapes.pill,
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineStrong),
+        modifier = Modifier.size(MmSpacing.touch),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = description, tint = c.textPrimary, modifier = Modifier.size(20.dp))
         }
     }
 }

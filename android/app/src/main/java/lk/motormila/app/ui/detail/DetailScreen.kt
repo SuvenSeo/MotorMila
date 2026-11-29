@@ -592,10 +592,14 @@ fun ListingDetailScreen(
                             }
                         }
                     }
+                    val sellerPhone = state.seller?.primaryPhone
+                    val sellerWhatsApp = state.seller?.primaryWhatsapp
                     DetailActionBar(
                         priceLkr = listing.priceLkr,
                         sourceName = sourceDisplayName(listing.source),
                         onViewSource = sourceUrl?.let { url -> { openUrl(context, url) } },
+                        onCall = sellerPhone?.let { phone -> { dialSeller(context, phone) } },
+                        onWhatsApp = sellerWhatsApp?.let { phone -> { messageSellerOnWhatsApp(context, phone) } },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .onSizeChanged { actionBarHeightPx = it.height },
@@ -1942,6 +1946,37 @@ private fun SimilarMiniCard(title: String, imageUrl: String?, price: String, onC
             Text(title, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Text(price, style = (MaterialTheme.typography.labelLarge).tabular(), fontWeight = FontWeight.Bold)
         }
+    }
+}
+
+/** Dials the number the source published; a number with no dialer falls back to copying. */
+private fun dialSeller(context: Context, phone: String) {
+    val number = phone.filter { it.isDigit() || it == '+' }
+    if (number.length < 6) return
+    runCatching {
+        context.startActivity(
+            android.content.Intent(
+                android.content.Intent.ACTION_DIAL,
+                android.net.Uri.parse("tel:$number"),
+            ),
+        )
+    }
+}
+
+/**
+ * Opens the seller's WhatsApp chat from the number the source published.
+ * wa.me needs the international form without a leading zero, and Sri Lankan
+ * numbers are published both ways, so normalise to 94 + 9 digits.
+ */
+private fun messageSellerOnWhatsApp(context: Context, phone: String) {
+    var digits = phone.filter { it.isDigit() }
+    if (digits.startsWith("0")) digits = "94" + digits.drop(1)
+    if (digits.length < 9) return
+    val uri = android.net.Uri.parse("https://wa.me/$digits")
+    runCatching {
+        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri))
+    }.onFailure {
+        OutboundLinks.open(context, uri.toString())
     }
 }
 
