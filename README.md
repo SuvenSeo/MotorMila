@@ -181,7 +181,7 @@ MotorMila/
 └── docs/                Engineering notes, operations, plans
 ~~~
 
-Docs: [Brand system](MOTORMILA-BRAND.md) · [Android data contract](android/DATA_CONTRACT.md) · [Scraping operations](docs/manus-scraping.md) · [Snapshot delivery](docs/public-snapshots-r2.md) · [Recovery](docs/disaster-recovery-plan.md) · [Roadmap](docs/platform-improvement-roadmap.md)
+Docs: [Design guide](DESIGN.md) · [Android design v3](android/DESIGN-MOBILE-V3.md) · [Brand system](MOTORMILA-BRAND.md) · [Android data contract](android/DATA_CONTRACT.md) · [Scraping operations](docs/manus-scraping.md) · [Snapshot delivery](docs/public-snapshots-r2.md) · [Recovery](docs/disaster-recovery-plan.md) · [Roadmap](docs/platform-improvement-roadmap.md)
 
 </details>
 

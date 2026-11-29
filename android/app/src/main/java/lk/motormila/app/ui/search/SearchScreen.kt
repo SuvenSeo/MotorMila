@@ -550,19 +550,19 @@ fun SearchScreen(
                 .align(Alignment.TopStart)
                 .fillMaxWidth()
                 .onSizeChanged { headerPx = it.height }
-                .then(
-                    if (glassEnv.solid) {
-                        Modifier.background(LiquidGlass.solid(c).copy(alpha = 0.97f))
-                    } else {
-                        Modifier.hazeEffect(searchBackdrop, headerStyle) {
-                            blurEnabled = glassEnv.blurAllowed
-                            alpha = headerGlass
-                        }
-                    },
-                )
+                // Paper header (v3): transparent over the results at rest, then
+                // the page surface plus a hairline as they scroll beneath it.
+                // The old haze-blur strip read as decoration next to the site's
+                // flat surfaces.
                 .drawBehind {
                     if (headerGlass > 0.01f) {
-                        drawLine(c.outline.copy(alpha = c.outline.alpha * headerGlass), androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1f)
+                        drawRect(c.background.copy(alpha = headerGlass))
+                        drawLine(
+                            c.outline.copy(alpha = c.outline.alpha * headerGlass),
+                            androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f),
+                            androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f),
+                            1f,
+                        )
                     }
                 }
                 .statusBarsPadding()
