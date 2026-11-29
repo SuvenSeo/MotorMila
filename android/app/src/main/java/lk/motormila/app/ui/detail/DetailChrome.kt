@@ -3,6 +3,7 @@ package lk.motormila.app.ui.detail
 import android.app.Activity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -30,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -49,8 +51,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
+import lk.motormila.app.ui.kit.HeroInk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import lk.motormila.app.R
@@ -63,6 +64,7 @@ import lk.motormila.app.ui.theme.MmColors
 import lk.motormila.app.ui.theme.MmHaptics
 import lk.motormila.app.ui.theme.MmMotion
 import lk.motormila.app.ui.theme.MmShapes
+import lk.motormila.app.ui.theme.MmSpacing
 import lk.motormila.app.ui.theme.MmType
 import lk.motormila.app.ui.theme.liquidGlass
 import lk.motormila.app.ui.theme.mmPress
@@ -138,138 +140,93 @@ fun DetailStatusBarIcons(overPhoto: () -> Boolean) {
     }
 }
 
-/**
- * Detail top chrome: round glass back / save / share buttons floating on the
- * photo (a soft top shade keeps them and the status bar legible), and a
- * liquid-glass title bar that fades in as the photo scrolls away.
- */
 @Composable
 fun DetailTopChrome(
     title: String,
     collapse: () -> Float,
-    backdrop: HazeState,
     onBack: () -> Unit,
     saved: Boolean,
-    onToggleSave: () -> Unit,
-    onShare: () -> Unit,
+    onToggleSave: (() -> Unit)?,
+    onShare: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val c = MmColors.current
-    val env = LocalGlassEnv.current
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val style = LiquidGlass.style(c, GlassWeight.Regular)
-    val solid = LiquidGlass.solid(c)
-    Box(
+    val overPhoto = collapse() < 0.5f
+    val tint = if (overPhoto) HeroInk else c.textPrimary
+    Row(
         modifier
             .fillMaxWidth()
-            .height(statusTop + 56.dp)
-            // Top shade over the photo (fades out as the glass bar fades in).
             .drawBehind {
-                val a = 1f - collapse()
-                if (a > 0.01f) {
+                if (overPhoto) {
                     drawRect(
-                        Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.38f * a),
-                            1f to Color.Transparent,
-                        ),
+                        Brush.verticalGradient(0f to c.stage.copy(alpha = 0.86f), 1f to Color.Transparent),
                     )
-                }
-            }
-            .then(
-                if (env.solid) {
-                    Modifier.drawBehind { drawRect(solid.copy(alpha = collapse())) }
                 } else {
-                    Modifier.hazeEffect(backdrop, style) {
-                        blurEnabled = env.blurAllowed
-                        alpha = collapse()
-                    }
-                },
-            )
-            .drawBehind {
-                val a = collapse()
-                if (a > 0.01f) {
-                    drawLine(c.outline.copy(alpha = c.outline.alpha * a), Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1f)
+                    drawRect(c.surfaceRaised)
+                    drawLine(c.outline, Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1f)
                 }
-            },
+            }
+            .padding(top = statusTop)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = MmSpacing.sm, vertical = MmSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier
-                .padding(top = statusTop)
-                .fillMaxWidth()
-                .height(56.dp)
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-            DetailGlassButton(
-                contentDescription = stringResource(R.string.scr_back),
-                onClick = onBack,
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBackIos,
-                    contentDescription = null,
-                    tint = c.textPrimary,
-                    modifier = Modifier
-                        .size(18.dp)
-                        .graphicsLayer { translationX = (if (rtl) -1 else 1) * 3.dp.toPx() },
-                )
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        DetailChromeButton(stringResource(R.string.scr_back), onBack, overPhoto) {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowBackIos,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier
+                    .size(18.dp)
+                    .graphicsLayer { translationX = (if (rtl) -1 else 1) * 3.dp.toPx() },
+            )
+        }
+        Box(Modifier.weight(1f).padding(horizontal = MmSpacing.sm), contentAlignment = Alignment.Center) {
+            if (!overPhoto) {
+                Text(title, style = MmType.current.titleS, color = c.textPrimary)
             }
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                CappedFontScale(max = 1.3f) {
-                    Text(
-                        title,
-                        style = MmType.current.titleS,
-                        color = c.textPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .padding(horizontal = 8.dp)
-                            .graphicsLayer {
-                                val a = collapse()
-                                alpha = a
-                                translationY = (1f - a) * 8.dp.toPx()
-                            },
-                    )
-                }
-            }
-            DetailGlassButton(
-                contentDescription = stringResource(if (saved) R.string.glass_unsave else R.string.glass_save),
-                onClick = onToggleSave,
+        }
+        if (onToggleSave != null) {
+            DetailChromeButton(
+                stringResource(if (saved) R.string.glass_unsave else R.string.glass_save),
+                onToggleSave,
+                overPhoto,
             ) {
                 MmSaveBurstIcon(
                     saved = saved,
-                    tint = c.textPrimary,
-                    savedTint = c.brandText,
+                    tint = tint,
+                    savedTint = if (overPhoto) HeroInk else c.brandText,
                     burstColor = c.brand,
                     iconSize = 20.dp,
                 )
             }
-            Spacer(Modifier.width(6.dp))
-            DetailGlassButton(
-                contentDescription = stringResource(R.string.glass_share),
-                onClick = onShare,
-            ) {
-                Icon(Icons.Filled.Share, contentDescription = null, tint = c.textPrimary, modifier = Modifier.size(20.dp))
+        }
+        if (onShare != null) {
+            Spacer(Modifier.width(MmSpacing.xs))
+            DetailChromeButton(stringResource(R.string.glass_share), onShare, overPhoto) {
+                Icon(Icons.Filled.Share, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
             }
         }
     }
 }
 
 @Composable
-private fun DetailGlassButton(
+private fun DetailChromeButton(
     contentDescription: String,
     onClick: () -> Unit,
-    size: Dp = 44.dp,
+    overPhoto: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val interaction = remember { MutableInteractionSource() }
     val haptics = MmHaptics.current
+    val c = MmColors.current
     Box(
         Modifier
-            .size(size)
-            .mmPress(interaction, 0.86f)
-            .liquidGlass(MmShapes.pill, GlassWeight.Thin, elevation = 8.dp)
-            .clickable(interactionSource = interaction, indication = null, role = Role.Button) {
+            .size(MmSpacing.touch)
+            .clip(MmShapes.pill)
+            .background(if (overPhoto) c.stage.copy(alpha = 0.82f) else c.surface)
+            .clickable(role = Role.Button) {
                 haptics.press()
                 onClick()
             }

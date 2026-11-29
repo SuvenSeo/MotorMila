@@ -2,7 +2,9 @@
 
 package lk.motormila.app.ui.detail
 
-import lk.motormila.app.ui.theme.liquidGlass
+import lk.motormila.app.ui.kit.HeroInk
+import lk.motormila.app.ui.kit.MmMethodBlock
+import lk.motormila.app.ui.kit.MmHairline
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.Animatable
@@ -27,6 +29,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -127,11 +130,12 @@ fun DetailGallery(
         Modifier
     }
     val galleryCd = stringResource(R.string.mm_gallery_cd, title, images.size)
+    val stage = MmColors.current.stage
     Box(
         modifier
             .fillMaxWidth()
             .aspectRatio(4f / 3f)
-            .background(MmColors.current.surfaceRaised),
+            .background(MmColors.current.stage),
     ) {
         if (images.isEmpty()) {
             MmImagePlaceholder(Modifier.fillMaxSize().then(heroModifier))
@@ -162,7 +166,7 @@ fun DetailGallery(
                 .height(72.dp)
                 .background(
                     androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(Color.Transparent, Color(0x66000000)),
+                        listOf(Color.Transparent, stage.copy(alpha = 0.72f)),
                     ),
                 ),
         )
@@ -190,10 +194,10 @@ private fun GalleryCounter(current: Int, total: Int, modifier: Modifier = Modifi
     Text(
         "$current / $total",
         style = MmType.current.labelS,
-        color = Color.White,
+        color = HeroInk,
         modifier = modifier
             .clip(MmShapes.pill)
-            .background(Color(0x99000000))
+            .background(MmColors.current.stage.copy(alpha = 0.82f))
             .padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }
@@ -204,17 +208,19 @@ private fun GalleryDots(count: Int, pagerState: PagerState, modifier: Modifier =
     val shown = count.coerceAtMost(maxDots)
     // Window the dots around the current page when there are many photos.
     val first = (pagerState.currentPage - shown / 2).coerceIn(0, (count - shown).coerceAtLeast(0))
+    val reduced = MmMotion.reduced
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(shown) { slot ->
             val i = first + slot
-            val distance = abs(pagerState.currentPage + pagerState.currentPageOffsetFraction - i).coerceIn(0f, 1f)
+            val offset = if (reduced) 0f else pagerState.currentPageOffsetFraction
+            val distance = abs(pagerState.currentPage + offset - i).coerceIn(0f, 1f)
             val active = 1f - distance
             Box(
                 Modifier
                     .height(6.dp)
                     .width(6.dp + 12.dp * active)
                     .clip(MmShapes.pill)
-                    .background(Color.White.copy(alpha = 0.45f + 0.55f * active)),
+                    .background(HeroInk.copy(alpha = 0.45f + 0.55f * active)),
             )
         }
     }
@@ -249,7 +255,7 @@ fun FullScreenGallery(
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = bgAlpha)),
+                .background(MmColors.current.stage.copy(alpha = bgAlpha)),
         ) {
             HorizontalPager(
                 state = pager,
@@ -280,12 +286,16 @@ fun FullScreenGallery(
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MmIconButton(
-                    icon = Icons.Filled.Close,
-                    contentDescription = stringResource(R.string.mm_close),
-                    onClick = onDismiss,
-                    style = MmIconButtonStyle.Glass,
-                )
+                Box(
+                    Modifier
+                        .size(MmSpacing.touch)
+                        .clip(MmShapes.pill)
+                        .background(MmColors.current.stage)
+                        .clickable(onClick = onDismiss),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.mm_close), tint = HeroInk)
+                }
                 Spacer(Modifier.weight(1f))
                 if (images.size > 1) {
                     GalleryCounter(pager.currentPage + 1, images.size, Modifier.padding(end = 8.dp))
@@ -419,97 +429,43 @@ fun DetailActionBar(
     modifier: Modifier = Modifier,
 ) {
     val c = MmColors.current
-    // Fixed chrome: cap Dynamic Type at 1.3x like an iOS toolbar so the price and the
-    // button both fit at 200 %; the price additionally shrinks to fit (MmFitText).
-    lk.motormila.app.ui.theme.CappedFontScale(max = 1.3f) {
-    // Compact ONLY (v1.9.0): the full rupee figure lives in the price hero on
-    // the page — one hero, one full price. The bar keeps the short "Rs 1.2 Mn".
-    val priceMode = MmPriceMode.Compact
-    val priceStyle = MmType.current.priceM
-    val fallback = stringResource(R.string.mm_price_on_request)
-    val priceText = MmPriceFormat.compact(priceLkr, fallback)
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    // PRICE HAS PRIORITY (1.7.0 bug: "Rs 950,00C"). The Row measured the
-    // un-weighted button first, so "View on Riyasewana" took its full one-line
-    // width and the weighted price column got the leftovers. Now the price
-    // reserves its real per-glyph width; the button takes what is left (label
-    // wraps/ellipsizes) and, if that is under [MinButtonWidth], the bar stacks.
-    val priceWidthPx = remember(priceText, priceStyle, density) {
-        lk.motormila.app.ui.components.mmPriceWidthPx(measurer, priceText, priceStyle) + with(density) { 2.dp.roundToPx() }
-    }
-    androidx.compose.foundation.layout.BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            // Floating liquid-glass capsule over the scrolling page.
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .liquidGlass(MmShapes.xl, lk.motormila.app.ui.theme.GlassWeight.Regular, elevation = 18.dp)
-            .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-    ) {
-        val maxW = constraints.maxWidth
-        val gapPx = with(density) { 12.dp.roundToPx() }
-        val minButtonPx = with(density) { MinButtonWidth.roundToPx() }
-        val stacked = onViewSource != null &&
-            maxW - priceWidthPx - gapPx < minButtonPx
-        val priceBlock: @Composable (Modifier) -> Unit = { m ->
-            Column(m) {
+    Column(modifier.fillMaxWidth().background(c.surfaceRaised)) {
+        MmHairline()
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = MmSpacing.gutter, vertical = MmSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(MmSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.mm_detail_asking), style = MmType.current.caption, color = c.textSecondary)
                 Text(
-                    stringResource(R.string.mm_detail_asking),
-                    style = MmType.current.caption,
-                    color = c.textSecondary,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                )
-                MmPrice(
-                    value = priceLkr,
-                    mode = priceMode,
-                    style = priceStyle,
-                    fallback = fallback,
+                    MmPriceFormat.compact(priceLkr, stringResource(R.string.mm_price_on_request)),
+                    style = MmType.current.priceS,
+                    color = c.textPrimary,
                 )
             }
-        }
-        if (stacked) {
-            Column(
-                Modifier.fillMaxWidth().padding(end = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                priceBlock(Modifier.fillMaxWidth())
-                MmButton(
-                    text = stringResource(R.string.listing_view_on_source, sourceName),
-                    onClick = onViewSource!!,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                    size = MmButtonSize.Medium,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        } else {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                // The button (measured first) is capped so at least priceWidthPx
-                // is left; the weighted price column takes all of the rest.
-                priceBlock(Modifier.weight(1f))
-                if (onViewSource != null) {
-                    MmButton(
-                        text = stringResource(R.string.listing_view_on_source, sourceName),
-                        onClick = onViewSource,
-                        trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                        size = MmButtonSize.Medium,
-                        modifier = Modifier.widthIn(
-                            max = with(density) { (maxW - priceWidthPx - gapPx).coerceAtLeast(minButtonPx).toDp() },
-                        ),
+            if (onViewSource != null) {
+                androidx.compose.material3.Surface(
+                    onClick = onViewSource,
+                    color = c.brand,
+                    contentColor = c.textOnBrand,
+                    shape = MmShapes.sm,
+                    modifier = Modifier.weight(1.35f).heightIn(min = MmSpacing.touch),
+                ) {
+                    Text(
+                        stringResource(R.string.listing_view_on_source, sourceName),
+                        style = MmType.current.label,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = MmSpacing.md, vertical = MmSpacing.sm),
                     )
                 }
             }
         }
     }
-    }
 }
-
-/** Below this the "View on …" button would be unreadable next to the price: stack instead. */
-private val MinButtonWidth = 136.dp
 
 // ─────────────────────────────────────────────────────────────
 // Deal verdict row + "Why?" sheet + lease label
@@ -562,8 +518,15 @@ fun DealWhySheet(
 ) {
     val c = MmColors.current
     val tone = c.deal(verdict.tone)
-    MmSheet(onDismissRequest = onDismiss, title = stringResource(R.string.mm_why_title)) {
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        shape = MmShapes.sheet,
+        containerColor = c.surfaceRaised,
+        contentColor = c.textPrimary,
+        tonalElevation = 0.dp,
+    ) {
         Column(Modifier.padding(horizontal = MmSpacing.gutter), verticalArrangement = Arrangement.spacedBy(MmSpacing.lg)) {
+            Text(stringResource(R.string.mm_why_title), style = MmType.current.titleM, color = c.textPrimary)
             verdict.label()?.let { MmDealBadge(label = it, tone = verdict.tone) }
             WhyCompareBars(askingLkr, typicalLkr, tone.solid)
             Text(

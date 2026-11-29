@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_v3_saved_listings">සුරැකි දැන්වීම්</string>
+    <string name="watch_v3_on_device">නැවත බලන්න කැමති වාහන මේ උපාංගයේ එක තැනක තබා ගන්න.</string>
+    <string name="watch_v3_empty">දැන්වීමක් සුරකින්න. එය මෙතැනින් නැවත බලා එහි ඉල්ලුම් මිල නිරීක්ෂණය කළ හැකියි.</string>
+    <string name="watch_v3_saved">සුරැකි ඒවා</string>
+    <string name="watch_v3_device_hint">මෙම උපාංගය</string>
+    <string name="watch_v3_drops">මිල අඩුවීම්</string>
+    <string name="watch_v3_drop_hint">සුරැකි දා සිට</string>
+    <string name="watch_v3_your_cars">ඔබ සුරැකි වාහන</string>
+</resources>

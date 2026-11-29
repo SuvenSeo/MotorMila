@@ -18,7 +18,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import lk.motormila.app.domain.model.Listing
+import lk.motormila.app.ui.components.ListingCard
+import lk.motormila.app.ui.kit.MmCompactHero
+import lk.motormila.app.ui.kit.MmHairline
+import lk.motormila.app.ui.kit.MmHeroArt
+import lk.motormila.app.ui.kit.MmPhotoEmptyPanel
+import lk.motormila.app.ui.kit.MmSectionHeader
+import lk.motormila.app.ui.kit.MmStat
+import lk.motormila.app.ui.kit.MmStatStrip
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddAlert
@@ -100,11 +111,14 @@ fun WatchlistScreen(
     val snacks = remember { SnackbarHostState() }
     var showClearDialog by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    val reducedMotion = MmMotion.reduced
 
     // Re-tapping the active Saved tab scrolls the list back to the top.
     val reselectTick = LocalTabReselect.current.tickFor(MotormilaTabs.SAVED)
     LaunchedEffect(reselectTick) {
-        if (reselectTick > 0) listState.animateScrollToItem(0)
+        if (reselectTick > 0) {
+            if (reducedMotion) listState.scrollToItem(0) else listState.animateScrollToItem(0)
+        }
     }
 
     LaunchedEffect(state.error) {
@@ -162,11 +176,8 @@ fun WatchlistScreen(
     }
 
     lk.motormila.app.ui.common.MmScreen(
-        title = if (state.items.isEmpty()) {
-            stringResource(R.string.v19_watch_title)
-        } else {
-            stringResource(R.string.v19_watch_title_count, state.items.size)
-        },
+        title = "",
+        largeTitle = false,
         showBack = false,
         snackbarHostState = snacks,
         edgeToEdge = true,
@@ -191,48 +202,56 @@ fun WatchlistScreen(
             indicatorTop = lk.motormila.app.ui.common.LocalMmScreenInsets.current.top,
             modifier = Modifier.fillMaxSize(),
         ) {
-            when {
-                state.isLoading -> Box(Modifier.mmScreenSafe()) { SkeletonList() }
-                state.error != null && state.items.isEmpty() ->
-                    Box(Modifier.mmScreenSafe()) {
-                        ErrorRetry(
-                            state.error ?: stringResource(R.string.v19_unknown_error),
-                            onRetry = { viewModel.onEvent(WatchlistUiEvent.Refresh) },
-                        )
-                    }
-
-                state.items.isEmpty() -> Box(Modifier.mmScreenSafe()) {
-                    EmptyState(
-                        title = stringResource(R.string.v19_watch_empty_title),
-                        body = stringResource(R.string.v19_watch_empty_body),
-                        ctaLabel = stringResource(R.string.v19_watch_browse),
-                        onCta = onBrowse,
-                        graphic = { BookmarkEmptyGraphic() },
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = lk.motormila.app.ui.common.mmScreenPadding(top = MmSpacing.xs, bottom = MmSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(MmSpacing.lg),
+            ) {
+                item {
+                    MmCompactHero(
+                        title = stringResource(R.string.watch_v3_saved_listings),
+                        eyebrow = stringResource(R.string.v19_watch_title),
+                        body = stringResource(R.string.watch_v3_on_device),
                     )
                 }
-
-                else -> LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = lk.motormila.app.ui.common.mmScreenPadding(top = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(MmSpacing.cardGap),
-                ) {
-                    itemsIndexed(state.items, key = { _, it -> it.id }) { _, item ->
-                        // Removing a saved car closes the gap on a spring instead of jumping.
-                        Box(
-                            Modifier.animateItem(
-                                fadeInSpec = null,
-                                placementSpec = MmMotion.itemPlacement,
-                                fadeOutSpec = spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
-                            ),
-                        ) {
-                            WatchRow(
-                                item = item,
-                                flash = item.id in state.droppedIds,
-                                onOpen = { onOpenDetail(item.id) },
-                                onAlert = { onCreateAlert(item.id) },
-                                onRemove = { viewModel.onEvent(WatchlistUiEvent.Remove(item.id)) },
-                            )
+                when {
+                    state.isLoading -> item { SkeletonList() }
+                    state.error != null && state.items.isEmpty() -> item {
+                        ErrorRetry(state.error ?: stringResource(R.string.v19_unknown_error), onRetry = { viewModel.onEvent(WatchlistUiEvent.Refresh) })
+                    }
+                    state.items.isEmpty() -> item {
+                        MmPhotoEmptyPanel(
+                            image = MmHeroArt.buy,
+                            title = stringResource(R.string.v19_watch_empty_title),
+                            message = stringResource(R.string.watch_v3_empty),
+                            actionLabel = stringResource(R.string.v19_watch_browse),
+                            onAction = onBrowse,
+                            modifier = Modifier.padding(horizontal = MmSpacing.gutter),
+                        )
+                    }
+                    else -> {
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(MmSpacing.lg)) {
+                                MmStatStrip(
+                                    items = listOf(
+                                        MmStat(stringResource(R.string.watch_v3_saved), state.items.size.toString(), stringResource(R.string.watch_v3_device_hint)),
+                                        MmStat(stringResource(R.string.watch_v3_drops), state.droppedIds.size.toString(), stringResource(R.string.watch_v3_drop_hint)),
+                                    ),
+                                    modifier = Modifier.padding(horizontal = MmSpacing.gutter),
+                                )
+                                MmSectionHeader(title = stringResource(R.string.watch_v3_your_cars))
+                            }
+                        }
+                        items(state.items, key = { it.id }) { item ->
+                            Box(if (reducedMotion) Modifier else Modifier.animateItem(fadeInSpec = null, placementSpec = MmMotion.itemPlacement, fadeOutSpec = null)) {
+                                WatchRow(
+                                    item = item,
+                                    onOpen = { onOpenDetail(item.id) },
+                                    onAlert = { onCreateAlert(item.id) },
+                                    onRemove = { viewModel.onEvent(WatchlistUiEvent.Remove(item.id)) },
+                                )
+                            }
                         }
                     }
                 }
@@ -241,36 +260,42 @@ fun WatchlistScreen(
     }
 }
 
-/** Bookmark graphic for the empty state — the save control is a bookmark. */
-@Composable
-private fun BookmarkEmptyGraphic() {
-    val c = MmColors.current
-    Box(
-        Modifier.size(80.dp).clip(MmShapes.pill).background(c.brandContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            Icons.Outlined.BookmarkBorder,
-            contentDescription = null,
-            tint = c.onBrandContainer,
-            modifier = Modifier.size(36.dp),
-        )
-    }
-}
-
 @Composable
 private fun WatchRow(
     item: WatchItem,
-    flash: Boolean,
     onOpen: () -> Unit,
     onAlert: () -> Unit,
     onRemove: () -> Unit,
 ) {
     val c = MmColors.current
-    val t = MmType.current
+    val listing = remember(item) {
+        Listing(
+            id = item.id,
+            title = item.title,
+            make = "",
+            model = "",
+            year = null,
+            priceLkr = item.priceLkr,
+            mileageKm = null,
+            fuelType = null,
+            transmission = null,
+            condition = null,
+            bodyType = null,
+            district = item.district,
+            city = null,
+            source = null,
+            thumbnailUrl = item.thumbnailUrl,
+            dealScore = null,
+            marketMedianLkr = item.fmvLkr,
+            scrapedAt = null,
+            firstSeenAt = null,
+            lastSeenAt = null,
+            detailUrl = null,
+            externalUrl = null,
+            engineCc = null,
+        )
+    }
     val alertCd = stringResource(R.string.v19_watch_alert_cd, item.title)
-    val removeCd = stringResource(R.string.v19_watch_remove_cd, item.title)
-    val rowCd = stringResource(R.string.v19_watch_row_cd, item.title, MmPriceFormat.compact(item.priceLkr))
     val swipeAlertCd = stringResource(R.string.v19_watch_swipe_alert)
     val swipeRemoveCd = stringResource(R.string.v19_watch_swipe_remove)
     val createAlertLabel = stringResource(R.string.v19_watch_create_alert)
@@ -321,66 +346,29 @@ private fun WatchRow(
             }
         },
         content = {
-            MmCard(
-                modifier = Modifier
-                    .padding(horizontal = MmSpacing.gutter)
-                    .then(watchCardShared(item.id))
-                    .semantics { contentDescription = rowCd },
-                onClick = onOpen,
-                color = if (flash) c.brandContainer else null,
-                contentPadding = PaddingValues(0.dp),
+            Column(
+                Modifier.fillMaxWidth()
+                    .background(c.background)
+                    .padding(horizontal = MmSpacing.gutter),
             ) {
+                ListingCard(
+                    listing = listing,
+                    isWatched = true,
+                    onClick = onOpen,
+                    onWatchToggle = onRemove,
+                    showDeal = false,
+                )
                 Row(
-                    Modifier.fillMaxWidth().padding(12.dp),
+                    Modifier.fillMaxWidth().padding(start = MmSpacing.sm),
+                    horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // Photo leads the row (was a photo-less HealthRing).
-                    Box(Modifier.size(width = 96.dp, height = 72.dp).clip(MmShapes.sm)) {
-                        MmImage(
-                            item.thumbnailUrl,
-                            contentDescription = null,
-                            modifier = Modifier.matchParentSize().then(watchHeroShared(item.id)),
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            item.title,
-                            style = t.label.copy(fontSize = 15.sp, lineHeight = 20.sp),
-                            color = c.textPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            MmPriceFormat.compact(item.priceLkr),
-                            style = t.priceS,
-                            color = c.textPrimary,
-                            maxLines = 1,
-                        )
-                        item.district?.takeIf { it.isNotBlank() }?.let { district ->
-                            Spacer(Modifier.height(2.dp))
-                            Text(district, style = t.caption, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        WatchVerdictLine(item)
-                    }
-                    // 48dp targets, stacked so the text column keeps room.
-                    Column {
-                        IconButton(
-                            onClick = onAlert,
-                            modifier = Modifier.size(MmSpacing.touch).semantics { contentDescription = alertCd },
-                        ) {
-                            Icon(Icons.Filled.AddAlert, contentDescription = null, tint = c.textSecondary)
-                        }
-                        IconButton(
-                            onClick = onRemove,
-                            modifier = Modifier.size(MmSpacing.touch).semantics { contentDescription = removeCd },
-                        ) {
-                            Icon(Icons.Filled.Delete, contentDescription = null, tint = c.textSecondary)
-                        }
+                    Column(Modifier.weight(1f)) { WatchVerdictLine(item) }
+                    IconButton(onClick = onAlert, modifier = Modifier.size(MmSpacing.touch)) {
+                        Icon(Icons.Filled.AddAlert, contentDescription = alertCd, tint = c.textSecondary)
                     }
                 }
+                MmHairline()
             }
         },
     )
@@ -391,15 +379,16 @@ private fun WatchRow(
  * uses the same below-typical rules as the home rails; when the gap is small
  * or unknown we show the quiet typical asking price instead.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WatchVerdictLine(item: WatchItem) {
     val c = MmColors.current
     val t = MmType.current
     val pct = item.underFmvFraction?.let { (it * 100).roundToInt() }
     val dropPctText = item.dropPct()?.let { LkrFormat.deltaPct(it) }
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(MmSpacing.xs),
     ) {
         if (item.hasPriceDrop && dropPctText != null) {
             val dropCd = stringResource(R.string.v19_watch_drop_cd, dropPctText)
@@ -428,44 +417,7 @@ private fun WatchVerdictLine(item: WatchItem) {
         Text(
             stringResource(R.string.v19_watch_typical, MmPriceFormat.compact(item.fmvLkr)),
             style = t.caption,
-            color = c.textTertiary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-// ── Shared-transition wiring: watchlist row → Detail container transform ──
-
-@Composable
-private fun watchCardShared(listingId: Int): Modifier {
-    val sharedScope = LocalSharedTransitionScope.current ?: return Modifier
-    val animatedScope = LocalNavAnimatedVisibilityScope.current ?: return Modifier
-    return with(sharedScope) {
-        Modifier.sharedBounds(
-            rememberSharedContentState(key = listingCardKey(listingId)),
-            animatedScope,
-            enter = androidx.compose.animation.fadeIn(
-                androidx.compose.animation.core.tween(200, delayMillis = 140, easing = MmMotion.Standard),
-            ),
-            exit = androidx.compose.animation.fadeOut(
-                androidx.compose.animation.core.tween(90, easing = MmMotion.Exit),
-            ),
-            boundsTransform = motormilaSharedBoundsTransform(),
-            clipInOverlayDuringTransition = OverlayClip(MmShapes.lg),
-        )
-    }
-}
-
-@Composable
-private fun watchHeroShared(listingId: Int): Modifier {
-    val sharedScope = LocalSharedTransitionScope.current ?: return Modifier
-    val animatedScope = LocalNavAnimatedVisibilityScope.current ?: return Modifier
-    return with(sharedScope) {
-        Modifier.sharedElement(
-            rememberSharedContentState(key = listingHeroKey(listingId)),
-            animatedScope,
-            boundsTransform = motormilaSharedBoundsTransform(),
+            color = c.textSecondary,
         )
     }
 }

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="market_v3_retry">மீண்டும் முயலுங்கள்</string>
+    <string name="market_v3_pulse_accent">அரசு மற்றும் இறக்குமதி புதுப்பிப்புகள்</string>
+    <string name="market_v3_pulse_recent">சமீபத்திய சந்தைச் சமிக்ஞைகள்</string>
+    <string name="market_v3_pulse_open_signal">சமிக்ஞையைத் திறக்கவும்</string>
+    <string name="market_v3_pulse_observed">கண்காணித்த நாள்: %1$s</string>
+    <string name="market_v3_pulse_available">கிடைக்கிறது</string>
+    <string name="market_v3_pulse_unavailable">கிடைக்கவில்லை</string>
+    <string name="market_v3_pulse_context">இது ஏன் முக்கியம்?</string>
+    <string name="market_v3_pulse_open_guide">சமிக்ஞை வழிகாட்டியைப் படிக்கவும்</string>
+    <string name="market_v3_pulse_original">அசல் மூலம்</string>
+    <string name="market_v3_pulse_type_registrations">பதிவுகள்</string>
+    <string name="market_v3_pulse_type_transfers">உரிமை மாற்றங்கள்</string>
+    <string name="market_v3_pulse_type_tenders">டெண்டர் விற்பனை</string>
+    <string name="market_v3_pulse_type_landed_cost">தரையிறங்கு செலவு</string>
+    <string name="market_v3_pulse_type_exchange_rate">நாணய மாற்று விகிதம்</string>
+    <string name="market_v3_pulse_type_inflation">பணவீக்கம்</string>
+    <string name="market_v3_pulse_metric_reference">இறக்குமதிக் குறிப்புப் பக்கம்</string>
+    <string name="market_v3_pulse_metric_tenders">சுங்க டெண்டர்களில் உள்ள வாகனங்கள்</string>
+    <string name="market_v3_pulse_metric_documents">வெளியிடப்பட்ட ஆவணங்கள்</string>
+    <string name="market_v3_pulse_metric_spot">USD/LKR உடனடி மாற்று விகிதம்</string>
+    <string name="market_v3_pulse_metric_ccpi_index">கொழும்பு நுகர்வோர் விலைச் சுட்டெண்</string>
+    <string name="market_v3_pulse_metric_ccpi_yoy">கொழும்பு பணவீக்கம், ஆண்டுக்கு ஆண்டு</string>
+    <string name="market_v3_guide_title">பல்ஸ் வழிகாட்டி</string>
+    <string name="market_v3_guide_not_found_body">இந்த வழிகாட்டி அதிகாரப்பூர்வ பல்ஸ் பட்டியலில் இல்லை.</string>
+    <string name="market_v3_guide_pulse">அதிகாரப்பூர்வ பல்ஸைத் திறக்கவும்</string>
+    <string name="market_v3_guide_why">இது ஏன் முக்கியம்?</string>
+    <string name="market_v3_guide_how">இதை எப்படிப் படிக்கிறோம்</string>
+    <string name="market_v3_guide_tip">விற்பனையாளருக்கான குறிப்பு</string>
+    <string name="market_v3_guide_next">அடுத்த படிகள்</string>
+    <string name="market_v3_permits_title">வாகன அனுமதிப்பத்திரச் சந்தை</string>
+    <string name="market_v3_permits_eyebrow">அனுமதிப்பத்திரக் கண்காணிப்பு</string>
+    <string name="market_v3_permits_intro">இலங்கையில் மாற்றத்தக்க வாகன இறக்குமதி அனுமதிப்பத்திரங்களுக்கான சுட்டு விலைகள்.</string>
+    <string name="market_v3_permits_contents">இந்தப் பக்கத்தில்</string>
+    <string name="market_v3_permits_index">அனுமதிப்பத்திர விலைச் சுட்டெண்</string>
+    <string name="market_v3_permits_index_source">ஆய்வு அடிப்படை விலைகள்; அனுமதிப்பத்திர விற்பனை விளம்பரங்கள் கிடைக்கும்போது புதுப்பிக்கப்படும்.</string>
+    <string name="market_v3_permits_empty">இந்தச் சுட்டெண் இல்லாமலும் கணிப்பான் தரையிறங்கு செலவை மதிப்பிடும்.</string>
+    <string name="market_v3_permits_col_name">அனுமதிப்பத்திரப் பெயர்</string>
+    <string name="market_v3_permits_col_price">சந்தை விலை</string>
+    <string name="market_v3_permits_disclaimer">இவை விலை மேற்கோள்கள் அல்ல. தேவை, விதிமுறைகள் மற்றும் நாணய மாற்று விகிதங்களுக்கு ஏற்ப விலைகள் மாறலாம். பரிவர்த்தனைக்கு முன் உரிமம் பெற்ற இறக்குமதியாளரிடம் சரிபார்க்கவும்.</string>
+    <string name="market_v3_permits_about">அனுமதிப்பத்திரம் என்றால் என்ன?</string>
+    <string name="market_v3_permits_explained">இறக்குமதி அனுமதிப்பத்திரம் ஒரு குறிப்பிட்ட திட்டத்தின் கீழ் வாகனத்தைக் கொண்டுவர இறக்குமதியாளரை அனுமதிக்கிறது. சில அனுமதிப்பத்திரங்களை மாற்றலாம்; அவற்றுக்குத் தனிச் சந்தை விலை உண்டு.</string>
+    <string name="market_v3_permits_landed_cost">அனுமதிப்பத்திர விலை வாகனத்தின் CIF விலை, சுங்கத் தீர்வை மற்றும் வரிகளிலிருந்து தனியானது. மொத்தத் தரையிறங்கு செலவை மதிப்பிட அதைக் கணிப்பானில் சேர்க்கவும்.</string>
+    <string name="market_v3_permits_calculator">இறக்குமதிக் கணிப்பானைத் திறக்கவும்</string>
+    <string name="market_v3_permits_type_unspecified">வகை குறிப்பிடப்படவில்லை</string>
+    <string name="market_v3_permits_type_assembled">ஒருங்கிணைக்கப்பட்ட வாகனம்</string>
+    <string name="market_v3_permits_type_duty_free">வரியற்றது</string>
+    <string name="market_v3_permits_type_ev">EV / பணம் அனுப்புதல்</string>
+    <string name="market_v3_permits_type_full_import">முழு இறக்குமதி</string>
+    <string name="market_v3_permits_type_general">பொது</string>
+    <string name="market_v3_permits_type_retirement_cat1">ஓய்வூதியப் பிரிவு I</string>
+    <string name="market_v3_permits_type_retirement_cat2">ஓய்வூதியப் பிரிவு II</string>
+    <string name="market_v3_permits_type_retirement_cat3">ஓய்வூதியப் பிரிவு III</string>
+    <string name="market_v3_permits_name_assembled_general">ஒருங்கிணைக்கப்பட்ட வாகன அனுமதிப்பத்திரம் (பொது)</string>
+    <string name="market_v3_permits_name_full_import">முழு இறக்குமதி அனுமதிப்பத்திரம்</string>
+    <string name="market_v3_permits_name_retirement_cat1">பிரிவு I ஓய்வூதிய அனுமதிப்பத்திரம்</string>
+    <string name="market_v3_permits_name_retirement_cat2">பிரிவு II ஓய்வூதிய அனுமதிப்பத்திரம்</string>
+    <string name="market_v3_permits_name_retirement_cat3">பிரிவு III ஓய்வூதிய அனுமதிப்பத்திரம்</string>
+    <string name="market_v3_permits_name_gov_doctor">அரசு மருத்துவர் அனுமதிப்பத்திரம்</string>
+    <string name="market_v3_permits_name_gov_mp_state_officer">அரசு நாடாளுமன்ற உறுப்பினர் / அரச அதிகாரி அனுமதிப்பத்திரம்</string>
+    <string name="market_v3_permits_name_special_ev_remittance">சிறப்பு EV இறக்குமதி அனுமதிப்பத்திரம் (பணம் அனுப்புதல்)</string>
+    <string name="market_v3_permits_name_foreign_employment_ev">வெளிநாட்டு வேலைவாய்ப்பு EV அனுமதிப்பத்திரம்</string>
+
+    <string name="market_v3_guide_registrations_title">DMT பதிவுகள்</string>
+    <string name="market_v3_guide_registrations_summary">மோட்டார் போக்குவரத்துத் திணைக்களம் (DMT.gov.lk) வெளியிடும் வாகனப் பதிவு ஆவணங்கள் மற்றும் செயல்பாட்டுச் சமிக்ஞைகள்.</string>
+    <string name="market_v3_guide_registrations_tip">நீங்கள் வைத்திருக்கும் பிரிவில் பதிவு ஆவணங்கள் திடீரென உயர்ந்தால், 2–6 வாரங்களில் போட்டி இருப்பு அதிகரிக்கும் என எதிர்பாருங்கள் — பழைய இருப்புக்காகக் காத்திருக்காமல் கேட்கும் விலையை முன்கூட்டியே சீராக்குங்கள்.</string>
+    <string-array name="market_v3_guide_registrations_why">
+        <item>முறையான சாலை வாகனத் தொகுப்பில் எத்தனை வாகனங்கள் சேர்கின்றன என்பதற்கான முன்கூட்டிய அறிகுறி பதிவு எண்ணிக்கை.</item>
+        <item>ஆவணச் செயல்பாட்டில் ஏற்படும் மாற்றங்கள் பெரும்பாலும் நுகர்வோர் சந்தைகளில் விளம்பர வழங்கல் மாறுவதற்கு முன்பே நிகழ்கின்றன.</item>
+        <item>விலை மாறும் முன் ஒரு பிரிவு சூடுபிடிக்கிறதா குளிர்கிறதா என்பதை மதிப்பிட வணிகர்கள் பதிவு வேகத்தைப் பயன்படுத்துகின்றனர்.</item>
+    </string-array>
+    <string-array name="market_v3_guide_registrations_how">
+        <item>DMT பதிவு தொடர்பான ஆவணங்களையும் பக்கச் செயல்பாட்டையும் ஒரு மாற்றுச் சமிக்ஞையாகக் கண்காணிக்கிறோம்; இது VIN நிலைத் தரவு அல்ல.</item>
+        <item>ஒரு காலப்பகுதியில் ஆவண எண்ணிக்கை அதிகமாக இருந்தால், அந்தக் காலத்தில் அதிக பதிவு ஆவணங்கள் புழக்கத்தில் உள்ளன என்று பொருள்.</item>
+        <item>நாளுக்கு நாள் ஏற்படும் சலசலப்பை அல்ல, வேகமெடுப்பு அல்லது மந்தநிலையைக் காண சமீபத்திய காலத்தை முந்தைய மாதங்களுடன் ஒப்பிடுங்கள்.</item>
+        <item>வழங்கல் தேவையை எட்டுகிறதா என்று பார்க்க பதிவு வேகத்தை Motormila இன் நேரடி விளம்பர எண்ணிக்கையுடன் இணைத்துப் பாருங்கள்.</item>
+    </string-array>
+
+    <string name="market_v3_guide_transfers_title">DMT உரிமை மாற்றங்கள்</string>
+    <string name="market_v3_guide_transfers_summary">DMT.gov.lk இன் உரிமை மாற்ற ஆவணச் சமிக்ஞைகள் — வாகனங்கள் எவ்வளவு சுறுசுறுப்பாகக் கைமாறுகின்றன என்பதற்கான மாற்று அளவீடு.</string>
+    <string name="market_v3_guide_transfers_tip">உங்கள் வாகனங்கள் விற்காமல் இருக்கும் நாட்கள் அதிகரிக்கும்போதும் உரிமை மாற்றங்கள் வலுவாக இருந்தால், சந்தை இன்னும் நீர்மையாக உள்ளது — தேவையைக் குறை சொல்லும் முன் விலையையும் விளம்பர முன்வைப்பையும் மறுபரிசீலனை செய்யுங்கள்.</string>
+    <string-array name="market_v3_guide_transfers_why">
+        <item>உரிமை மாற்றச் செயல்பாடு விளம்பரங்களையோ விசாரணைகளையோ அல்ல, நிறைவடைந்த உரிமை மாற்றங்களைக் காட்டுகிறது.</item>
+        <item>விளம்பரங்கள் மாறாமல் இருக்கும்போது உரிமை மாற்றங்கள் உயர்ந்தால், சந்தைக்கு வெளியே நீர்மைத்தன்மை அல்லது வேகமான விற்பனையைக் குறிக்கலாம்.</item>
+        <item>உண்மையான கைமாற்றத்தை மீள்பதிவு விளம்பரங்கள் மற்றும் பழைய இருப்பிலிருந்து பிரித்தறிய உரிமை மாற்ற வேகம் உதவுகிறது.</item>
+    </string-array>
+    <string-array name="market_v3_guide_transfers_how">
+        <item>DMT உரிமை மாற்றம் தொடர்பான ஆவணங்களையும் பக்கச் சமிக்ஞைகளையும் உரிமை மாற்றச் சமிக்ஞையாகக் கண்காணிக்கிறோம்.</item>
+        <item>மதிப்பை ஒரு காலப்பகுதிச் செயல்பாட்டுக் குறிகாட்டியாகக் கருதுங்கள்: பொருந்தும் ஆவணங்கள் அதிகமெனில் உரிமை மாற்ற ஆவணங்கள் அதிகம்.</item>
+        <item>உரிமை மாற்றங்களைப் பதிவுகளுடன் சேர்த்துப் படியுங்கள் — பதிவுகள் இருப்பைச் சேர்க்கின்றன; உரிமை மாற்றங்கள் அந்த இருப்பு உண்மையில் நகர்கிறது என்பதைக் காட்டுகின்றன.</item>
+        <item>விளம்பரங்கள் குவியும்போது உரிமை மாற்றங்கள் தொடர்ந்து குறைந்தால், பொதுவாக சில்லறை விற்பனை மந்தமாகிறது என்று பொருள்.</item>
+    </string-array>
+
+    <string name="market_v3_guide_tenders_title">சுங்க டெண்டர் விற்பனைகள்</string>
+    <string name="market_v3_guide_tenders_summary">customs.gov.lk இல் கண்காணிக்கப்படும் வாகன டெண்டர் செயல்பாடு — வர்த்தகத்தில் வழங்கலைச் சேர்க்கக்கூடிய அதிகாரப்பூர்வ விற்பனை வழிகள்.</string>
+    <string name="market_v3_guide_tenders_tip">டெண்டர் அலைக்குப் பிறகு குறைந்த சில்லறை விலைக்கு இணங்கும் முன், அந்த வாகனங்கள் உண்மையில் உங்கள் பிரிவுக்கு வருகின்றனவா என உறுதிப்படுத்துங்கள் — பல டெண்டர் தொகுதிகள் மொத்த அல்லது சிறப்பு வழிகளிலேயே இருக்கும்.</string>
+    <string-array name="market_v3_guide_tenders_why">
+        <item>சுங்க டெண்டர்கள் வழக்கமான வணிகர் மொத்த விற்பனை வழிகளுக்கு வெளியே வாகனத் தொகுதிகளை வெளியிடலாம்.</item>
+        <item>திடீர் டெண்டர் அளவு, அந்த வாகனங்கள் திறந்த சந்தைக்கு வந்ததும் அருகிலுள்ள பிரிவுகளின் சில்லறை விலைகளுக்கு அழுத்தம் தரலாம்.</item>
+        <item>டெண்டர்களைக் கவனிக்கும் வணிகர்களுக்கு மாற்று மொத்த இருப்பு மற்றும் போட்டி வாகனங்கள் பற்றி முன்கூட்டியே தெரியவரும்.</item>
+    </string-array>
+    <string-array name="market_v3_guide_tenders_how">
+        <item>இலங்கை சுங்கத்தின் டெண்டர் விற்பனைப் பக்கங்களில் வாகனம் தொடர்பான டெண்டர் இணைப்புகளையும் செயல்பாட்டு எண்ணிக்கையையும் தேடுகிறோம்.</item>
+        <item>சமிக்ஞை மதிப்பு பொதுவாக அந்தக் காலத்தில் காணப்பட்ட பொருந்தும் வாகன டெண்டர் குறிப்புகளின் எண்ணிக்கை.</item>
+        <item>டெண்டர் எண்ணிக்கை உயர்வது வழங்கல் பற்றிய முன்னெச்சரிக்கை; அடுத்த நாளே சில்லறை விலை குறையும் என்ற உத்தரவாதம் அல்ல.</item>
+        <item>குறைந்தபட்ச விலையை மாற்றும் முன் டெண்டர் உயர்வுகளை Motormila இன் பிரிவு இடைநிலை விலைகளுடன் ஒப்பிட்டுப் பாருங்கள்.</item>
+    </string-array>
+
+    <string name="market_v3_guide_import_parity_title">இறக்குமதிச் சமநிலை மற்றும் தரையிறங்கு செலவு</string>
+    <string name="market_v3_guide_import_parity_summary">இறக்குமதிக் குறிப்பு மற்றும் தரையிறங்கு செலவு கிடைப்புச் சமிக்ஞைகள் — வணிகர்களின் செலவுச் சரிபார்ப்புக்கான சமநிலை / CIF வகைக் குறிப்புப் பக்கங்கள் இயங்குகின்றனவா என்பது.</string>
+    <string name="market_v3_guide_import_parity_tip">தரையிறங்கு செலவுக் குறிப்புகள் கிடைத்து, உங்கள் சில்லறை விலை மாற்றுச் சமநிலையை விட மிக அதிகமாக இருந்தால், விவரம் அறிந்த வாங்குநர்கள் கடுமையாகப் பேரம் பேசுவார்கள் — தெளிவான காரணத்தை வெளியிடுங்கள் அல்லது விலையைச் சீராக்குங்கள்.</string>
+    <string-array name="market_v3_guide_import_parity_why">
+        <item>சில்லறை இலாபத்துக்கு முன் ஒரு மாற்று இறக்குமதிக்கு என்ன செலவாகும் என்பதைத் தரையிறங்கு செலவுக் குறிப்புகள் நிர்ணயிக்கின்றன.</item>
+        <item>சமநிலை மூலங்கள் கிடைக்கும்போது, பயன்படுத்திய வாகனங்களின் கேட்கும் விலையை மாற்றுச் செலவுடன் வணிகர்கள் சரிபார்க்கலாம்.</item>
+        <item>இறக்குமதிக் குறிப்புகள் இல்லாவிட்டால் அல்லது பழையதாக இருந்தால், CIF / வரி சார்ந்த குறைந்தபட்ச விலை பற்றி உங்களுக்குத் தெளிவு இருக்காது.</item>
+    </string-array>
+    <string-array name="market_v3_guide_import_parity_how">
+        <item>இதைக் கிடைப்பு / குறிப்புச் சமிக்ஞையாகக் கருதுகிறோம்: இறக்குமதிச் சமநிலை அல்லது தரையிறங்கு செலவுக் குறிப்புப் பக்கங்கள் பதிலளிக்கின்றனவா என்பது.</item>
+        <item>\'கிடைக்கிறது\' என்ற மதிப்பு, அந்தக் கண்காணிப்புக் காலத்தில் குறிப்புப் பக்கத்தை அணுக முடிந்தது என்று பொருள்.</item>
+        <item>சமிக்ஞையைத் தயார்நிலைச் சரிபார்ப்பாகப் பயன்படுத்தி, பின்னர் சூழலுக்குத் தளத்தின் வழிகாட்டியையும் தொடர்புடைய தரவையும் திறக்கவும்.</item>
+        <item>நேரடி விளம்பர இடைநிலை விலைகளுடன் சேர்த்துப் பாருங்கள் — தேவை இல்லாமல் சமநிலை மட்டும் பழைய இருப்பை விற்காது.</item>
+    </string-array>
+</resources>

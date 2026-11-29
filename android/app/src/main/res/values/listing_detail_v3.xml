@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_v3_price_check">How this price compares</string>
+    <string name="detail_v3_specs_title">What it is</string>
+    <string name="detail_v3_listed_on">Listed on %1$s</string>
+    <string name="detail_v3_ownership_tools">Plan the cost of ownership</string>
+    <string name="detail_v3_tracked_asking">Tracked asking prices</string>
+    <string name="detail_v3_observation_date">Date recorded</string>
+    <string name="detail_v3_seller_source">Seller and original ad</string>
+    <string name="detail_v3_source_rating">Source rating: %1$s</string>
+    <string name="detail_v3_original_ad">Original ad</string>
+</resources>

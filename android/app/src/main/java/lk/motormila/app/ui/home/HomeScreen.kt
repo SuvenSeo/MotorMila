@@ -106,8 +106,9 @@ fun HomeContent(
     onPermitsClick: () -> Unit = {},
 ) {
 
-    // Edge-to-edge: the feed scrolls under a glass status-bar strip (top) and
-    // the floating glass tab bar (bottom).
+    // Full-bleed district photograph at the top, then the market as evidence.
+    // The feed scrolls under the floating tab bar; the status-bar strip only
+    // tints once the hero has left the screen.
     val chrome = lk.motormila.app.ui.LocalBottomChrome.current
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val homeBackdrop = androidx.compose.runtime.remember { dev.chrisbanes.haze.HazeState() }
@@ -115,7 +116,9 @@ fun HomeContent(
         .asPaddingValues().calculateTopPadding()
     // Re-tapping the active Buy tab scrolls Home back to the top without firing on fresh composition.
     val reselectTick = LocalTabReselect.current.tickFor(MotormilaTabs.BUY)
-    val lastHandledTick = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(reselectTick) }
+    val lastHandledTick = androidx.compose.runtime.saveable.rememberSaveable {
+        androidx.compose.runtime.mutableIntStateOf(reselectTick)
+    }
     LaunchedEffect(reselectTick) {
         if (reselectTick > lastHandledTick.intValue) {
             lastHandledTick.intValue = reselectTick
@@ -123,171 +126,185 @@ fun HomeContent(
         }
     }
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-    MmPullToRefresh(
-        isRefreshing = state.isRefreshing,
-        onRefresh = onRefresh,
-        indicatorTop = statusTop,
-        modifier = Modifier
-            .fillMaxSize()
-            .glassBackdropOfImpl(homeBackdrop),
-    ) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            // Content clears the status bar at rest and the floating glass
-            // tab bar at the end.
-            contentPadding = PaddingValues(top = statusTop, bottom = chrome.contentPadding),
-            // Major sections breathe at the 32dp section token (web rhythm);
-            // header → rail gaps inside a section stay tight.
-            verticalArrangement = Arrangement.spacedBy(MmSpacing.section),
+        MmPullToRefresh(
+            isRefreshing = state.isRefreshing,
+            onRefresh = onRefresh,
+            indicatorTop = statusTop,
+            modifier = Modifier
+                .fillMaxSize()
+                .glassBackdropOfImpl(homeBackdrop),
         ) {
-            // 0. Announcement banner (market updates, dismissible, persisted)
-            item {
-                banner()
-            }
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = chrome.contentPadding),
+            ) {
+                // 1. The hero: the live market, one district at a time.
+                item(key = "hero") {
+                    HomeHeroCarousel(
+                        districts = state.districts,
+                        totalListings = state.summary.totalListings,
+                        sourceCount = state.summary.sourceCount,
+                        new24h = state.insights.newListings24h,
+                        onDistrictClick = onDistrictClick,
+                        onSearchClick = onSearchClick,
+                        onAlertsClick = onAlertsClick,
+                    )
+                }
 
-            // 1. Top row (lockup + alerts)
-            item {
-                Column {
-                    if (state.isOffline || state.showCachedBadge) {
+                // 2. The three figures the product stands on, each with its source.
+                item(key = "stats") {
+                    HomeEvidenceStrip(
+                        summary = state.summary,
+                        new24h = state.insights.newListings24h,
+                        modifier = Modifier.padding(top = 20.dp),
+                    )
+                }
+
+                if (state.isOffline || state.showCachedBadge) {
+                    item(key = "offline") {
                         OfflineBanner(
                             visible = true,
                             onDismiss = onDismissCached,
                             onRetry = onRetry,
+                            modifier = Modifier.padding(horizontal = MmSpacing.gutter, vertical = 8.dp),
                         )
                     }
-                    HomeTopRow(onAlertsClick = onAlertsClick)
                 }
-            }
 
-            // 2. Hero: display headline, honest sub-line, one search entry
-            item {
-                HomeHero(
-                    totalListings = state.summary.totalListings,
-                    sourceCount = state.summary.sourceCount,
-                    onSearchClick = onSearchClick,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
-
-            // 3. The one art-directed hero moment: featured deal, photo-first.
-            val featured = state.insights.hotDeals.firstOrNull()
-            if (featured != null) {
-                item {
-                    HomeFeaturedDeal(deal = featured, onClick = onListingClick)
-                }
-            }
-
-            // 4. Market strip (honest counts) — skeleton / error / data
-            item {
-                // Skeleton -> content crossfades (no jump when data lands).
-                val stripState = when {
-                    state.isLoading -> 0
-                    state.error != null && state.summary.totalListings == 0 &&
-                        !state.isOffline && !state.showCachedBadge -> 1
-                    else -> 2
-                }
-                androidx.compose.animation.AnimatedContent(
-                    targetState = stripState,
-                    transitionSpec = { lk.motormila.app.ui.theme.MmMotion.crossfade() },
-                    label = "home-strip",
-                ) { strip ->
-                if (strip == 0) {
-                    LoadingSkeletonCard(Modifier.padding(horizontal = MmSpacing.gutter))
-                } else if (strip == 1) {
-                    ErrorState(
-                        message = state.error ?: stringResource(R.string.v19_unknown_error),
-                        onRetry = onRetry,
-                        cachedAvailable = false,
-                        onLogin = onLoginClick,
-                        modifier = Modifier.padding(horizontal = MmSpacing.gutter),
-                    )
-                } else {
-                    HomeMarketStrip(
-                        totalListings = state.summary.totalListings,
-                        new24h = state.insights.newListings24h,
-                        avgPriceLkr = state.summary.avgPriceLkr,
-                    )
-                }
-                }
-            }
-
-            // 5. Best priced (real hot deals — inventory before tools, web parity).
-            // The featured deal above is hotDeals[0], so drop it here to keep
-            // shared-element keys unique.
-            val railDeals = state.insights.hotDeals.drop(1).take(10)
-            if (railDeals.isNotEmpty()) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(MmSpacing.sm)) {
-                        MmSectionHeader(stringResource(R.string.mm_home_best_priced), onSeeAll = { onSeeAll("deals") })
-                        HomeDealRail(railDeals, onClick = onListingClick)
+                // 3. The one art-directed moment: a real underpriced listing.
+                val featured = state.insights.hotDeals.firstOrNull()
+                if (featured != null) {
+                    item(key = "featured") {
+                        HomeFeaturedDeal(
+                            deal = featured,
+                            onClick = onListingClick,
+                            modifier = Modifier.padding(top = 24.dp),
+                        )
                     }
                 }
-            }
 
-            // 6. Price drops
-            if (state.priceDrops.isNotEmpty()) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(MmSpacing.sm)) {
-                        MmSectionHeader(stringResource(R.string.mm_home_price_drops), onSeeAll = { onSeeAll("drops") })
-                        HomeDropRail(state.priceDrops.take(10), onClick = onListingClick)
+                // 4. Best priced (real deals — inventory before tools).
+                val railDeals = state.insights.hotDeals.drop(1).take(10)
+                if (railDeals.isNotEmpty()) {
+                    item(key = "deals") {
+                        HomeRailSection(
+                            eyebrow = stringResource(R.string.mm_eyebrow_below_typical),
+                            title = stringResource(R.string.mm_home_best_priced),
+                            onSeeAll = { onSeeAll("deals") },
+                        ) {
+                            HomeDealRail(railDeals, onClick = onListingClick)
+                        }
                     }
                 }
-            }
 
-            // 7. Shortcuts: four primary + "More" overflow
-            item {
-                HomeShortcutGrid(
-                    onBestPicksClick = onBestPicksClick,
-                    onPriceIndexClick = onPriceIndexClick,
-                    onCalculatorClick = onCalculatorClick,
-                    onEvHubClick = onEvHubClick,
-                    onPulseClick = onPulseClick,
-                    onPermitsClick = onPermitsClick,
-                )
-            }
-
-            // 8. Most listed models
-            if (state.insights.trendingModels.isNotEmpty()) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(MmSpacing.sm)) {
-                        MmSectionHeader(stringResource(R.string.mm_home_trending), onSeeAll = { onSeeAll("trends") })
-                        HomeTrendingList(state.insights.trendingModels.take(5)) { onMakeModelClick(it.make, it.model) }
+                // 5. Recorded price cuts.
+                if (state.priceDrops.isNotEmpty()) {
+                    item(key = "drops") {
+                        HomeRailSection(
+                            eyebrow = stringResource(R.string.mm_eyebrow_price_cuts),
+                            title = stringResource(R.string.mm_home_price_drops),
+                            onSeeAll = { onSeeAll("drops") },
+                        ) {
+                            HomeDropRail(state.priceDrops.take(10), onClick = onListingClick)
+                        }
                     }
                 }
-            }
 
-            // 9. Districts
-            if (state.districts.isNotEmpty()) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(MmSpacing.sm)) {
-                        MmSectionHeader(stringResource(R.string.mm_home_districts), onSeeAll = { onSeeAll("districts") })
-                        HomeDistrictRail(state.districts.take(12), onClick = onDistrictClick)
-                    }
-                }
-            }
-
-            // 10. Empty State
-            if (!state.isLoading && state.priceDrops.isEmpty() && state.insights.hotDeals.isEmpty()) {
-                item {
-                    EmptyState(
-                        title = stringResource(R.string.home_empty_title),
-                        body = stringResource(R.string.home_empty_body),
-                        ctaLabel = stringResource(R.string.home_empty_cta),
-                        onCta = onSearchClick,
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                // 6. Tools, one row, quiet.
+                item(key = "shortcuts") {
+                    HomeShortcutGrid(
+                        onBestPicksClick = onBestPicksClick,
+                        onPriceIndexClick = onPriceIndexClick,
+                        onCalculatorClick = onCalculatorClick,
+                        onEvHubClick = onEvHubClick,
+                        onPulseClick = onPulseClick,
+                        onPermitsClick = onPermitsClick,
+                        modifier = Modifier.padding(top = 24.dp),
                     )
                 }
+
+                // 7. Most listed models — what the market actually is.
+                if (state.insights.trendingModels.isNotEmpty()) {
+                    item(key = "trending") {
+                        HomeRailSection(
+                            eyebrow = stringResource(R.string.mm_eyebrow_most_listed),
+                            title = stringResource(R.string.mm_home_trending),
+                            onSeeAll = { onSeeAll("trends") },
+                        ) {
+                            HomeTrendingList(state.insights.trendingModels.take(5)) {
+                                onMakeModelClick(it.make, it.model)
+                            }
+                        }
+                    }
+                }
+
+                // 8. Districts, as photographs with their own numbers.
+                if (state.districts.isNotEmpty()) {
+                    item(key = "districts") {
+                        HomeRailSection(
+                            eyebrow = stringResource(R.string.mm_eyebrow_by_place),
+                            title = stringResource(R.string.mm_home_districts),
+                            onSeeAll = { onSeeAll("districts") },
+                        ) {
+                            HomeDistrictRail(state.districts.take(12), onClick = onDistrictClick)
+                        }
+                    }
+                }
+
+                // 9. Where the stock is, and how the numbers are made.
+                if (state.districts.isNotEmpty()) {
+                    item(key = "ledger") {
+                        HomeDistrictLedger(
+                            districts = state.districts,
+                            totalListings = state.summary.totalListings,
+                            modifier = Modifier.padding(
+                                start = MmSpacing.gutter,
+                                end = MmSpacing.gutter,
+                                top = 28.dp,
+                            ),
+                        )
+                    }
+                }
+                item(key = "method") {
+                    HomeMethodBlock(
+                        sourceCount = state.summary.sourceCount,
+                        districtCount = state.summary.districtsCovered,
+                        modifier = Modifier.padding(
+                            start = MmSpacing.gutter,
+                            end = MmSpacing.gutter,
+                            top = 12.dp,
+                        ),
+                    )
+                }
+
+                // 10. Market announcements, then the honest empty state.
+                item(key = "banner") {
+                    Column(Modifier.padding(top = 20.dp)) { banner() }
+                }
+
+                if (!state.isLoading && state.priceDrops.isEmpty() && state.insights.hotDeals.isEmpty()) {
+                    item(key = "empty") {
+                        EmptyState(
+                            title = stringResource(R.string.home_empty_title),
+                            body = stringResource(R.string.home_empty_body),
+                            ctaLabel = stringResource(R.string.home_empty_cta),
+                            onCta = onSearchClick,
+                            modifier = Modifier.padding(horizontal = MmSpacing.gutter, vertical = 16.dp),
+                        )
+                    }
+                }
+
+                item(key = "tail") { androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(24.dp)) }
             }
         }
-    }
-    // Glass strip under the status bar once the feed scrolls beneath it.
-    lk.motormila.app.ui.components.GlassStatusBarStrip(
-        backdrop = homeBackdrop,
-        alpha = {
-            if (listState.firstVisibleItemIndex > 0) 1f
-            else (listState.firstVisibleItemScrollOffset / 40f).coerceIn(0f, 1f)
-        },
-    )
+        // Strip under the status bar once the hero scrolls beneath it.
+        lk.motormila.app.ui.components.GlassStatusBarStrip(
+            backdrop = homeBackdrop,
+            alpha = {
+                if (listState.firstVisibleItemIndex > 0) 1f
+                else (listState.firstVisibleItemScrollOffset / 240f).coerceIn(0f, 1f)
+            },
+        )
     }
 }

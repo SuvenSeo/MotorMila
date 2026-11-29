@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_v3_email_required">ඔබේ විද්‍යුත් තැපැල් ලිපිනය ඇතුළත් කරන්න.</string>
+    <string name="account_v3_password_required">ඔබේ මුරපදය ඇතුළත් කරන්න.</string>
+    <string name="account_v3_watch_source">සුරැකි ලැයිස්තුව · දැන්</string>
+    <string name="account_v3_alert_source">ඔබේ ඇඟවීම් · දැන්</string>
+    <string name="account_v3_plan">සැලසුම</string>
+    <string name="account_v3_plan_source">වත්මන් ප්‍රවේශය</string>
+    <string name="account_v3_settings_eyebrow">මනාප</string>
+    <string name="account_v3_settings_body">පෙනුම, භාෂාව, දැනුම්දීම් සහ දත්ත භාවිතය කළමනාකරණය කරන්න.</string>
+    <string name="account_v3_settings_developer">සංවර්ධක</string>
+</resources>

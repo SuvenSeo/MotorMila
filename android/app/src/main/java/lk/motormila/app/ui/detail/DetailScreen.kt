@@ -2,7 +2,24 @@
 
 package lk.motormila.app.ui.detail
 
-import lk.motormila.app.ui.theme.glassBackdrop
+import lk.motormila.app.core.price.PriceVerdict
+import lk.motormila.app.ui.components.MmButton
+import lk.motormila.app.ui.components.MmButtonStyle
+import lk.motormila.app.ui.components.MmPriceFormat
+import lk.motormila.app.ui.kit.MmChartCard
+import lk.motormila.app.ui.kit.MmDotEyebrow
+import lk.motormila.app.ui.kit.MmHairline
+import lk.motormila.app.ui.kit.MmHeroArt
+import lk.motormila.app.ui.kit.MmMethodBlock
+import lk.motormila.app.ui.kit.MmPhotoEmptyPanel
+import lk.motormila.app.ui.kit.MmResultPanel
+import lk.motormila.app.ui.kit.MmResultRow
+import lk.motormila.app.ui.kit.MmSection
+import lk.motormila.app.ui.kit.MmSectionHeader
+import lk.motormila.app.ui.kit.MmSourceEntry
+import lk.motormila.app.ui.kit.MmSourceLedger
+import lk.motormila.app.ui.kit.MmTable
+import lk.motormila.app.ui.kit.MmTwoToneHeading
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
@@ -91,7 +108,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -251,12 +267,10 @@ fun ListingDetailScreen(
         }
     }
 
-    // Immersive detail: the photo runs under the status bar; floating glass
-    // buttons ride on it and a glass title bar fades in once it scrolls away.
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    val detailBackdrop = remember { dev.chrisbanes.haze.HazeState() }
+    val reducedMotion = MmMotion.reduced
     val stretch = rememberDetailStretch()
-    val galleryIndex = if (state.isOffline) 1 else 0
+    val galleryIndex = 0
     val density = androidx.compose.ui.platform.LocalDensity.current
     // Room for the sticky price / "View on source" bar: its measured height
     // (it grows with font scale), never less than the original 120 dp.
@@ -280,7 +294,7 @@ fun ListingDetailScreen(
             .fillMaxSize()
             .then(detailContainerTransform(listingId, fromCard))
             .background(lk.motormila.app.ui.theme.MmColors.current.background)
-            .nestedScroll(stretch.connection),
+            .then(if (reducedMotion) Modifier else Modifier.nestedScroll(stretch.connection)),
     ) {
         run {
             when {
@@ -290,12 +304,15 @@ fun ListingDetailScreen(
                 state.notFound -> {
                     // 404/NotFound: the listing is gone — say so plainly and offer
                     // the way back, never a generic error with a futile Retry.
-                    EmptyState(
+                    MmPhotoEmptyPanel(
+                        image = MmHeroArt.buy,
                         title = stringResource(R.string.mm_detail_gone_title),
-                        body = stringResource(R.string.mm_detail_gone_body),
-                        ctaLabel = stringResource(R.string.mm_detail_back_to_search),
-                        onCta = onBack,
-                        modifier = Modifier.fillMaxSize().padding(top = statusTop + 56.dp),
+                        message = stringResource(R.string.mm_detail_gone_body),
+                        actionLabel = stringResource(R.string.mm_detail_back_to_search),
+                        onAction = onBack,
+                        modifier = Modifier
+                            .padding(top = statusTop + 56.dp + MmSpacing.lg)
+                            .padding(horizontal = MmSpacing.gutter),
                     )
                 }
                 state.listing == null -> {
@@ -315,23 +332,10 @@ fun ListingDetailScreen(
                         state = listState,
                         modifier = Modifier
                             .fillMaxSize()
-                            .glassBackdrop(detailBackdrop)
-                            // Pull-down past the top slides the page down; the photo zooms to fill.
-                            .graphicsLayer { translationY = stretch.offset },
+                            .graphicsLayer { if (!reducedMotion) translationY = stretch.offset },
                         contentPadding = PaddingValues(bottom = actionBarRoom),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(MmSpacing.lg),
                     ) {
-                        if (state.isOffline) {
-                            // isOffline is set only for genuine network errors; tapping
-                            // the banner retries the load.
-                            item {
-                                OfflineBanner(
-                                    visible = true,
-                                    onRetry = viewModel::retry,
-                                    modifier = Modifier.padding(top = statusTop + 56.dp),
-                                )
-                            }
-                        }
                         item {
                             DetailGallery(
                                 images = galleryImages,
@@ -345,6 +349,7 @@ fun ListingDetailScreen(
                                 // ~55 % speed under the content) + rubber-band zoom on
                                 // over-pull. Graphics layer only.
                                 modifier = Modifier.graphicsLayer {
+                                    if (reducedMotion) return@graphicsLayer
                                     val st = stretch.offset
                                     if (st > 0f && size.height > 0f) {
                                         val sc = (size.height + st) / size.height
@@ -357,6 +362,9 @@ fun ListingDetailScreen(
                                 },
                             )
                         }
+                        if (state.isOffline) {
+                            item { OfflineBanner(visible = true, onRetry = viewModel::retry) }
+                        }
                         item {
                             val uiVerdict = remember(priceVerdict, isLease, state.isPro, state.fmv) {
                                 MmDealVerdict.from(
@@ -368,7 +376,8 @@ fun ListingDetailScreen(
                             PriceDealSection(
                                 listing = listing,
                                 isPro = state.isPro,
-                                history = state.history,
+                                history = state.history?.takeIf { it.listingId == listing.id },
+                                evidenceSample = state.fmv?.sampleCount,
                                 verdict = priceVerdict,
                                 uiVerdict = uiVerdict,
                                 onWhy = { showWhy = true },
@@ -378,6 +387,80 @@ fun ListingDetailScreen(
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     }
                                 },
+                            )
+                        }
+                        item {
+                            BentoSpecsGrid(listing = listing)
+                        }
+                        item {
+                            MmSection(
+                                title = stringResource(R.string.detail_v3_price_check),
+                                eyebrow = stringResource(R.string.mm_detail_asking),
+                                topPadding = MmSpacing.lg,
+                            ) {
+                                val fmv = state.fmv
+                                val effectiveVerdict = priceVerdict ?: listing.rowVerdict()
+                                if (effectiveVerdict is PriceVerdict.Ok && (state.isPro || fmv != null)) {
+                                    val ask = MmPriceFormat.full(listing.priceLkr)
+                                    val typical = MmPriceFormat.full(effectiveVerdict.referenceLkr)
+                                    MmResultPanel(
+                                        value = effectiveVerdict.headline(),
+                                        label = stringResource(R.string.detail_v3_price_check),
+                                        rows = listOf(
+                                            MmResultRow(stringResource(R.string.mm_detail_asking), ask),
+                                            MmResultRow(stringResource(R.string.mm_why_typical), typical, emphasis = true),
+                                        ),
+                                        footnote = fmv?.sampleCount?.takeIf { it > 0 }?.let {
+                                            stringResource(R.string.mm_why_comparables, it)
+                                        },
+                                    )
+                                    Spacer(Modifier.height(MmSpacing.md))
+                                } else if (state.fmvState == DetailLoadState.FAILED && fmv == null) {
+                                    InlineRetryRow(
+                                        text = stringResource(R.string.mm_detail_fmv_failed),
+                                        onRetry = viewModel::retryFmv,
+                                    )
+                                } else if (fmv != null) {
+                                    FmvGauge(
+                                        verdict = effectiveVerdict,
+                                        askingLkr = listing.priceLkr,
+                                        confidence = fmv.confidence,
+                                        onExplainClick = { showFmvExplain = true },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                MmMethodBlock(
+                                    title = stringResource(R.string.ui_detail_how_this_valuation_works),
+                                    steps = listOfNotNull(fmv?.let { stringResource(fmvMethodLabel(it)) }, stringResource(R.string.mm_why_body)),
+                                )
+                                if (fmv != null) {
+                                    MmButton(
+                                        text = stringResource(R.string.mm_fmv_explain_cd),
+                                        onClick = { showFmvExplain = true },
+                                        style = MmButtonStyle.Ghost,
+                                        modifier = Modifier.heightIn(min = MmSpacing.touch),
+                                    )
+                                }
+                            }
+                        }
+                        item {
+                            HistorySection(
+                                // Guard against stale history from an in-place similar swap.
+                                history = state.history?.takeIf { it.listingId == listing.id },
+                                report = state.report,
+                                historyState = state.historyState,
+                                onRetryHistory = viewModel::retryHistory,
+                                // Typical line only when the verdict stands (never a withheld estimate).
+                                fmvLkr = (priceVerdict as? PriceVerdict.Ok)?.referenceLkr,
+                            )
+                        }
+                        item {
+                            SellerCard(
+                                seller = state.seller,
+                                sellerState = state.sellerState,
+                                onRetrySeller = viewModel::retrySeller,
+                                sourceName = sourceDisplayName(listing.source),
+                                onViewSource = sourceUrl?.let { url -> { openUrl(context, url) } },
                             )
                         }
                         item {
@@ -392,46 +475,13 @@ fun ListingDetailScreen(
                                 modifier = Modifier.padding(horizontal = MmSpacing.gutter),
                             )
                         }
-                        if (state.fmv != null) {
-                            item {
-                                MotormilaSurface(modifier = Modifier.padding(horizontal = MmSpacing.gutter)) {
-                                    // Withheld → a plain "why there is no rating" card, never a gauge.
-                                    FmvGauge(
-                                        verdict = priceVerdict ?: listing.rowVerdict(),
-                                        askingLkr = listing.priceLkr,
-                                        confidence = state.fmv!!.confidence,
-                                        onExplainClick = { showFmvExplain = true },
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                }
-                            }
-                            if (priceVerdict is lk.motormila.app.core.price.PriceVerdict.Ok) {
-                                item {
-                                    DealLadder(
-                                        verdict = priceVerdict,
-                                        askingLkr = listing.priceLkr,
-                                        modifier = Modifier.padding(horizontal = MmSpacing.gutter),
-                                    )
-                                }
-                            }
-                        }
-                        if (state.fmv == null && state.fmvState == DetailLoadState.FAILED) {
-                            item {
-                                InlineRetryRow(
-                                    text = stringResource(R.string.mm_detail_fmv_failed),
-                                    onRetry = viewModel::retryFmv,
-                                    modifier = Modifier.padding(horizontal = MmSpacing.gutter),
-                                )
-                            }
-                        }
                         item {
-                            BentoSpecsGrid(
-                                listing = listing,
-                                modifier = Modifier.padding(horizontal = MmSpacing.gutter),
+                            MmSectionHeader(
+                                title = stringResource(R.string.detail_v3_ownership_tools),
+                                eyebrow = stringResource(R.string.mm_detail_asking),
+                                modifier = Modifier.padding(top = MmSpacing.lg),
                             )
                         }
-                        // Calculators are tools, not content: collapsed by default so
-                        // history / seller are not buried under ~600 dp of always-on UI.
                         item {
                             ExpandableToolRow(
                                 title = stringResource(R.string.mm_detail_estimate_monthly),
@@ -461,31 +511,6 @@ fun ListingDetailScreen(
                             }
                         }
                         item {
-                            HistorySection(
-                                // Guard against stale history from an in-place similar swap.
-                                history = state.history?.takeIf { it.listingId == listing.id },
-                                report = state.report,
-                                historyState = state.historyState,
-                                onRetryHistory = viewModel::retryHistory,
-                                // Typical line only when the verdict stands (never a withheld estimate).
-                                fmvLkr = (priceVerdict as? lk.motormila.app.core.price.PriceVerdict.Ok)?.referenceLkr,
-                                modifier = Modifier.padding(horizontal = MmSpacing.gutter),
-                            )
-                        }
-                        item {
-                            SellerCard(
-                                seller = state.seller,
-                                sellerState = state.sellerState,
-                                onRetrySeller = viewModel::retrySeller,
-                                sourceName = sourceDisplayName(listing.source),
-                                onViewSource = {
-                                    val url = listing.externalUrl ?: listing.detailUrl
-                                    if (url != null) openUrl(context, url)
-                                },
-                                modifier = Modifier.padding(horizontal = MmSpacing.gutter),
-                            )
-                        }
-                        item {
                             BeforeYouPayCard(Modifier.padding(horizontal = MmSpacing.gutter))
                         }
                         item {
@@ -503,13 +528,11 @@ fun ListingDetailScreen(
                         }
                         if (state.similar.isNotEmpty()) {
                             item {
-                                Text(
-                                    stringResource(R.string.mm_detail_similar),
-                                    style = MmType.current.titleS,
-                                    color = MmColors.current.textPrimary,
-                                    modifier = Modifier.padding(horizontal = MmSpacing.gutter),
+                                MmSectionHeader(
+                                    title = stringResource(R.string.mm_detail_similar),
+                                    eyebrow = stringResource(R.string.detail_v3_listed_on, sourceDisplayName(listing.source)),
                                 )
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.height(MmSpacing.sm))
                                 androidx.compose.foundation.layout.BoxWithConstraints {
                                     val cardWidth = if (maxWidth <= 480.dp) 180.dp else (maxWidth * 0.32f).coerceAtMost(280.dp)
                                     LazyRow(
@@ -569,9 +592,6 @@ fun ListingDetailScreen(
                             }
                         }
                     }
-                    androidx.compose.runtime.CompositionLocalProvider(
-                        lk.motormila.app.ui.theme.LocalGlassEnv provides lk.motormila.app.ui.theme.LocalGlassEnv.current.copy(backdrop = detailBackdrop),
-                    ) {
                     DetailActionBar(
                         priceLkr = listing.priceLkr,
                         sourceName = sourceDisplayName(listing.source),
@@ -581,28 +601,22 @@ fun ListingDetailScreen(
                             .onSizeChanged { actionBarHeightPx = it.height },
                     )
                     }
-                    }
                 }
             }
         }
         val listingNow = state.listing
-        androidx.compose.runtime.CompositionLocalProvider(
-            lk.motormila.app.ui.theme.LocalGlassEnv provides lk.motormila.app.ui.theme.LocalGlassEnv.current.copy(backdrop = detailBackdrop),
-        ) {
-            DetailTopChrome(
-                title = listingNow?.displayName ?: "",
-                collapse = collapse,
-                backdrop = detailBackdrop,
-                onBack = onBack,
-                saved = state.isWatched,
-                onToggleSave = {
-                    if (state.isWatched) mmHaptics.unsave() else mmHaptics.save()
-                    viewModel.toggleWatch()
-                },
-                onShare = { listingNow?.let { shareListing(context, it, priceVerdict) } },
-                modifier = Modifier.align(Alignment.TopStart),
-            )
-        }
+        DetailTopChrome(
+            title = listingNow?.displayName.orEmpty(),
+            collapse = collapse,
+            onBack = onBack,
+            saved = state.isWatched,
+            onToggleSave = listingNow?.let { {
+                if (state.isWatched) mmHaptics.unsave() else mmHaptics.save()
+                viewModel.toggleWatch()
+            } },
+            onShare = listingNow?.let { { shareListing(context, it, priceVerdict) } },
+            modifier = Modifier.align(Alignment.TopStart),
+        )
         // Watchlist-toggle failure snackbar, parked above the sticky action bar.
         SnackbarHost(
             hostState = snackbarHostState,
@@ -643,20 +657,15 @@ fun ListingDetailScreen(
         ModalBottomSheet(
             onDismissRequest = { showFmvExplain = false },
             shape = lk.motormila.app.ui.theme.MmShapes.sheet,
-            containerColor = lk.motormila.app.ui.components.glassSheetColor(),
+            containerColor = MmColors.current.surfaceRaised,
         ) {
-            lk.motormila.app.ui.components.WindowBackdropBlur()
             Column(Modifier.padding(20.dp)) {
                 Text(stringResource(R.string.ui_detail_how_this_valuation_works), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(8.dp))
                 val fmv = state.fmv!!
                 Text(
                     stringResource(
-                        when (fmv.method) {
-                            "ols_comps" -> R.string.mm_method_model
-                            "adjusted_median" -> R.string.mm_method_adjusted
-                            else -> R.string.mm_method_cohort
-                        },
+                        fmvMethodLabel(fmv),
                     ),
                     style = MaterialTheme.typography.labelLarge,
                 )
@@ -730,6 +739,12 @@ private fun detailContainerTransform(listingId: Int, fromCard: Boolean): Modifie
     }
 }
 
+private fun fmvMethodLabel(fmv: Fmv): Int = when (fmv.method) {
+    "ols_comps" -> R.string.mm_method_model
+    "adjusted_median" -> R.string.mm_method_adjusted
+    else -> R.string.mm_method_cohort
+}
+
 @Composable
 internal fun PriceDealSection(
     listing: Listing,
@@ -740,6 +755,7 @@ internal fun PriceDealSection(
     verdict: lk.motormila.app.core.price.PriceVerdict? = null,
     uiVerdict: MmDealVerdict? = null,
     onWhy: (() -> Unit)? = null,
+    evidenceSample: Int? = null,
 ) {
     val c = MmColors.current
     val t = MmType.current
@@ -748,28 +764,18 @@ internal fun PriceDealSection(
     LaunchedEffect(listing.id) { onDealShown() }
     val sharedScope = LocalSharedTransitionScope.current
     val animatedScope = LocalNavAnimatedVisibilityScope.current
-    val eyebrow = listOfNotNull(
-        listing.make?.takeIf { it.isNotBlank() }?.uppercase(),
-        listing.year?.toString(),
-        listing.district?.takeIf { it.isNotBlank() }?.uppercase(),
-    ).joinToString(" · ")
+    val source = sourceDisplayName(listing.source)
+    val attribution = stringResource(R.string.detail_v3_listed_on, source)
+    val location = listOfNotNull(listing.district?.takeIf(String::isNotBlank), attribution).joinToString(" · ")
 
-    // Full-bleed Showroom stage-ink band (#05060B in both themes, matching web ListingDetail).
     Column(
         Modifier
             .fillMaxWidth()
-            .background(c.stage)
-            .padding(horizontal = MmSpacing.gutter, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .background(c.surfaceRaised)
+            .padding(horizontal = MmSpacing.gutter, vertical = MmSpacing.xl),
+        verticalArrangement = Arrangement.spacedBy(MmSpacing.sm),
     ) {
-        if (eyebrow.isNotBlank()) {
-            Text(
-                text = eyebrow,
-                style = t.overline,
-                color = c.stageAccent,
-                maxLines = 1,
-            )
-        }
+        MmDotEyebrow(location)
         val titleShared = if (sharedScope != null && animatedScope != null) {
             with(sharedScope) {
                 Modifier.sharedBounds(
@@ -781,44 +787,24 @@ internal fun PriceDealSection(
         } else {
             Modifier
         }
-        Text(
-            listing.displayName,
+        MmTwoToneHeading(
+            lead = listing.displayName,
+            accent = listing.year?.toString()?.takeUnless { listing.displayName.endsWith(it) },
             style = t.titleL,
-            color = c.onStage,
             modifier = titleShared,
         )
-        Box(Modifier.fillMaxWidth().height(1.dp).background(c.stageOutline))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    stringResource(R.string.mm_detail_asking).uppercase(),
-                    style = t.overline,
-                    color = c.onStageMuted,
-                )
-                PriceSlot(
-                    listing = listing,
-                    history = history,
-                    priceColor = c.onStage,
-                )
-            }
-            if (isPro && ok != null) {
-                val sign = if (ok.gapPct < 0) "\u2212" else "+"
-                DealRing(
-                    score = ok.dealScore,
-                    band = ok.band.toDealBand(),
-                    label = if (ok.pct == 0) "0%" else "$sign${ok.pct}%",
-                    description = ok.headline(),
-                )
-            }
-        }
+        MmHairline()
+        Text(stringResource(R.string.mm_detail_asking), style = t.overline, color = c.textSecondary)
+        PriceSlot(listing = listing, history = history, priceColor = c.textPrimary)
         if (uiVerdict != null && onWhy != null) {
-            DealVerdictRow(
-                verdict = uiVerdict,
-                onWhy = onWhy,
-            )
+            DealVerdictRow(verdict = uiVerdict, onWhy = onWhy)
+        }
+        if ((isPro || evidenceSample != null) && ok != null && uiVerdict?.kind != MmDealVerdict.Kind.LEASE) {
+            val evidence = listOfNotNull(
+                stringResource(R.string.v19_watch_typical, MmPriceFormat.full(ok.referenceLkr)),
+                evidenceSample?.takeIf { it > 0 }?.let { stringResource(R.string.mm_why_comparables, it) },
+            ).joinToString(" · ")
+            Text(evidence, color = c.textSecondary, style = t.bodyS)
         }
     }
 }
@@ -1194,12 +1180,6 @@ private fun LadderRung(label: String, value: Double, active: Boolean) {
 // 1. 2x3 Bento Specifications Grid
 // ─────────────────────────────────────────────────────────────
 
-private data class BentoSpecItem(
-    val label: String,
-    val value: String,
-    val icon: ImageVector,
-)
-
 @Composable
 internal fun BentoSpecsGrid(listing: Listing, modifier: Modifier = Modifier) {
     val numberFormatter = remember { NumberFormat.getIntegerInstance(Locale.US) }
@@ -1230,97 +1210,38 @@ internal fun BentoSpecsGrid(listing: Listing, modifier: Modifier = Modifier) {
         ?.ifBlank { unknown } ?: unknown
 
     val specs = listOf(
-        BentoSpecItem(stringResource(R.string.mm_spec_year), yearVal, Icons.Filled.CalendarMonth),
-        BentoSpecItem(stringResource(R.string.mm_spec_mileage), mileageVal, Icons.Filled.Speed),
-        BentoSpecItem(stringResource(R.string.mm_spec_transmission), transVal, Icons.Filled.Tune),
-        BentoSpecItem(stringResource(R.string.mm_spec_fuel), fuelVal, Icons.Filled.LocalGasStation),
-        BentoSpecItem(stringResource(R.string.mm_spec_condition), condVal, Icons.Filled.AutoAwesome),
-        BentoSpecItem(stringResource(R.string.mm_spec_body), bodyVal, Icons.Filled.DirectionsCar),
-    ).filter { it.value != unknown }
+        stringResource(R.string.mm_spec_year) to yearVal,
+        stringResource(R.string.mm_spec_mileage) to mileageVal,
+        stringResource(R.string.mm_spec_transmission) to transVal,
+        stringResource(R.string.mm_spec_fuel) to fuelVal,
+        stringResource(R.string.mm_spec_condition) to condVal,
+        stringResource(R.string.mm_spec_body) to bodyVal,
+    ).filter { (_, value) -> value != unknown }
 
-    if (specs.isEmpty()) return
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    MmSection(
+        title = stringResource(R.string.detail_v3_specs_title),
+        eyebrow = stringResource(R.string.mm_detail_specs),
+        modifier = modifier,
+        topPadding = MmSpacing.lg,
     ) {
-        Text(
-            text = stringResource(R.string.mm_detail_specs),
-            style = MmType.current.overline,
-            color = MmColors.current.textSecondary,
-            modifier = Modifier.padding(bottom = 2.dp),
-        )
-        specs.chunked(2).forEach { pair ->
+        specs.forEachIndexed { index, (label, value) ->
+            if (index > 0) MmHairline()
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.fillMaxWidth().padding(vertical = MmSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(MmSpacing.md),
             ) {
-                BentoCell(item = pair[0], modifier = Modifier.weight(1f))
-                if (pair.size > 1) {
-                    BentoCell(item = pair[1], modifier = Modifier.weight(1f))
-                } else {
-                    Spacer(Modifier.weight(1f))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BentoCell(item: BentoSpecItem, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MotormilaRadius.lg,
-        color = MotormilaSurfaceColor,
-        border = BorderStroke(1.dp, MotormilaOutline),
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(MotormilaRadius.lg)
-                    .background(MotormilaPrimaryGlow),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = item.icon,
-                    contentDescription = item.label,
-                    tint = MotormilaPrimary,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(label, style = MmType.current.label, color = MmColors.current.textSecondary, modifier = Modifier.weight(1f))
                 Text(
-                    text = item.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.sp,
-                    color = MotormilaSecondaryText,
-                    // "TRANSMISSION" broke mid-word ("TRANSMISSIO / N") at 130 %+.
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.fitWidth(minScale = 0.5f),
-                )
-                Text(
-                    text = item.value,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MotormilaOnSurface,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.fitWidth(minScale = 0.5f),
+                    value,
+                    style = MmType.current.bodyM,
+                    color = MmColors.current.textPrimary,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
     }
 }
-
-// ─────────────────────────────────────────────────────────────
-// 2. Interactive CBSL Lease Payment Calculator
-// ─────────────────────────────────────────────────────────────
 
 /**
  * Collapsible tool row (audit P1-B): the calculators are tools, not content —
@@ -1335,9 +1256,10 @@ private fun ExpandableToolRow(
 ) {
     val c = MmColors.current
     var expanded by remember { mutableStateOf(false) }
+    val reduced = MmMotion.reduced
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = tween(MmMotion.Base, easing = MmMotion.Standard),
+        animationSpec = MmMotion.orSnap(reduced, tween(MmMotion.Base, easing = MmMotion.Standard)),
         label = "tool-chevron",
     )
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1373,10 +1295,8 @@ private fun ExpandableToolRow(
         }
         AnimatedVisibility(
             visible = expanded,
-            enter = expandVertically(animationSpec = tween(MmMotion.Base, easing = MmMotion.Standard)) +
-                fadeIn(tween(MmMotion.Base)),
-            exit = shrinkVertically(animationSpec = tween(MmMotion.Fast, easing = MmMotion.Exit)) +
-                fadeOut(tween(MmMotion.Fast)),
+            enter = MmMotion.fadeThroughEnter(reduced),
+            exit = MmMotion.fadeThroughExit(reduced),
         ) {
             content()
         }
@@ -1603,85 +1523,15 @@ private fun LeasePaymentCalculator(
                 }
             }
 
-            // Principal & Total Interest Breakdown
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(MotormilaRadius.lg)
-                    .background(MotormilaSurfaceHigh)
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = stringResource(R.string.mm_calc_principal),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MotormilaSecondaryText,
-                    )
-                    Text(
-                        text = LkrFormat.full(principal),
-                        style = (MaterialTheme.typography.labelSmall).tabular(),
-                        fontWeight = FontWeight.SemiBold,
-                        color = MotormilaOnSurface,
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = stringResource(R.string.mm_calc_total_interest),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MotormilaSecondaryText,
-                    )
-                    Text(
-                        text = LkrFormat.full(totalInterest),
-                        style = (MaterialTheme.typography.labelSmall).tabular(),
-                        fontWeight = FontWeight.SemiBold,
-                        color = MotormilaOnSurface,
-                    )
-                }
-            }
-
-            // Prominent electric blue container card: EST. MONTHLY PAYMENT
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MotormilaRadius.lg,
-                color = MotormilaPrimaryGlow,
-                border = BorderStroke(1.5.dp, MotormilaPrimary.copy(alpha = 0.5f)),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.mm_calc_monthly),
-                        style = MmType.current.overline,
-                        color = MotormilaPrimaryBright,
-                    )
-                    Row(
-                        verticalAlignment = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = LkrFormat.full(monthlyPayment),
-                            style = (MaterialTheme.typography.headlineLarge).tabular(),
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MotormilaOnSurface,
-                        )
-                        Text(
-                            text = stringResource(R.string.mm_calc_per_month),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = MotormilaSecondaryText,
-                            modifier = Modifier.padding(bottom = 2.dp),
-                        )
-                    }
-                }
-            }
+            MmResultPanel(
+                value = LkrFormat.full(monthlyPayment),
+                label = stringResource(R.string.mm_calc_monthly),
+                rows = listOf(
+                    MmResultRow(stringResource(R.string.mm_calc_down_payment), LkrFormat.full(downPayment)),
+                    MmResultRow(stringResource(R.string.mm_calc_principal), LkrFormat.full(principal)),
+                    MmResultRow(stringResource(R.string.mm_calc_total_interest), LkrFormat.full(totalInterest)),
+                ),
+            )
         }
     }
 }
@@ -1855,146 +1705,24 @@ private fun ImportDutyEstimator(
                 }
             }
 
-            // Tax breakdown rows
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(MotormilaRadius.lg)
-                    .background(MotormilaSurfaceHigh)
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TaxBreakdownRow(stringResource(R.string.mm_tax_cif), LkrFormat.price(baseCif))
-                TaxBreakdownRow(stringResource(R.string.mm_tax_cid), LkrFormat.price(cid))
-                TaxBreakdownRow(stringResource(R.string.mm_tax_surcharge), LkrFormat.price(surcharge))
-                TaxBreakdownRow(
-                    stringResource(
-                        if (selectedFuel == ImportFuelClass.ELECTRIC) R.string.mm_tax_excise_kw else R.string.mm_tax_excise_cc,
-                    ),
-                    LkrFormat.price(excise)
-                )
-                TaxBreakdownRow(stringResource(R.string.mm_tax_sscl), LkrFormat.price(sscl))
-                TaxBreakdownRow(stringResource(R.string.mm_tax_vat), LkrFormat.price(vat))
-                if (luxuryTax > 0) {
-                    TaxBreakdownRow(stringResource(R.string.mm_tax_luxury), LkrFormat.price(luxuryTax))
-                }
-            }
-
-            // Total estimated taxes and Estimated Landed Cost in LKR millions
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Total Estimated Taxes
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MotormilaRadius.lg,
-                    color = MotormilaSurfaceHigh,
-                    border = BorderStroke(1.dp, MotormilaOutline),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.mm_tax_total),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = MotormilaSecondaryText,
-                        )
-                        Text(
-                            text = "+${LkrFormat.price(totalEstimatedTaxes)}",
-                            style = (MaterialTheme.typography.bodyMedium).tabular(),
-                            fontWeight = FontWeight.Bold,
-                            color = MotormilaPrimaryBright,
-                        )
-                    }
-                }
-
-                // Estimated Landed Cost
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MotormilaRadius.lg,
-                    color = MotormilaPrimaryGlow,
-                    border = BorderStroke(1.5.dp, MotormilaPrimary.copy(alpha = 0.5f)),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.mm_tax_landed),
-                                style = MmType.current.overline,
-                                color = MotormilaPrimaryBright,
-                            )
-                            Text(
-                                text = stringResource(R.string.mm_tax_landed_hint),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MotormilaSecondaryText,
-                            )
-                        }
-                        Text(
-                            text = LkrFormat.price(estimatedLandedCost),
-                            style = (MaterialTheme.typography.headlineMedium).tabular(),
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MotormilaOnSurface,
-                        )
-                    }
-                }
-            }
-
-            // Alert card
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MotormilaRadius.lg,
-                color = MotormilaWarnContainer,
-                border = BorderStroke(1.dp, MotormilaWarn.copy(alpha = 0.35f)),
-            ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Warning,
-                        contentDescription = null,
-                        tint = MotormilaWarn,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.mm_tax_disclaimer),
-                        style = MaterialTheme.typography.labelSmall,
-                        lineHeight = 16.sp,
-                        color = MotormilaOnSurface.copy(alpha = 0.85f),
-                    )
-                }
-            }
+            MmResultPanel(
+                value = LkrFormat.price(estimatedLandedCost),
+                label = stringResource(R.string.mm_tax_landed),
+                caption = stringResource(R.string.mm_tax_landed_hint),
+                rows = buildList {
+                    add(MmResultRow(stringResource(R.string.mm_tax_cif), LkrFormat.price(baseCif)))
+                    add(MmResultRow(stringResource(R.string.mm_tax_cid), LkrFormat.price(cid)))
+                    add(MmResultRow(stringResource(R.string.mm_tax_surcharge), LkrFormat.price(surcharge)))
+                    val exciseLabel = if (selectedFuel == ImportFuelClass.ELECTRIC) R.string.mm_tax_excise_kw else R.string.mm_tax_excise_cc
+                    add(MmResultRow(stringResource(exciseLabel), LkrFormat.price(excise)))
+                    add(MmResultRow(stringResource(R.string.mm_tax_sscl), LkrFormat.price(sscl)))
+                    add(MmResultRow(stringResource(R.string.mm_tax_vat), LkrFormat.price(vat)))
+                    if (luxuryTax > 0) add(MmResultRow(stringResource(R.string.mm_tax_luxury), LkrFormat.price(luxuryTax)))
+                    add(MmResultRow(stringResource(R.string.mm_tax_total), LkrFormat.price(totalEstimatedTaxes), emphasis = true))
+                },
+                footnote = stringResource(R.string.mm_tax_disclaimer),
+            )
         }
-    }
-}
-
-@Composable
-private fun TaxBreakdownRow(label: String, amount: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MotormilaSecondaryText,
-        )
-        Text(
-            text = amount,
-            style = (MaterialTheme.typography.labelSmall).tabular(),
-            fontWeight = FontWeight.Medium,
-            color = MotormilaOnSurface,
-        )
     }
 }
 
@@ -2007,83 +1735,69 @@ private fun HistorySection(
     historyState: DetailLoadState = DetailLoadState.LOADING,
     onRetryHistory: (() -> Unit)? = null,
 ) {
-    MotormilaSurface(modifier = modifier) {
-        val chartTitle = stringResource(R.string.mm_chart_title)
+    val c = MmColors.current
+    val t = MmType.current
+    val title = stringResource(R.string.mm_chart_title)
+    MmSection(
+        title = title,
+        eyebrow = stringResource(R.string.detail_v3_tracked_asking),
+        modifier = modifier,
+        topPadding = MmSpacing.lg,
+    ) {
         when {
-            history == null && historyState == DetailLoadState.FAILED -> {
-                Text(chartTitle, style = MmType.current.titleS, color = MmColors.current.textPrimary)
-                Spacer(Modifier.height(8.dp))
-                if (onRetryHistory != null) {
-                    InlineRetryRow(
-                        text = stringResource(R.string.mm_detail_history_failed),
-                        onRetry = onRetryHistory,
-                    )
-                } else {
-                    Text(
-                        stringResource(R.string.mm_detail_history_failed),
-                        style = MmType.current.bodyS,
-                        color = MmColors.current.textSecondary,
-                    )
-                }
+            history == null && historyState == DetailLoadState.FAILED && onRetryHistory != null -> {
+                InlineRetryRow(stringResource(R.string.mm_detail_history_failed), onRetryHistory)
             }
-            history == null || history.points.size < 2 -> {
-                Text(chartTitle, style = MmType.current.titleS, color = MmColors.current.textPrimary)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    if (history == null) stringResource(R.string.mm_detail_history_loading)
-                    else stringResource(R.string.mm_detail_history_single),
-                    style = MmType.current.bodyS,
-                    color = MmColors.current.textSecondary,
-                )
-            }
+            history == null || history.points.size < 2 -> Text(
+                text = stringResource(when {
+                    historyState == DetailLoadState.FAILED -> R.string.mm_detail_history_failed
+                    historyState == DetailLoadState.LOADING -> R.string.mm_detail_history_loading
+                    history?.points?.size == 1 -> R.string.mm_detail_history_single
+                    else -> R.string.mm_chart_empty
+                }),
+                style = t.bodyS,
+                color = c.textSecondary,
+            )
             else -> {
-                MmPriceChart(
-                    points = history.points,
-                    typicalLkr = fmvLkr,
-                    title = chartTitle,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                val change = history.changePct
-                if (change != null) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        stringResource(
-                            R.string.mm_detail_history_summary,
-                            LkrFormat.deltaPct(change),
-                            history.cutCount,
-                            history.raiseCount,
-                        ),
-                        style = MmType.current.caption,
-                        color = MmColors.current.textSecondary,
-                    )
+                val points = history.points
+                val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+                val chartRows = remember(points, locale) {
+                    val formatter = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(locale)
+                    points.map { point ->
+                        val date = point.scrapedAt.take(10)
+                        val formatted = runCatching { java.time.LocalDate.parse(date).format(formatter) }.getOrDefault(date)
+                        listOf(formatted, MmPriceFormat.full(point.priceLkr))
+                    }
+                }
+                MmChartCard(
+                    title = stringResource(R.string.detail_v3_tracked_asking),
+                    subtitle = history.changePct?.let {
+                        stringResource(R.string.mm_detail_history_summary, LkrFormat.deltaPct(it), history.cutCount, history.raiseCount)
+                    },
+                    table = MmTable(
+                        columns = listOf(stringResource(R.string.detail_v3_observation_date), stringResource(R.string.mm_detail_asking)),
+                        rows = chartRows,
+                    ),
+                ) { plot ->
+                    MmPriceChart(points = points, typicalLkr = fmvLkr, modifier = plot)
                 }
             }
         }
         val flags = report?.flags.orEmpty()
         if (flags.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            Text(stringResource(R.string.ui_detail_ownership_flags), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(MmSpacing.md))
+            Text(stringResource(R.string.ui_detail_ownership_flags), style = t.label, color = c.textPrimary)
             flags.forEach { flag ->
+                MmHairline()
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 3.dp)
+                        .padding(vertical = MmSpacing.sm)
                         .semantics { contentDescription = "${flag.severity}: ${flag.detail}" },
-                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
                 ) {
-                    Icon(
-                        Icons.Filled.Warning,
-                        contentDescription = null,
-                        tint = if (flag.severity.equals("critical", ignoreCase = true)) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.secondary
-                        },
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(flag.detail, style = MaterialTheme.typography.labelSmall)
+                    Icon(Icons.Filled.Warning, null, tint = c.caution, modifier = Modifier.size(MmSpacing.lg))
+                    Text(flag.detail, style = t.bodyS, color = c.textSecondary)
                 }
             }
         }
@@ -2094,174 +1808,79 @@ private fun HistorySection(
 // 4. Seller Trust & Verification Card
 // ─────────────────────────────────────────────────────────────
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SellerCard(
     seller: SellerProfile?,
     sourceName: String,
-    onViewSource: () -> Unit,
+    onViewSource: (() -> Unit)?,
     modifier: Modifier = Modifier,
     sellerState: DetailLoadState = DetailLoadState.LOADING,
     onRetrySeller: (() -> Unit)? = null,
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MotormilaRadius.lg,
-        color = MotormilaSurfaceColor,
-        border = BorderStroke(1.dp, MotormilaOutline),
+    val c = MmColors.current
+    val t = MmType.current
+    MmSection(
+        title = stringResource(R.string.detail_v3_seller_source),
+        eyebrow = stringResource(R.string.scr_cmp_source),
+        modifier = modifier,
+        topPadding = MmSpacing.lg,
     ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(MotormilaPrimaryGlow),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Shield,
-                        contentDescription = null,
-                        tint = MotormilaPrimary,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    // Neutral until the profile loads — "Verified" is reserved for
-                    // badges the source itself reports (below), never a default name.
-                    Text(
-                        text = seller?.sellerName?.takeIf { it.isNotBlank() }
-                            ?: stringResource(R.string.mm_detail_seller_on_source, sourceName),
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MotormilaOnSurface,
-                    )
-                    val typeLabel = when {
-                        seller == null -> null
-                        seller.sellerType.equals("dealer", ignoreCase = true) ->
-                            stringResource(R.string.mm_detail_seller_type_dealer)
-                        seller.sellerType.equals("private", ignoreCase = true) ->
-                            stringResource(R.string.mm_detail_seller_type_private)
-                        seller.sellerType.isNotBlank() && !seller.sellerType.equals("unknown", ignoreCase = true) ->
-                            seller.sellerType.replaceFirstChar(Char::uppercase)
-                        else -> stringResource(R.string.mm_detail_seller_generic)
-                    }
-                    if (typeLabel != null) {
-                        Text(
-                            text = typeLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MotormilaSecondaryText,
-                        )
-                    }
-                }
-                seller?.rating?.let { rating ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .clip(MotormilaRadius.lg)
-                            .background(MotormilaWarnContainer)
-                            .padding(horizontal = 6.dp, vertical = 3.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Star,
-                            contentDescription = null,
-                            tint = MotormilaWarn,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Spacer(Modifier.width(3.dp))
-                        Text(
-                            text = "%.1f".format(rating),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MotormilaWarn,
-                        )
-                    }
-                }
-            }
-
-            if (seller != null) {
-                // Only badges the source actually reports — never invented.
-                val badges = seller.verifiedBadges
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    badges.forEach { badge ->
-                        Surface(
-                            shape = MotormilaRadius.pill,
-                            color = MotormilaGoodContainer,
-                            border = BorderStroke(1.dp, MotormilaGood.copy(alpha = 0.3f)),
-                        ) {
-                            Text(
-                                text = "✓ $badge",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MotormilaGoodText,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            )
-                        }
-                    }
-                }
-
-                val meta = listOfNotNull(
-                    seller.memberSince?.let { stringResource(R.string.mm_detail_member_since, it) },
-                    seller.listingCount?.let { stringResource(R.string.mm_detail_listing_count, it) },
-                ).joinToString(" · ")
-                if (meta.isNotBlank()) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MotormilaSecondaryText,
-                    )
-                }
-            } else when (sellerState) {
-                DetailLoadState.FAILED -> {
-                    if (onRetrySeller != null) {
-                        InlineRetryRow(
-                            text = stringResource(R.string.mm_detail_seller_failed),
-                            onRetry = onRetrySeller,
-                        )
-                    } else {
-                        Text(
-                            text = stringResource(R.string.mm_detail_seller_failed),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MotormilaSecondaryText,
-                        )
-                    }
-                }
-                DetailLoadState.LOADED -> {
-                    Text(
-                        text = stringResource(R.string.mm_detail_seller_unavailable),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MotormilaSecondaryText,
-                    )
-                }
-                else -> {
-                    Text(
-                        text = stringResource(R.string.mm_detail_seller_loading),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MotormilaSecondaryText,
-                    )
-                }
-            }
-
-            // No phone/WhatsApp reveal: MotorMila does not republish seller
-            // contact details; buyers contact the seller on the original listing.
-            Text(
-                text = stringResource(R.string.listing_contact_on_source, sourceName),
-                style = MaterialTheme.typography.labelSmall,
-                color = MotormilaSecondaryText,
+        Text(
+            seller?.sellerName?.takeIf(String::isNotBlank) ?: stringResource(R.string.mm_detail_seller_on_source, sourceName),
+            style = t.titleS,
+            color = c.textPrimary,
+        )
+        val typeLabel = when {
+            seller == null -> null
+            seller.sellerType.equals("dealer", ignoreCase = true) -> stringResource(R.string.mm_detail_seller_type_dealer)
+            seller.sellerType.equals("private", ignoreCase = true) -> stringResource(R.string.mm_detail_seller_type_private)
+            seller.sellerType.isNotBlank() && !seller.sellerType.equals("unknown", ignoreCase = true) -> seller.sellerType.replaceFirstChar(Char::uppercase)
+            else -> stringResource(R.string.mm_detail_seller_generic)
+        }
+        if (seller != null) {
+            val metadata = listOfNotNull(
+                typeLabel,
+                seller.memberSince?.let { stringResource(R.string.mm_detail_member_since, it) },
+                seller.listingCount?.let { stringResource(R.string.mm_detail_listing_count, it) },
+                seller.rating?.let { stringResource(R.string.detail_v3_source_rating, "%.1f".format(it)) },
             )
-            MotormilaGhostButton(
-                label = stringResource(R.string.listing_view_on_source, sourceName),
-                leadingIcon = Icons.AutoMirrored.Filled.OpenInNew,
+            if (metadata.isNotEmpty()) {
+                Text(metadata.joinToString(" · "), style = t.bodyS, color = c.textSecondary)
+            }
+            seller.verifiedBadges.forEach { badge ->
+                Text("✓ $badge", style = t.labelS, color = c.onDealGood, modifier = Modifier
+                    .padding(top = MmSpacing.xs)
+                    .clip(MmShapes.sm)
+                    .background(c.dealGoodContainer)
+                    .padding(horizontal = MmSpacing.sm, vertical = MmSpacing.xs))
+            }
+        } else if (sellerState == DetailLoadState.FAILED && onRetrySeller != null) {
+            InlineRetryRow(stringResource(R.string.mm_detail_seller_failed), onRetrySeller)
+        } else {
+            Text(
+                stringResource(when (sellerState) {
+                    DetailLoadState.FAILED -> R.string.mm_detail_seller_failed
+                    DetailLoadState.LOADED -> R.string.mm_detail_seller_unavailable
+                    else -> R.string.mm_detail_seller_loading
+                }),
+                style = t.bodyS,
+                color = c.textSecondary,
+            )
+        }
+        Spacer(Modifier.height(MmSpacing.md))
+        MmSourceLedger(
+            entries = listOf(MmSourceEntry(name = sourceName, count = 1)),
+            title = stringResource(R.string.detail_v3_original_ad),
+            note = stringResource(R.string.listing_contact_on_source, sourceName),
+        )
+        if (onViewSource != null) {
+            Spacer(Modifier.height(MmSpacing.sm))
+            MmButton(
+                text = stringResource(R.string.listing_view_on_source, sourceName),
+                trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
                 onClick = onViewSource,
+                style = MmButtonStyle.Secondary,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

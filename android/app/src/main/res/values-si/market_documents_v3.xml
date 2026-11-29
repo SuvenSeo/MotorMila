@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="market_v3_retry">නැවත උත්සාහ කරන්න</string>
+    <string name="market_v3_pulse_accent">රාජ්‍ය හා ආනයන යාවත්කාලීන</string>
+    <string name="market_v3_pulse_recent">මෑත වෙළඳපොළ සංඥා</string>
+    <string name="market_v3_pulse_open_signal">සංඥාව විවෘත කරන්න</string>
+    <string name="market_v3_pulse_observed">නිරීක්ෂණය කළ දිනය: %1$s</string>
+    <string name="market_v3_pulse_available">ලබා ගත හැක</string>
+    <string name="market_v3_pulse_unavailable">ලබා ගත නොහැක</string>
+    <string name="market_v3_pulse_context">මෙය වැදගත් වන්නේ ඇයි?</string>
+    <string name="market_v3_pulse_open_guide">සංඥා මාර්ගෝපදේශය කියවන්න</string>
+    <string name="market_v3_pulse_original">මුල් මූලාශ්‍රය</string>
+    <string name="market_v3_pulse_type_registrations">ලියාපදිංචි කිරීම්</string>
+    <string name="market_v3_pulse_type_transfers">හිමිකම් පැවරීම්</string>
+    <string name="market_v3_pulse_type_tenders">ටෙන්ඩර් අලෙවි</string>
+    <string name="market_v3_pulse_type_landed_cost">ගොඩබෑමේ පිරිවැය</string>
+    <string name="market_v3_pulse_type_exchange_rate">විනිමය අනුපාතය</string>
+    <string name="market_v3_pulse_type_inflation">උද්ධමනය</string>
+    <string name="market_v3_pulse_metric_reference">ආනයන යොමු පිටුව</string>
+    <string name="market_v3_pulse_metric_tenders">රේගු ටෙන්ඩර්වල වාහන</string>
+    <string name="market_v3_pulse_metric_documents">ප්‍රකාශිත ලේඛන</string>
+    <string name="market_v3_pulse_metric_spot">USD/LKR ක්ෂණික විනිමය අනුපාතය</string>
+    <string name="market_v3_pulse_metric_ccpi_index">කොළඹ පාරිභෝගික මිල දර්ශකය</string>
+    <string name="market_v3_pulse_metric_ccpi_yoy">කොළඹ උද්ධමනය, වසරින් වසර</string>
+    <string name="market_v3_guide_title">පල්ස් මාර්ගෝපදේශය</string>
+    <string name="market_v3_guide_not_found_body">මෙම මාර්ගෝපදේශය නිල පල්ස් ලැයිස්තුවේ නැත.</string>
+    <string name="market_v3_guide_pulse">නිල පල්ස් විවෘත කරන්න</string>
+    <string name="market_v3_guide_why">මෙය වැදගත් වන්නේ ඇයි?</string>
+    <string name="market_v3_guide_how">අපි මෙය කියවන ආකාරය</string>
+    <string name="market_v3_guide_tip">වෙළෙන්දන්ට උපදෙසක්</string>
+    <string name="market_v3_guide_next">ඊළඟ පියවර</string>
+    <string name="market_v3_permits_title">වාහන බලපත්‍ර වෙළඳපොළ</string>
+    <string name="market_v3_permits_eyebrow">බලපත්‍ර නිරීක්ෂණය</string>
+    <string name="market_v3_permits_intro">ශ්‍රී ලංකාවේ පැවරිය හැකි වාහන ආනයන බලපත්‍ර සඳහා මාර්ගෝපදේශක මිල ගණන්.</string>
+    <string name="market_v3_permits_contents">මෙම පිටුවේ</string>
+    <string name="market_v3_permits_index">බලපත්‍ර මිල දර්ශකය</string>
+    <string name="market_v3_permits_index_source">පර්යේෂණ පදනම් මිල ගණන්; බලපත්‍ර අලෙවි දැන්වීම් ඇති විට යාවත්කාලීන කෙරේ.</string>
+    <string name="market_v3_permits_empty">මෙම දර්ශකය නොමැතිව වුවද ගණකයට ගොඩබෑමේ පිරිවැය ඇස්තමේන්තු කළ හැක.</string>
+    <string name="market_v3_permits_col_name">බලපත්‍රයේ නම</string>
+    <string name="market_v3_permits_col_price">වෙළඳපොළ මිල</string>
+    <string name="market_v3_permits_disclaimer">මෙම අගයන් නිල මිල ගණන් නොවේ. ඉල්ලුම, නියාමන සහ විනිමය අනුපාත අනුව මිල වෙනස් විය හැක. ගනුදෙනුවට පෙර බලපත්‍රලාභී ආනයනකරුවෙකුගෙන් තහවුරු කරගන්න.</string>
+    <string name="market_v3_permits_about">බලපත්‍රයක් යනු කුමක්ද?</string>
+    <string name="market_v3_permits_explained">ආනයන බලපත්‍රයක් මඟින් නිශ්චිත යෝජනා ක්‍රමයක් යටතේ වාහනයක් ගෙන ඒමට ආනයනකරුවෙකුට ඉඩ ලැබේ. සමහර බලපත්‍ර පැවරිය හැකි අතර ඒවාට වෙනම වෙළඳපොළ මිලක් ඇත.</string>
+    <string name="market_v3_permits_landed_cost">බලපත්‍ර මිල වාහනයේ CIF මිල, තීරුබදු සහ අනෙකුත් බදුවලින් වෙන් වේ. මුළු ගොඩබෑමේ පිරිවැය ඇස්තමේන්තු කිරීමට එය ගණකයට එක් කරන්න.</string>
+    <string name="market_v3_permits_calculator">ආනයන ගණකය විවෘත කරන්න</string>
+    <string name="market_v3_permits_type_unspecified">වර්ගය සඳහන් කර නැත</string>
+    <string name="market_v3_permits_type_assembled">එකලස් කළ වාහන</string>
+    <string name="market_v3_permits_type_duty_free">තීරු බදු රහිත</string>
+    <string name="market_v3_permits_type_ev">EV / ප්‍රේෂණ</string>
+    <string name="market_v3_permits_type_full_import">සම්පූර්ණ ආනයන</string>
+    <string name="market_v3_permits_type_general">සාමාන්‍ය</string>
+    <string name="market_v3_permits_type_retirement_cat1">විශ්‍රාම කාණ්ඩ I</string>
+    <string name="market_v3_permits_type_retirement_cat2">විශ්‍රාම කාණ්ඩ II</string>
+    <string name="market_v3_permits_type_retirement_cat3">විශ්‍රාම කාණ්ඩ III</string>
+    <string name="market_v3_permits_name_assembled_general">එකලස් කළ වාහන බලපත්‍රය (සාමාන්‍ය)</string>
+    <string name="market_v3_permits_name_full_import">සම්පූර්ණ ආනයන බලපත්‍රය</string>
+    <string name="market_v3_permits_name_retirement_cat1">කාණ්ඩ I විශ්‍රාම බලපත්‍රය</string>
+    <string name="market_v3_permits_name_retirement_cat2">කාණ්ඩ II විශ්‍රාම බලපත්‍රය</string>
+    <string name="market_v3_permits_name_retirement_cat3">කාණ්ඩ III විශ්‍රාම බලපත්‍රය</string>
+    <string name="market_v3_permits_name_gov_doctor">රජයේ වෛද්‍ය බලපත්‍රය</string>
+    <string name="market_v3_permits_name_gov_mp_state_officer">රජයේ මන්ත්‍රී / රාජ්‍ය නිලධාරී බලපත්‍රය</string>
+    <string name="market_v3_permits_name_special_ev_remittance">විශේෂ EV ආනයන බලපත්‍රය (ප්‍රේෂණ)</string>
+    <string name="market_v3_permits_name_foreign_employment_ev">විදේශ රැකියා EV බලපත්‍රය</string>
+
+    <string name="market_v3_guide_registrations_title">DMT ලියාපදිංචි කිරීම්</string>
+    <string name="market_v3_guide_registrations_summary">මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව (DMT.gov.lk) ප්‍රකාශයට පත් කරන වාහන ලියාපදිංචි ලේඛන සහ ක්‍රියාකාරකම් සංඥා.</string>
+    <string name="market_v3_guide_registrations_tip">ඔබ තොග තබා ගන්නා කොටසක ලියාපදිංචි ලේඛන හදිසියේ ඉහළ ගියහොත්, සති 2–6 ක් ඇතුළත තරඟකාරී තොග වැඩි වනු ඇතැයි අපේක්ෂා කරන්න — පැරණි තොගය එනතුරු නොසිට, ඉල්ලුම් මිල කලින්ම ගැළපෙන්න.</string>
+    <string-array name="market_v3_guide_registrations_why">
+        <item>ලියාපදිංචි කිරීම් ප්‍රමාණය, නිල මාර්ගයට එක්වන වාහන ගණන පිළිබඳ මුල්ම ඇඟවීමකි.</item>
+        <item>ලේඛන ක්‍රියාකාරකම්වල වෙනස්වීම් බොහෝ විට පාරිභෝගික වෙළඳපොළවල දැන්වීම් සැපයුමේ වෙනස්වීම්වලට පෙර සිදු වේ.</item>
+        <item>මිල වෙනස් වීමට පෙර කොටසක් උණුසුම් වෙනවාද සිසිල් වෙනවාද යන්න තීරණය කිරීමට වෙළෙන්දෝ ලියාපදිංචි වේගය භාවිත කරති.</item>
+    </string-array>
+    <string-array name="market_v3_guide_registrations_how">
+        <item>අපි DMT ලියාපදිංචි ආශ්‍රිත ලේඛන සහ පිටු ක්‍රියාකාරකම් ආදේශක සංඥාවක් ලෙස නිරීක්ෂණය කරමු; එය VIN මට්ටමේ අමු දත්ත ප්‍රවාහයක් නොවේ.</item>
+        <item>කාල සීමාවක ලේඛන ගණන වැඩි නම්, සාමාන්‍යයෙන් එම කාලයේ වැඩි ලියාපදිංචි ලිපි ලේඛන සංසරණය වන බවයි.</item>
+        <item>දිනෙන් දින ඇති වන අහඹු වෙනස්කම් නොව, වේගවත් වීම හෝ මන්දගාමී වීම හඳුනා ගැනීමට නවතම කාලය මෑත මාස සමඟ සසඳන්න.</item>
+        <item>සැපයුම ඉල්ලුමට ළඟා වෙනවාද බැලීමට ලියාපදිංචි වේගය Motormila හි සජීවී දැන්වීම් ගණන් සමඟ සසඳන්න.</item>
+    </string-array>
+
+    <string name="market_v3_guide_transfers_title">DMT හිමිකම් පැවරීම්</string>
+    <string name="market_v3_guide_transfers_summary">DMT.gov.lk හි හිමිකම් පැවරීමේ ලේඛන සංඥා — වාහන කොතරම් සක්‍රීයව අත් මාරු වනවාද යන්න පිළිබඳ ආදේශක මිනුමක්.</string>
+    <string name="market_v3_guide_transfers_tip">ඔබේ වාහන අලෙවි නොවී රැඳෙන දින ගණන වැඩි වන අතරතුර පැවරීම් ශක්තිමත්ව පවතී නම්, වෙළඳපොළ තවමත් ද්‍රවශීලයි — ඉල්ලුමට දොස් පැවරීමට පෙර මිල සහ ඉදිරිපත් කිරීම නැවත සලකා බලන්න.</string>
+    <string-array name="market_v3_guide_transfers_why">
+        <item>පැවරීම් ක්‍රියාකාරකම් පෙන්වන්නේ දැන්වීම් හෝ විමසීම් පමණක් නොව, සම්පූර්ණ වූ හිමිකම් වෙනස්වීම් ය.</item>
+        <item>දැන්වීම් ස්ථාවරව තිබියදී පැවරීම් ඉහළ යාම, වෙළඳපොළෙන් පිටත ද්‍රවශීලතාවක් හෝ වේගවත් අලෙවියක් පෙන්විය හැක.</item>
+        <item>සැබෑ හුවමාරුව, දැන්වීම් නැවත පළ කිරීම් සහ පැරණි තොග වලින් වෙන් කර හඳුනා ගැනීමට පැවරීම් වේගය උපකාරී වේ.</item>
+    </string-array>
+    <string-array name="market_v3_guide_transfers_how">
+        <item>අපි DMT හිමිකම් පැවරීම් ආශ්‍රිත ලේඛන සහ පිටු සංඥා, හිමිකම් වෙනස්වීමේ සංඥාවක් ලෙස නිරීක්ෂණය කරමු.</item>
+        <item>අගය කාල සීමාවක ක්‍රියාකාරකම් දර්ශකයක් ලෙස සලකන්න: ගැළපෙන ලේඛන වැඩි නම් පැවරීම් ලිපි ලේඛන වැඩි බවයි.</item>
+        <item>පැවරීම් ලියාපදිංචි කිරීම් සමඟ කියවන්න — ලියාපදිංචි කිරීම් තොගයට එකතු කරයි; පැවරීම් පෙන්වන්නේ එම තොගය සැබවින්ම චලනය වන බවයි.</item>
+        <item>දැන්වීම් ගොඩ ගැසෙන අතරතුර පැවරීම් දිගටම අඩු වීම සාමාන්‍යයෙන් සිල්ලර අලෙවිය මන්දගාමී වන බවයි.</item>
+    </string-array>
+
+    <string name="market_v3_guide_tenders_title">රේගු ටෙන්ඩර් විකුණුම්</string>
+    <string name="market_v3_guide_tenders_summary">customs.gov.lk හි නිරීක්ෂණය කරන වාහන ටෙන්ඩර් ක්‍රියාකාරකම් — වෙළඳාමට සැපයුම එක් කළ හැකි නිල විකුණුම් මාර්ග.</string>
+    <string name="market_v3_guide_tenders_tip">ටෙන්ඩර් රැල්ලකින් පසු අඩු සිල්ලර මිලකට ගැළපීමට පෙර, එම වාහන ඇත්තටම ඔබේ කොටසට පැමිණෙනවාදැයි තහවුරු කරගන්න — බොහෝ ටෙන්ඩර් තොග තොග වෙළඳාමේ හෝ විශේෂ මාර්ගවල රැඳේ.</string>
+    <string-array name="market_v3_guide_tenders_why">
+        <item>රේගු ටෙන්ඩර් මගින් සාමාන්‍ය වෙළෙන්දන්ගේ තොග මාර්ගවලින් පිටත වාහන කණ්ඩායම් නිකුත් කළ හැක.</item>
+        <item>ටෙන්ඩර් ප්‍රමාණය හදිසියේ වැඩි වුවහොත්, එම වාහන විවෘත වෙළඳපොළට පැමිණි පසු ආසන්න කොටස්වල සිල්ලර මිලට පීඩනයක් ඇති විය හැක.</item>
+        <item>ටෙන්ඩර් නිරීක්ෂණය කරන වෙළෙන්දන්ට විකල්ප තොග සහ තරඟකාරී වාහන පිළිබඳ කල්තියා දැනුම් දීමක් ලැබේ.</item>
+    </string-array>
+    <string-array name="market_v3_guide_tenders_how">
+        <item>අපි ශ්‍රී ලංකා රේගුවේ ටෙන්ඩර් විකුණුම් පිටු, වාහන ආශ්‍රිත ටෙන්ඩර් සබැඳි සහ ක්‍රියාකාරකම් ගණන් සඳහා පරීක්ෂා කරමු.</item>
+        <item>සංඥා අගය සාමාන්‍යයෙන් එම කාලය තුළ නිරීක්ෂණය කළ ගැළපෙන වාහන ටෙන්ඩර් සඳහන් ගණනයි.</item>
+        <item>ටෙන්ඩර් ගණන ඉහළ යාම සැපයුම පිළිබඳ පූර්ව අනතුරු ඇඟවීමකි; ඊළඟ දිනයේම සිල්ලර මිල අඩු වන බවට සහතිකයක් නොවේ.</item>
+        <item>අවම මිල වෙනස් කිරීමට පෙර, ටෙන්ඩර් ඉහළ යාම් Motormila හි කොටස් මධ්‍ය මිල සමඟ සසඳා බලන්න.</item>
+    </string-array>
+
+    <string name="market_v3_guide_import_parity_title">ආනයන සමානතාව සහ ගොඩබෑමේ පිරිවැය</string>
+    <string name="market_v3_guide_import_parity_summary">ආනයන යොමු සහ ගොඩබෑමේ පිරිවැය ලබා ගැනීමේ හැකියාව පිළිබඳ සංඥා — වෙළෙන්දන්ගේ පිරිවැය පරීක්ෂාව සඳහා සමානතා / CIF ආකාරයේ යොමු පිටු සක්‍රීයද යන්න.</string>
+    <string name="market_v3_guide_import_parity_tip">ගොඩබෑමේ පිරිවැය යොමු ලබා ගත හැකි වී ඔබේ සිල්ලර මිල ආදේශක සමානතාවට වඩා බොහෝ ඉහළින් ඇත්නම්, දැනුවත් ගැනුම්කරුවන් දැඩි ලෙස මිල කේවල් කරනු ඇත — පැහැදිලි හේතුවක් පළ කරන්න, නැතහොත් මිල ගැළපෙන්න.</string>
+    <string-array name="market_v3_guide_import_parity_why">
+        <item>ගොඩබෑමේ පිරිවැය යොමු මගින්, සිල්ලර ලාභයට පෙර ආදේශක ආනයනයක පිරිවැය කීයද යන්න නිර්ණය වේ.</item>
+        <item>සමානතා මූලාශ්‍ර ලබා ගත හැකි විට, වෙළෙන්දන්ට භාවිත වාහන ඉල්ලුම් මිල ආදේශක පිරිවැය සමඟ සසඳා බැලිය හැක.</item>
+        <item>ආනයන යොමු නැති හෝ යල් පැන ගිය විට, CIF / තීරු බදු මත පදනම් වූ අවම මිල ගැන ඔබට කිසිදු දැක්මක් නැත.</item>
+    </string-array>
+    <string-array name="market_v3_guide_import_parity_how">
+        <item>අපි මෙය ලබා ගත හැකි බව / යොමු සංඥාවක් ලෙස සලකමු: ආනයන සමානතා හෝ ගොඩබෑමේ පිරිවැය යොමු පිටු ප්‍රතිචාර දක්වනවාද යන්න.</item>
+        <item>\'ලබා ගත හැක\' යන අගයෙන් අදහස් වන්නේ එම නිරීක්ෂණ කාලය තුළ යොමු පිටුව වෙත ළඟා විය හැකි බවයි.</item>
+        <item>සංඥාව සූදානම් බව පරීක්ෂා කිරීමක් ලෙස භාවිත කර, පසුව සන්දර්භය සඳහා වේදිකාවේ මාර්ගෝපදේශය සහ අදාළ දත්ත විවෘත කරන්න.</item>
+        <item>සජීවී දැන්වීම් මධ්‍ය මිල සමඟ සසඳන්න — ඉල්ලුමක් නැතිව සමානතාවෙන් පමණක් පැරණි තොග අලෙවි නොවේ.</item>
+    </string-array>
+</resources>

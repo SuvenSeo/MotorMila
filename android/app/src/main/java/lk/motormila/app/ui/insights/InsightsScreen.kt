@@ -1,16 +1,7 @@
 package lk.motormila.app.ui.insights
 
-import lk.motormila.app.R
-import androidx.compose.ui.res.stringResource
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,92 +9,62 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Power
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import lk.motormila.app.core.format.formatLkr
-import lk.motormila.app.core.format.formatLkrCompact
-import lk.motormila.app.core.format.formatPct
-import lk.motormila.app.core.motion.rememberReducedMotion
-import lk.motormila.app.core.ui.ErrorRetry
-import lk.motormila.app.core.ui.SectionTitle
-import lk.motormila.app.core.ui.SkeletonList
-import lk.motormila.app.domain.model.DistrictStat
-import lk.motormila.app.domain.model.DistrictVelocity
+import java.util.Locale
+import lk.motormila.app.R
+import lk.motormila.app.core.format.LkrFormat
 import lk.motormila.app.domain.model.Listing
-import lk.motormila.app.domain.model.PriceDrop
-import lk.motormila.app.domain.model.TrendPoint
-import lk.motormila.app.ui.components.LivePulse
-import lk.motormila.app.ui.components.MotormilaChoiceChip
-import lk.motormila.app.ui.components.MotormilaChipTabs
-import lk.motormila.app.ui.components.MotormilaEyebrow
-import lk.motormila.app.ui.components.MotormilaGhostButton
-import lk.motormila.app.ui.components.MotormilaMetricTile
-import lk.motormila.app.ui.components.MotormilaPage
-import lk.motormila.app.ui.components.MotormilaPrimaryButton
-import lk.motormila.app.ui.components.MotormilaSurface
-import lk.motormila.app.ui.components.OfflineBanner
-import lk.motormila.app.ui.components.SriLankaHeatMap
-import lk.motormila.app.ui.components.toMapPoint
-import lk.motormila.app.ui.theme.AppleEasing
-import lk.motormila.app.ui.theme.MotormilaGood
-import lk.motormila.app.ui.theme.MotormilaOnSurface
-import lk.motormila.app.ui.theme.MotormilaOutline
-import lk.motormila.app.ui.theme.MotormilaPrimary
-import lk.motormila.app.ui.theme.MotormilaPrimaryBright
-import lk.motormila.app.ui.theme.MotormilaRadius
-import lk.motormila.app.ui.theme.MotormilaSecondaryText
-import lk.motormila.app.ui.theme.MotormilaSurface as MotormilaSurfaceColor
-import lk.motormila.app.ui.theme.MotormilaSurfaceHigh
-import lk.motormila.app.ui.theme.MotormilaWarn
-import lk.motormila.app.ui.theme.rememberHaptics
-
-private val tabs = listOf("Trends", "EV Intelligence", "Index", "Districts", "Pulse")
+import lk.motormila.app.domain.model.PriceIndex
+import lk.motormila.app.ui.LocalBottomChrome
+import lk.motormila.app.ui.components.MmButton
+import lk.motormila.app.ui.components.MmButtonStyle
+import lk.motormila.app.ui.kit.MmChartCard
+import lk.motormila.app.ui.kit.MmCompactHero
+import lk.motormila.app.ui.kit.MmDataTable
+import lk.motormila.app.ui.kit.MmDotEyebrow
+import lk.motormila.app.ui.kit.MmHairline
+import lk.motormila.app.ui.kit.MmHeroArt
+import lk.motormila.app.ui.kit.MmHeroSize
+import lk.motormila.app.ui.kit.MmMethodBlock
+import lk.motormila.app.ui.kit.MmPhotoHero
+import lk.motormila.app.ui.kit.MmReportTabs
+import lk.motormila.app.ui.kit.MmSection
+import lk.motormila.app.ui.kit.MmStat
+import lk.motormila.app.ui.kit.MmStatStrip
+import lk.motormila.app.ui.kit.MmTable
+import lk.motormila.app.ui.theme.MmColors
+import lk.motormila.app.ui.theme.MmShapes
+import lk.motormila.app.ui.theme.MmSpacing
+import lk.motormila.app.ui.theme.MmType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,471 +79,246 @@ fun InsightsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()
-    val snacks = remember { SnackbarHostState() }
-    val reducedMotion = rememberReducedMotion()
-    val haptics = rememberHaptics()
-    var tab by remember { mutableIntStateOf(initialTab.coerceIn(0, tabs.lastIndex)) }
+    val tabs = listOf(
+        stringResource(R.string.mr_trends),
+        stringResource(R.string.mr_ev),
+        stringResource(R.string.mr_index_eyebrow),
+        stringResource(R.string.mr_districts),
+        stringResource(R.string.mr_pulse),
+    )
+    var tab by rememberSaveable(initialTab) { mutableIntStateOf(initialTab.coerceIn(tabs.indices)) }
+    val panes = rememberSaveableStateHolder()
+    val colors = MmColors.current
+    val refresh: () -> Unit = { viewModel.onEvent(InsightsUiEvent.Refresh) }
 
-    LaunchedEffect(state.error) {
-        state.error?.let {
-            snacks.showSnackbar(it)
-            viewModel.onEvent(InsightsUiEvent.DismissError)
-        }
-    }
-
-    lk.motormila.app.ui.common.MmScreen(title = stringResource(R.string.scr_ins_title), showBack = false, snackbarHostState = snacks, edgeToEdge = true) {
-        val screenInsets = lk.motormila.app.ui.common.LocalMmScreenInsets.current
-        Column(Modifier.fillMaxSize().padding(top = screenInsets.top)) {
-            MotormilaChipTabs(
-                tabs = tabs,
-                selected = tab,
-                onSelect = {
-                    if (!reducedMotion) haptics.tick()
-                    tab = it
-                },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    Column(Modifier.fillMaxSize().background(colors.background).statusBarsPadding()) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = MmSpacing.touch).padding(horizontal = MmSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.mr_insights),
+                style = MmType.current.titleS,
+                color = colors.textPrimary,
+                modifier = Modifier.weight(1f).padding(start = MmSpacing.md),
             )
-            // Tab panes pad only for the floating tab bar (the header + chips sit above).
-            androidx.compose.runtime.CompositionLocalProvider(
-                lk.motormila.app.ui.common.LocalMmScreenInsets provides lk.motormila.app.ui.common.MmScreenInsets(top = 0.dp, bottom = screenInsets.bottom),
+            IconButton(
+                onClick = refresh,
+                enabled = !state.isLoading && !state.isRefreshing,
+                modifier = Modifier.size(MmSpacing.touch),
             ) {
-            lk.motormila.app.ui.components.MmPullToRefresh(
-                isRefreshing = state.isRefreshing,
-                onRefresh = { viewModel.onEvent(InsightsUiEvent.Refresh) },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                when {
-                    state.isLoading -> SkeletonList()
-                    state.error != null && state.trends.isEmpty() && state.index.isEmpty() ->
-                        ErrorRetry(state.error ?: "Error", onRetry = { viewModel.onEvent(InsightsUiEvent.Refresh) })
-                    else -> AnimatedContent(
-                        targetState = tab,
-                        transitionSpec = {
-                            fadeIn(tween(220, easing = AppleEasing)) togetherWith
-                                fadeOut(tween(160, easing = AppleEasing))
-                        },
-                        label = "insights-tab",
-                    ) { current ->
-                        when (current) {
-                            0 -> TrendsTab(state, viewModel, onSearchModels)
-                            1 -> EvTab(state, viewModel, onChargersClick)
-                            2 -> IndexTab(state, onUpgrade)
-                            3 -> DistrictsTab(state, onDrillDistrict)
-                            else -> PulseTab(state, live, onOpenPulseDetail)
-                        }
+                Icon(Icons.Filled.Refresh, stringResource(R.string.mr_refresh), tint = colors.brandText)
+            }
+        }
+        MmReportTabs(tabs = tabs, selectedIndex = tab, onSelect = { tab = it })
+        MmHairline()
+        if (state.isRefreshing || state.error != null) {
+            ReportNotice(
+                text = stringResource(
+                    when {
+                        state.isRefreshing -> R.string.mr_loading
+                        state.offline -> R.string.mr_offline
+                        else -> R.string.mr_error
+                    },
+                ),
+                modifier = Modifier.padding(horizontal = MmSpacing.gutter, vertical = MmSpacing.sm),
+                loading = state.isRefreshing,
+            )
+        }
+        PullToRefreshBox(
+            isRefreshing = state.isRefreshing,
+            onRefresh = refresh,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            indicator = {},
+        ) {
+            if (state.isLoading) {
+                ReportNotice(stringResource(R.string.mr_loading), Modifier.padding(MmSpacing.gutter), loading = true)
+            } else {
+                panes.SaveableStateProvider(tab) {
+                    when (tab) {
+                        0 -> TrendsTab(state, viewModel, onSearchModels)
+                        1 -> EvTab(state, viewModel, onChargersClick, onSearchModels)
+                        2 -> PriceIndexPane(
+                            index = if (state.priceIndex.points.isEmpty() && state.priceIndex.methodology.isBlank() && state.priceIndex.segments.isEmpty()) {
+                                PriceIndex(points = state.index)
+                            } else {
+                                state.priceIndex
+                            },
+                            onOpenPro = onUpgrade,
+                        )
+                        3 -> DistrictsTab(state, onDrillDistrict)
+                        else -> PulseTab(state, live, onOpenPulseDetail)
                     }
                 }
-            }
             }
         }
     }
 }
-
-// ---------- 1. Trend Studio Module ----------
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TrendsTab(
-    state: InsightsUiState,
-    viewModel: InsightsViewModel,
-    onSearchModels: (String) -> Unit,
-) {
-    val s = state.selectors
-    val popularMakes = listOf("Toyota", "Honda", "Nissan", "Suzuki", "BMW", "Hyundai")
-    val popularModels = when (s.make.lowercase().trim()) {
-        "toyota" -> listOf("Premio", "Aqua", "Axio", "Vitz", "Prius", "Vezel")
-        "honda" -> listOf("Grace", "Vezel", "Fit", "Civic", "Insight")
-        "suzuki" -> listOf("Alto", "Wagon R", "Swift", "Spacia")
-        else -> listOf("Premio", "Aqua", "Grace", "Alto", "Vezel")
+private fun TrendsTab(state: InsightsUiState, viewModel: InsightsViewModel, onSearchModels: (String) -> Unit) {
+    val locale = reportLocale()
+    val points = state.trends.sortedWith(compareBy({ it.year }, { it.month }))
+    val medians = points.filter { it.medianPriceLkr?.let { price -> price.isFinite() && price > 0 } == true }
+    val latest = medians.lastOrNull()
+    val selectors = state.selectors
+    var make by rememberSaveable { mutableStateOf(selectors.make) }
+    var model by rememberSaveable { mutableStateOf(selectors.model) }
+    var condition by rememberSaveable { mutableStateOf(selectors.condition) }
+    var district by rememberSaveable {
+        mutableStateOf(selectors.district.takeUnless { it == "All districts" }.orEmpty())
     }
 
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = lk.motormila.app.ui.common.mmScreenPadding(horizontal = 16.dp, top = 16.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        // Hero Header: Eyebrow Pill, Headline with negative letter spacing, Subtitle
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = reportPadding()) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MotormilaEyebrow("TREND STUDIO")
-
-                Text(
-                    text = "Price trends.",
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = (-0.5).sp,
-                        color = MotormilaOnSurface,
-                    ),
-                )
-
-                Text(
-                    text = "District-aware price movement, historical trajectory, and mix-adjusted bands from verified listings.",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MotormilaSecondaryText,
-                        lineHeight = 20.sp,
-                    ),
-                )
-            }
+            MmPhotoHero(
+                image = MmHeroArt.colombo,
+                title = stringResource(R.string.mr_trends_lead),
+                accent = stringResource(R.string.mr_trends_accent),
+                eyebrow = stringResource(R.string.mr_trends),
+                body = stringResource(R.string.mr_trends_intro),
+                size = MmHeroSize.Short,
+            )
         }
-
-        // Offline badge + market summary strip (StatsRepository.summary).
-        item {
-            OfflineBanner(visible = state.offline)
-        }
-
         state.summary?.let { summary ->
             item {
-                MotormilaSurface(
-                    modifier = Modifier.semantics {
-                        contentDescription = "Market summary, ${summary.totalListings} listings"
-                    },
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = "MARKET SNAPSHOT",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp,
-                            color = MotormilaSecondaryText,
-                        ),
-                    )
-                    SummaryKpiFlow(summary)
-                }
-            }
-        }
-
-        // Selectors Card (16dp rounded glass card)
-        item {
-            MotormilaSurface(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "MARKET FILTERS",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp,
-                        color = MotormilaSecondaryText,
-                    ),
-                )
-
-                // Make & Model Row
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    InsightTextField("Make", s.make, Modifier.weight(1f)) {
-                        viewModel.onEvent(InsightsUiEvent.SelectorsChanged(s.copy(make = it)))
-                    }
-                    InsightTextField("Model", s.model, Modifier.weight(1f)) {
-                        viewModel.onEvent(InsightsUiEvent.SelectorsChanged(s.copy(model = it)))
-                    }
-                }
-
-                // Quick Make Chips
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    popularMakes.forEach { makeName ->
-                        MotormilaChoiceChip(
-                            label = makeName,
-                            selected = s.make.equals(makeName, ignoreCase = true),
-                            compact = true,
-                            onClick = {
-                                val nextMake = if (s.make.equals(makeName, ignoreCase = true)) "" else makeName
-                                viewModel.onEvent(InsightsUiEvent.SelectorsChanged(s.copy(make = nextMake)))
-                            },
-                        )
-                    }
-                }
-
-                // Condition & District Row
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    InsightTextField("Condition", s.condition, Modifier.weight(1f)) {
-                        viewModel.onEvent(InsightsUiEvent.SelectorsChanged(s.copy(condition = it)))
-                    }
-                    InsightTextField("District", s.district, Modifier.weight(1f)) {
-                        viewModel.onEvent(InsightsUiEvent.SelectorsChanged(s.copy(district = it)))
-                    }
-                }
-
-                // Quick District Chips
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("All districts", "Colombo", "Kandy", "Gampaha", "Kurunegala").forEach { dist ->
-                        MotormilaChoiceChip(
-                            label = dist,
-                            selected = s.district.equals(dist, ignoreCase = true),
-                            compact = true,
-                            onClick = {
-                                viewModel.onEvent(InsightsUiEvent.SelectorsChanged(s.copy(district = dist)))
-                            },
-                        )
-                    }
-                }
-            }
-        }
-
-        // Median price movement chart (real tracked points only; no synthetic band)
-        item {
-            MotormilaSurface(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.scr_ins_median_movement),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp,
-                            color = MotormilaSecondaryText,
-                        ),
-                    )
-                }
-
-                // Key metric callout
-                val latestPoint = state.trends.lastOrNull()
-                if (latestPoint != null) {
-                    val med = latestPoint.medianPriceLkr ?: latestPoint.avgPriceLkr ?: 0.0
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Bottom,
-                    ) {
-                        Column {
-                            Text(
-                                text = lk.motormila.app.ui.components.MmPriceFormat.compact(med),
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontFeatureSettings = "tnum",
-                                    color = MotormilaOnSurface,
-                                ),
-                            )
-                            Text(
-                                text = "Latest tracked median · ${latestPoint.listingCount} listings",
-                                style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-                            )
-                        }
-                        Text(
-                            text = "${state.trends.size} monthly periods",
-                            style = MaterialTheme.typography.labelSmall.copy(color = MotormilaPrimaryBright),
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(4.dp))
-
-                val trendValues = state.trends.mapNotNull { p -> (p.medianPriceLkr ?: p.avgPriceLkr)?.takeIf { it > 0 } }
-                val trendLabels = state.trends.filter { p -> ((p.medianPriceLkr ?: p.avgPriceLkr) ?: 0.0) > 0 }
-                    .map { p -> lk.motormila.app.ui.common.monthLabel(p.year, p.month) }
-                if (trendValues.size >= 2) {
-                    lk.motormila.app.ui.common.TrendLineChart(
-                        values = trendValues,
-                        xLabels = trendLabels,
-                        yLabel = { lk.motormila.app.ui.components.MmPriceFormat.compactAmount(it).removeSuffix(" Mn") + " Mn" },
-                        contentDescription = stringResource(R.string.scr_ins_chart_cd, trendValues.size),
-                        height = 200.dp,
-                    )
-                } else {
-                    Text(
-                        stringResource(R.string.scr_ins_chart_sparse),
-                        style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText),
-                    )
-                }
-
-                state.trendCoverageNote?.let {
-                    Surface(
-                        shape = MotormilaRadius.lg,
-                        color = MotormilaSurfaceColor,
-                        border = BorderStroke(1.dp, MotormilaOutline),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = "Scope: $it",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                color = MotormilaSecondaryText,
-                                fontSize = 11.sp,
+                val snapshot = summary.lastUpdated?.take(10)?.takeIf { it.isNotBlank() }
+                val source = if (snapshot == null) stringResource(R.string.mr_live_ads)
+                    else stringResource(R.string.mr_live_as_of, snapshot)
+                MmSection(title = stringResource(R.string.mr_market_snapshot), eyebrow = stringResource(R.string.mr_trends)) {
+                    MmStatStrip(
+                        listOf(
+                            MmStat(stringResource(R.string.mr_live_listings), reportNumber(summary.totalListings, locale), source),
+                            MmStat(
+                                stringResource(R.string.mr_new_ads),
+                                reportNumber(summary.listingsThisWeek, locale),
+                                stringResource(R.string.mr_last_seven_days),
                             ),
-                            modifier = Modifier.padding(8.dp),
-                        )
-                    }
+                        ),
+                    )
                 }
             }
         }
-
-        // Search Listings CTA
         item {
-            val query = "${s.make} ${s.model}".trim().ifBlank { "All listings" }
-            MotormilaPrimaryButton(
-                label = "Search $query in live inventory",
-                leadingIcon = Icons.Filled.Search,
-                onClick = { onSearchModels("${s.make} ${s.model}".trim()) },
-            )
+            MmSection(title = stringResource(R.string.mr_filters), eyebrow = stringResource(R.string.mr_trends)) {
+                ReportCard {
+                    Row(horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm)) {
+                        ReportField(stringResource(R.string.mr_make), make, { make = it }, Modifier.weight(1f))
+                        ReportField(stringResource(R.string.mr_model), model, { model = it }, Modifier.weight(1f))
+                    }
+                    ReportField(stringResource(R.string.mr_district), district, { district = it }, Modifier.fillMaxWidth())
+                    ReportNote(stringResource(R.string.mr_condition))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(MmSpacing.sm),
+                    ) {
+                        listOf(
+                            "Any" to R.string.mr_any,
+                            "used" to R.string.mr_used,
+                            "reconditioned" to R.string.mr_reconditioned,
+                            "brand_new" to R.string.mr_brand_new,
+                        ).forEach { (value, label) ->
+                            ReportChoice(stringResource(label), condition == value) { condition = value }
+                        }
+                    }
+                    MmButton(
+                        text = stringResource(R.string.mr_apply),
+                        onClick = {
+                            viewModel.onEvent(InsightsUiEvent.SelectorsChanged(
+                                TrendSelectors(make.trim(), model.trim(), condition, district.trim().ifBlank { "All districts" }),
+                            ))
+                        },
+                    )
+                }
+            }
+        }
+        item {
+            MmSection(
+                title = stringResource(R.string.mr_trends_history),
+                eyebrow = stringResource(R.string.mr_history),
+                description = stringResource(R.string.mr_trends_history_note),
+            ) {
+                if (points.isEmpty()) {
+                    ReportNote(stringResource(R.string.mr_trends_empty))
+                } else {
+                    MmChartCard(
+                        title = stringResource(R.string.mr_median),
+                        value = latest?.let { LkrFormat.compact(it.medianPriceLkr) },
+                        subtitle = latest?.let {
+                            stringResource(
+                                R.string.mr_ads_period,
+                                reportNumber(it.listingCount, locale),
+                                reportMonth(it.reportPeriod(), locale),
+                            )
+                        },
+                        table = MmTable(
+                            columns = listOf(
+                                stringResource(R.string.mr_month),
+                                stringResource(R.string.mr_median_lkr),
+                                stringResource(R.string.mr_avg_lkr),
+                                stringResource(R.string.mr_ads),
+                            ),
+                            rows = points.map {
+                                listOf(
+                                    reportMonth(it.reportPeriod(), locale),
+                                    reportNumber(it.medianPriceLkr, locale),
+                                    reportNumber(it.avgPriceLkr, locale),
+                                    reportNumber(it.listingCount, locale),
+                                )
+                            },
+                        ),
+                    ) { chart ->
+                        ReportLine(
+                            values = medians.mapNotNull { it.medianPriceLkr },
+                            firstLabel = medians.firstOrNull()?.let { reportMonth(it.reportPeriod(), locale) }.orEmpty(),
+                            lastLabel = latest?.let { reportMonth(it.reportPeriod(), locale) }.orEmpty(),
+                            description = stringResource(R.string.mr_trends_chart_desc),
+                            tickLabel = { LkrFormat.axis(it) },
+                            modifier = chart,
+                            emptyText = stringResource(R.string.mr_trends_no_median),
+                        )
+                    }
+                }
+                state.trendCoverageNote?.takeIf { it.isNotBlank() }?.let {
+                    ReportNote(
+                        if (locale.language == "en") it else stringResource(R.string.mr_trends_coverage),
+                        Modifier.padding(top = MmSpacing.md),
+                    )
+                }
+                MmButton(
+                    text = stringResource(R.string.mr_search_ads),
+                    onClick = { onSearchModels("${selectors.make} ${selectors.model}".trim()) },
+                    style = MmButtonStyle.Secondary,
+                    modifier = Modifier.padding(top = MmSpacing.md),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun InsightTextField(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    onChange: (String) -> Unit,
-) {
+private fun ReportField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier) {
+    val c = MmColors.current
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(label) },
+        modifier = modifier.heightIn(min = MmSpacing.touch),
+        label = { Text(label, style = MmType.current.labelS) },
+        textStyle = MmType.current.bodyM,
         singleLine = true,
-        shape = MotormilaRadius.lg,
+        shape = MmShapes.sm,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MotormilaPrimary,
-            unfocusedBorderColor = MotormilaOutline,
-            focusedContainerColor = MotormilaSurfaceColor,
-            unfocusedContainerColor = MotormilaSurfaceColor,
-            focusedTextColor = MotormilaOnSurface,
-            unfocusedTextColor = MotormilaOnSurface,
-            focusedLabelColor = MotormilaPrimaryBright,
-            unfocusedLabelColor = MotormilaSecondaryText,
+            focusedTextColor = c.textPrimary,
+            unfocusedTextColor = c.textPrimary,
+            focusedLabelColor = c.brandText,
+            unfocusedLabelColor = c.textSecondary,
+            focusedBorderColor = c.brandText,
+            unfocusedBorderColor = c.outlineStrong,
+            cursorColor = c.brandText,
         ),
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp),
     )
 }
-
-// ---------- Shared market-data sections (summary / velocity / fuel / drops / live) ----------
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SummaryKpiFlow(summary: lk.motormila.app.domain.model.StatsSummary) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        MotormilaMetricTile(label = "Live", value = summary.totalListings.toString())
-        MotormilaMetricTile(label = "Avg price", value = lk.motormila.app.ui.common.mn(summary.avgPriceLkr))
-        MotormilaMetricTile(label = "Good deals", value = summary.goodDealsCount.toString())
-        MotormilaMetricTile(label = "New / 7d", value = summary.listingsThisWeek.toString())
-        summary.priceChangeMom?.let {
-            MotormilaMetricTile(label = "MoM", value = formatPct(it))
-        }
-    }
-}
-
-/** Static velocity bars (no animation — reduced-motion safe by construction). */
-@Composable
-private fun VelocityRow(v: DistrictVelocity, maxScore: Double) {
-    val frac = if (maxScore > 0) (v.velocityScore / maxScore).toFloat().coerceIn(0f, 1f) else 0f
-    MotormilaSurface(
-        modifier = Modifier.semantics {
-            contentDescription =
-                "${v.district} velocity ${"%.1f".format(v.velocityScore)}, ${v.new7dCount} new in 7 days"
-        },
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(v.district, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                Text(
-                    "+${v.new7dCount} / 7d",
-                    style = MaterialTheme.typography.labelMedium.copy(color = MotormilaPrimaryBright),
-                )
-            }
-            Box(
-                Modifier.fillMaxWidth().height(8.dp)
-                    .clip(MotormilaRadius.pill)
-                    .background(MotormilaSurfaceColor),
-            ) {
-                Box(
-                    Modifier.fillMaxWidth(frac).height(8.dp)
-                        .clip(MotormilaRadius.pill)
-                        .background(MotormilaPrimary),
-                )
-            }
-            Text(
-                "Velocity ${"%.1f".format(v.velocityScore)} · ${v.listingCount} listings",
-                style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-            )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FuelMixRow(mix: List<lk.motormila.app.domain.model.FuelMixBucket>) {
-    if (mix.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = "FUEL MIX",
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
-                color = MotormilaSecondaryText,
-            ),
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            mix.forEach { bucket ->
-                MotormilaMetricTile(
-                    label = bucket.fuelType,
-                    value = formatPct(bucket.pct, 0),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun PriceDropCard(drop: PriceDrop) {
-    MotormilaSurface(
-        modifier = Modifier.semantics {
-            contentDescription =
-                "Price drop ${drop.listing.displayName}, down ${formatPct(drop.dropPct, 0)}"
-        },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            drop.listing.displayName,
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-        )
-        Text(
-            "${lk.motormila.app.ui.common.mn(drop.previousPriceLkr)} → ${lk.motormila.app.ui.common.mn(drop.newPriceLkr)} · −${formatPct(drop.dropPct, 0).trimStart('+')}",
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontFeatureSettings = "tnum",
-                color = MotormilaGood,
-            ),
-        )
-        Text(
-            "${drop.listing.district ?: "Sri Lanka"} · ${drop.droppedAt.take(10)}",
-            style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-        )
-    }
-}
-
-@Composable
-private fun LiveTicker(live: List<Listing>) {
-    if (live.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LivePulse()
-            Text(
-                text = "LIVE NOW · ${live.size} fresh listings",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                    color = MotormilaSecondaryText,
-                ),
-            )
-        }
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            live.take(8).forEach { listing ->
-                MotormilaMetricTile(
-                    label = listing.displayName,
-                    value = lk.motormila.app.ui.common.mn(listing.priceLkr),
-                )
-            }
-        }
-    }
-}
-
-// ---------- 2. EV Intelligence Module ----------
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -590,471 +326,358 @@ private fun EvTab(
     state: InsightsUiState,
     viewModel: InsightsViewModel,
     onChargersClick: () -> Unit,
+    onSearchModels: (String) -> Unit,
 ) {
     val ev = state.ev
-
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = lk.motormila.app.ui.common.mmScreenPadding(horizontal = 16.dp, top = 16.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        // Hero Header: Eyebrow Pill, Headline with negative letter spacing, Subtitle
+    val locale = reportLocale()
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = reportPadding()) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Surface(
-                    shape = MotormilaRadius.pill,
-                    color = MotormilaSurfaceHigh,
-                    border = BorderStroke(1.dp, MotormilaOutline),
-                ) {
-                    Text(
-                        text = "• ⚡ EV INTELLIGENCE",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp,
-                            color = MotormilaPrimaryBright,
-                        ),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
-                }
-
-                Text(
-                    text = "EV buying signals.",
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = (-0.5).sp,
-                        color = MotormilaOnSurface,
-                    ),
-                )
-
-                Text(
-                    text = "Battery health, charging fit, and duty signals for the Sri Lankan EV market.",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MotormilaSecondaryText,
-                        lineHeight = 20.sp,
-                    ),
-                )
-            }
+            MmCompactHero(
+                title = stringResource(R.string.mr_ev_lead),
+                accent = stringResource(R.string.mr_ev_accent),
+                eyebrow = stringResource(R.string.mr_ev),
+                body = stringResource(R.string.mr_ev_intro),
+            )
         }
-
-        // Metric Cards Grid: ELECTRIC LISTINGS LIVE: 599, EV MARKET SHARE: 0.3%
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    MotormilaSurface(modifier = Modifier.weight(1f), fillMaxWidth = false) {
-                        Text(
-                            text = "ELECTRIC LISTINGS LIVE",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.8.sp,
-                                fontSize = 10.sp,
-                                color = MotormilaSecondaryText,
-                            ),
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = ev?.count?.takeIf { it > 0 }?.toString() ?: "—",
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontFeatureSettings = "tnum",
-                                fontSize = 28.sp,
-                                color = MotormilaPrimaryBright,
-                            ),
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = "Tracked across all SL portals",
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = MotormilaSecondaryText,
-                                fontSize = 11.sp,
-                            ),
-                        )
-                    }
-
-                    MotormilaSurface(modifier = Modifier.weight(1f), fillMaxWidth = false) {
-                        Text(
-                            text = "EV MARKET SHARE",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.8.sp,
-                                fontSize = 10.sp,
-                                color = MotormilaSecondaryText,
-                            ),
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = ev?.let { "%.1f%%".format(it.sharePct) } ?: "—",
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontFeatureSettings = "tnum",
-                                fontSize = 28.sp,
-                                color = MotormilaGood,
-                            ),
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = "Of total verified vehicle stock",
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = MotormilaSecondaryText,
-                                fontSize = 11.sp,
-                            ),
-                        )
-                    }
-                }
-
-                // Only real backend data: mean asking price of live EV listings. The
-                // hybrid benchmark shows only when served; no estimated savings/payback here.
-                MotormilaSurface(
-                    contentPadding = PaddingValues(14.dp),
-                ) {
-                    Text(
-                        text = "AVERAGE EV PRICE",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
-                            color = MotormilaSecondaryText,
+            MmSection(title = stringResource(R.string.mr_ev_snapshot), eyebrow = stringResource(R.string.mr_ev)) {
+                if (ev == null) {
+                    ReportNote(stringResource(R.string.mr_ev_empty))
+                } else {
+                    val source = stringResource(R.string.mr_live_ads)
+                    MmStatStrip(
+                        listOf(
+                            MmStat(stringResource(R.string.mr_ev_listings), reportNumber(ev.count, locale), source),
+                            MmStat(stringResource(R.string.mr_ev_share), reportPercent(ev.sharePct, locale), source),
                         ),
                     )
-                    Text(
-                        text = ev?.avgPriceLkr?.let { lk.motormila.app.ui.common.mn(it) } ?: "—",
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontFeatureSettings = "tnum",
-                            color = MotormilaOnSurface,
-                        ),
-                    )
-                    ev?.aquaMedianLkr?.takeIf { it > 0 }?.let { aqua ->
-                        Text(
-                            text = "Hybrid benchmark (median): ${lk.motormila.app.ui.common.mn(aqua)}",
-                            style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText, fontSize = 10.sp),
-                        )
-                    }
-                }
-            }
-        }
-
-        // Fuel mix from /stats/fuel-mix (shared with the EV share metric above).
-        item {
-            FuelMixRow(state.fuelMix)
-        }
-
-        // EV Decision Modules (Battery Health, Duty, Charging Fit)
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "BUYING SIGNALS & DECISION GUIDELINES",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp,
-                        color = MotormilaSecondaryText,
-                    ),
-                )
-
-                // 1. Battery Health
-                MotormilaSurface(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Filled.BatteryChargingFull, contentDescription = null, tint = MotormilaPrimaryBright)
-                            Text(stringResource(R.string.ui_insights_battery_health_degradation), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                        }
-                        Text(stringResource(R.string.ui_insights_01_soh), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = MotormilaPrimaryBright))
-                    }
-                    Text(
-                        text = "Insist on an OBD-II diagnostic report before placing a deposit. Maintain a 20%–30% reserve buffer for daily commuting. Japanese domestic imports (Leaf, e-Note, Ariya) degrade at ~2.1% per year under tropical humidity.",
-                        style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText, lineHeight = 18.sp),
-                    )
-                }
-
-                // 2. Duty & Policy
-                MotormilaSurface(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Filled.Shield, contentDescription = null, tint = MotormilaGood)
-                            Text(stringResource(R.string.ui_insights_duty_import_concessions), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                        }
-                        Text(stringResource(R.string.ui_insights_02_tariff), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = MotormilaGood))
-                    }
-                    Text(
-                        text = "Customs duty on battery electric vehicles (BEVs) under 100kW motor capacity carries preferential rates over ICE equivalents. Zero luxury tax applies below statutory CIF thresholds. Confirm HS code customs gazette classification before clearing.",
-                        style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText, lineHeight = 18.sp),
-                    )
-                }
-
-                // 3. Charging Fit
-                MotormilaSurface(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Filled.Power, contentDescription = null, tint = MotormilaWarn)
-                            Text(stringResource(R.string.ui_insights_home_vs_public_charging_fit), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                        }
-                        Text(stringResource(R.string.ui_insights_03_range), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = MotormilaWarn))
-                    }
-                    Text(
-                        text = "Overnight 7kW AC home charging delivers ~LKR 6/km running cost (off-peak tariff) versus LKR 28/km for petrol. Public DC fast charging covers Expressway E01/E02 corridors and Kandy/Galle inter-city corridors.",
-                        style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText, lineHeight = 18.sp),
-                    )
-                }
-            }
-        }
-
-        // Sri Lanka Fast-Charging Network Status
-        item {
-            MotormilaSurface(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Filled.Bolt, contentDescription = null, tint = MotormilaPrimary)
-                        Text(
-                            text = "Sri Lanka Fast-Charging Network",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        )
-                    }
-                    Surface(
-                        shape = MotormilaRadius.pill,
-                        color = MotormilaGood.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, MotormilaGood.copy(alpha = 0.4f)),
-                    ) {
-                        Text(
-                            text = if (state.chargers.isEmpty()) "MAP" else "${state.chargers.size} NEARBY",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 10.sp,
-                                color = MotormilaGood,
-                            ),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        )
-                    }
-                }
-
-                Text(
-                    text = "Open Charge Map points cached for Sri Lanka. Confirm status before you travel.",
-                    style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText, lineHeight = 18.sp),
-                )
-
-                // Connector Standards
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    listOf("CCS2 (50-120kW)", "CHAdeMO (50kW)", "Type 2 (22kW)").forEach { connector ->
-                        Surface(
-                            shape = MotormilaRadius.lg,
-                            color = MotormilaSurfaceColor,
-                            border = BorderStroke(1.dp, MotormilaOutline),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(
-                                text = connector,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MotormilaOnSurface,
-                                ),
-                                modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp),
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                    }
-                }
-
-                // Search Radius Filter
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "Locate chargers within radius",
-                        style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(10, 25, 50, 100).forEach { km ->
-                            MotormilaChoiceChip(
-                                label = "${km}km",
-                                selected = state.chargerRadiusKm == km,
-                                onClick = { viewModel.onEvent(InsightsUiEvent.ChargerRadiusChanged(km)) },
-                                compact = true,
-                            )
-                        }
-                    }
-                }
-
-                // Active Chargers List
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (state.chargers.isEmpty()) {
-                        Text(
-                            "No cached chargers in this radius yet.",
-                            style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText),
-                        )
-                    } else {
-                        state.chargers.take(6).forEach { c ->
-                            Surface(
-                                shape = MotormilaRadius.lg,
-                                color = MotormilaSurfaceColor,
-                                border = BorderStroke(1.dp, MotormilaOutline),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Icon(Icons.Filled.Bolt, contentDescription = null, tint = MotormilaGood, modifier = Modifier.size(16.dp))
-                                    Text(
-                                        text = c,
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            fontSize = 12.sp,
-                                            color = MotormilaOnSurface,
-                                        ),
-                                    )
-                                }
+                    if (ev.avgPriceLkr != null || ev.aquaMedianLkr != null) {
+                        ReportCard(Modifier.padding(top = MmSpacing.md)) {
+                            val basis = stringResource(R.string.mr_ads_period, reportNumber(ev.count, locale), source)
+                            ev.avgPriceLkr?.takeIf { it > 0 }?.let {
+                                ReportNote(stringResource(R.string.mr_ev_avg, LkrFormat.compact(it), basis))
+                            }
+                            ev.aquaMedianLkr?.takeIf { it > 0 }?.let {
+                                ReportNote(stringResource(R.string.mr_ev_hybrid, LkrFormat.compact(it)))
                             }
                         }
                     }
-                    MotormilaGhostButton("Open charger map", onClick = onChargersClick)
                 }
             }
         }
-    }
-}
-
-// ---------- 3. Index Tab ----------
-
-@Composable
-private fun IndexTab(state: InsightsUiState, onUpgrade: () -> Unit) {
-    PriceIndexPane(
-        index = if (state.priceIndex.points.isNotEmpty() || state.priceIndex.methodology.isNotBlank()) {
-            state.priceIndex
-        } else {
-            lk.motormila.app.domain.model.PriceIndex(points = state.index)
-        },
-        onOpenPro = onUpgrade,
-        modifier = Modifier.padding(horizontal = 16.dp),
-    )
-}
-
-// ---------- 4. Districts Tab ----------
-
-@Composable
-private fun DistrictsTab(state: InsightsUiState, onDrillDistrict: (String) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = lk.motormila.app.ui.common.mmScreenPadding(horizontal = 16.dp, top = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { OfflineBanner(visible = state.offline) }
+        if (!ev?.topModels.isNullOrEmpty()) {
+            item {
+                MmSection(title = stringResource(R.string.mr_ev_models), eyebrow = stringResource(R.string.mr_ev)) {
+                    ReportCard {
+                        ev?.topModels.orEmpty().forEachIndexed { index, name ->
+                            if (index != 0) MmHairline()
+                            ReportLink(title = name, onClick = { onSearchModels(name) })
+                        }
+                    }
+                }
+            }
+        }
+        if (state.fuelMix.isNotEmpty()) {
+            item {
+                MmSection(
+                    title = stringResource(R.string.mr_fuel_mix),
+                    eyebrow = stringResource(R.string.mr_ev),
+                    description = stringResource(R.string.mr_fuel_note),
+                ) {
+                    val rows = state.fuelMix.filter { it.pct.isFinite() }
+                    val labels = rows.map { reportFuelLabel(it.fuelType) }
+                    MmChartCard(
+                        title = stringResource(R.string.mr_fuel_share),
+                        table = MmTable(
+                            listOf(stringResource(R.string.mr_fuel), stringResource(R.string.mr_share), stringResource(R.string.mr_ads)),
+                            rows.mapIndexed { i, bucket ->
+                                listOf(labels[i], reportPercent(bucket.pct, locale), reportNumber(bucket.count, locale))
+                            },
+                        ),
+                    ) { chart -> ReportBars(labels.zip(rows.map { it.pct }), chart, maximum = 100.0) }
+                }
+            }
+        }
         item {
-            MotormilaSurface {
-                Text(
-                    "District heat map",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MotormilaOnSurface,
-                )
-                Text(
-                    "Tap a district to open its hub. Dot size is live listing weight.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MotormilaSecondaryText,
-                )
-                Spacer(Modifier.height(8.dp))
-                SriLankaHeatMap(
-                    points = state.districts.map { it.toMapPoint() },
-                    onDistrictClick = onDrillDistrict,
-                )
-            }
-        }
-        item { SectionTitle("Velocity (median days to sell)") }
-        items(state.districts, key = { it.district }) { d: DistrictStat ->
-            DistrictRow(d, onDrill = { onDrillDistrict(d.district) })
-        }
-        if (state.velocities.isNotEmpty()) {
-            item { SectionTitle("District velocity — new supply in 7 days") }
-            val maxScore = state.velocities.maxOfOrNull { it.velocityScore } ?: 0.0
-            items(state.velocities.take(8), key = { "vel-${it.district}" }) { v ->
-                VelocityRow(v, maxScore)
-            }
-        }
-    }
-}
-
-@Composable
-private fun DistrictRow(d: DistrictStat, onDrill: () -> Unit) {
-    val topLine = listOfNotNull(d.topMake, d.topModel)
-        .map { it.trim() }
-        .filter { it.isNotEmpty() }
-        .joinToString(" · ")
-    MotormilaSurface(
-        onClick = onDrill,
-        modifier = Modifier.semantics {
-            contentDescription = "${d.district}, median ${lk.motormila.app.ui.common.mn(d.medianPriceLkr)}, ${d.count} listings"
-        },
-    ) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(d.district, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                Text(
-                    "${lk.motormila.app.ui.common.mn(d.medianPriceLkr)} median · ${d.count} listings",
-                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                    color = MotormilaSecondaryText,
-                )
-                if (topLine.isNotEmpty()) {
-                    Text(
-                        "Top: $topLine",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MotormilaSecondaryText,
+            MmSection(title = stringResource(R.string.mr_charging), eyebrow = stringResource(R.string.mr_ev)) {
+                ReportCard {
+                    ReportNote(stringResource(R.string.mr_charging_source))
+                    ReportNote(stringResource(R.string.mr_charging_radius))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(MmSpacing.sm),
+                    ) {
+                        listOf(10, 25, 50, 100).forEach { km ->
+                            ReportChoice(
+                                stringResource(R.string.mr_km, reportNumber(km, locale)),
+                                selected = state.chargerRadiusKm == km,
+                            ) { viewModel.onEvent(InsightsUiEvent.ChargerRadiusChanged(km)) }
+                        }
+                    }
+                    if (state.chargers.isEmpty()) {
+                        ReportNote(stringResource(R.string.mr_charging_empty))
+                    } else {
+                        state.chargers.take(6).forEach {
+                            MmHairline()
+                            ReportNote(
+                                if (it.endsWith(" · nearby")) stringResource(R.string.mr_nearby, it.removeSuffix(" · nearby")) else it,
+                            )
+                        }
+                    }
+                    MmButton(
+                        text = stringResource(R.string.mr_charging_map),
+                        onClick = onChargersClick,
+                        style = MmButtonStyle.Secondary,
                     )
                 }
             }
-            IconButton(onClick = onDrill, modifier = Modifier.heightIn(min = 48.dp)) {
-                Icon(Icons.Filled.ChevronRight, contentDescription = "Drill into ${d.district}")
+        }
+        item {
+            MmSection(title = stringResource(R.string.mr_ev_checks), eyebrow = stringResource(R.string.mr_ev)) {
+                MmMethodBlock(
+                    title = stringResource(R.string.mr_ev_checks),
+                    steps = listOf(
+                        stringResource(R.string.mr_ev_battery_check),
+                        stringResource(R.string.mr_ev_duty_check),
+                        stringResource(R.string.mr_ev_charging_check),
+                    ),
+                )
             }
         }
     }
 }
 
-// ---------- 5. Pulse Tab ----------
+@Composable
+private fun DistrictsTab(state: InsightsUiState, onDrillDistrict: (String) -> Unit) {
+    val locale = reportLocale()
+    val districts = state.districts.sortedByDescending { it.count }
+    val velocities = state.velocities.filter { it.velocityScore.isFinite() }.take(8)
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = reportPadding()) {
+        item {
+            MmCompactHero(
+                title = stringResource(R.string.mr_districts_lead),
+                accent = stringResource(R.string.mr_districts_accent),
+                eyebrow = stringResource(R.string.mr_districts),
+                body = stringResource(R.string.mr_districts_intro),
+            )
+        }
+        item {
+            MmSection(title = stringResource(R.string.mr_district_supply), eyebrow = stringResource(R.string.mr_districts)) {
+                if (districts.isEmpty()) {
+                    ReportNote(stringResource(R.string.mr_district_empty))
+                } else {
+                    val rows = districts.take(8)
+                    MmChartCard(
+                        title = stringResource(R.string.mr_live_listings),
+                        subtitle = stringResource(R.string.mr_district_supply_note),
+                        table = MmTable(
+                            listOf(stringResource(R.string.mr_district), stringResource(R.string.mr_ads)),
+                            rows.map { listOf(it.district, reportNumber(it.count, locale)) },
+                        ),
+                    ) { chart -> ReportBars(rows.map { it.district to it.count.toDouble() }, chart) }
+                }
+            }
+        }
+        if (districts.isNotEmpty()) {
+            item {
+                MmSection(
+                    title = stringResource(R.string.mr_district_prices),
+                    eyebrow = stringResource(R.string.mr_districts),
+                    description = stringResource(R.string.mr_district_prices_note),
+                ) {
+                    ReportCard {
+                        DistrictEvidenceRow(
+                            title = stringResource(R.string.mr_district),
+                            model = null,
+                            median = stringResource(R.string.mr_median_lkr),
+                            count = stringResource(R.string.mr_ads),
+                        )
+                        districts.forEach { row ->
+                            MmHairline()
+                            DistrictEvidenceRow(
+                                title = row.district,
+                                model = listOfNotNull(row.topMake, row.topModel).joinToString(" ").trim().takeIf { it.isNotEmpty() },
+                                median = reportNumber(row.medianPriceLkr, locale),
+                                count = reportNumber(row.count, locale),
+                                onClick = { onDrillDistrict(row.district) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        if (velocities.isNotEmpty()) {
+            item {
+                MmSection(
+                    title = stringResource(R.string.mr_velocity),
+                    eyebrow = stringResource(R.string.mr_districts),
+                    description = stringResource(R.string.mr_velocity_note),
+                ) {
+                    MmChartCard(
+                        title = stringResource(R.string.mr_new_share),
+                        table = MmTable(
+                            listOf(
+                                stringResource(R.string.mr_district),
+                                stringResource(R.string.mr_new_ads),
+                                stringResource(R.string.mr_ads),
+                                stringResource(R.string.mr_share),
+                            ),
+                            velocities.map {
+                                listOf(
+                                    it.district,
+                                    reportNumber(it.new7dCount, locale),
+                                    reportNumber(it.listingCount, locale),
+                                    reportPercent(100 * it.velocityScore, locale),
+                                )
+                            },
+                        ),
+                    ) { chart ->
+                        ReportBars(velocities.map { it.district to it.velocityScore }, chart, maximum = 1.0)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DistrictEvidenceRow(
+    title: String,
+    model: String?,
+    median: String,
+    count: String,
+    onClick: (() -> Unit)? = null,
+) {
+    val c = MmColors.current
+    val type = MmType.current
+    Row(
+        Modifier.fillMaxWidth()
+            .then(if (onClick == null) Modifier else Modifier.heightIn(min = MmSpacing.touch).clickable(role = Role.Button, onClick = onClick))
+            .padding(vertical = MmSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1.2f)) {
+            Text(title, style = type.labelS, color = if (onClick == null) c.textSecondary else c.brandText)
+            if (model != null) Text(model, style = type.caption, color = c.textSecondary)
+        }
+        Text(median, Modifier.weight(1f), style = type.numeric, color = c.textPrimary, textAlign = TextAlign.End)
+        Text(count, Modifier.weight(0.55f), style = type.numeric, color = c.textPrimary, textAlign = TextAlign.End)
+    }
+}
 
 @Composable
 private fun PulseTab(state: InsightsUiState, live: List<Listing>, onOpenPulseDetail: (String) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = lk.motormila.app.ui.common.mmScreenPadding(horizontal = 16.dp, top = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { OfflineBanner(visible = state.offline) }
-        item { LiveTicker(live) }
+    val locale = reportLocale()
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = reportPadding()) {
+        item {
+            MmCompactHero(
+                title = stringResource(R.string.mr_pulse_lead),
+                accent = stringResource(R.string.mr_pulse_accent),
+                eyebrow = stringResource(R.string.mr_pulse),
+                body = stringResource(R.string.mr_pulse_intro),
+            )
+        }
+        if (live.isNotEmpty()) {
+            item {
+                MmSection(
+                    title = stringResource(R.string.mr_recent_ads),
+                    eyebrow = stringResource(R.string.mr_pulse),
+                    description = stringResource(R.string.mr_live_ads),
+                ) {
+                    ReportCard {
+                        MmDataTable(
+                            MmTable(
+                                listOf(stringResource(R.string.mr_model), stringResource(R.string.mr_asking_lkr)),
+                                live.map { listOf(it.displayName, reportNumber(it.priceLkr, locale)) },
+                            ),
+                        )
+                    }
+                }
+            }
+        }
         if (state.priceDrops.isNotEmpty()) {
-            item { SectionTitle("Biggest price drops · 7 days") }
-            items(state.priceDrops.take(5), key = { "drop-${it.listing.id}" }) { drop ->
-                PriceDropCard(drop)
+            item {
+                MmSection(
+                    title = stringResource(R.string.mr_price_drops),
+                    eyebrow = stringResource(R.string.mr_pulse),
+                    description = stringResource(R.string.mr_last_seven_days),
+                ) {
+                    ReportCard {
+                        MmDataTable(
+                            MmTable(
+                                listOf(
+                                    stringResource(R.string.mr_model),
+                                    stringResource(R.string.mr_before_lkr),
+                                    stringResource(R.string.mr_now_lkr),
+                                    stringResource(R.string.mr_change),
+                                ),
+                                state.priceDrops.take(5).map { drop ->
+                                    listOf(
+                                        drop.listing.displayName,
+                                        reportNumber(drop.previousPriceLkr, locale),
+                                        reportNumber(drop.newPriceLkr, locale),
+                                        reportPercent(-kotlin.math.abs(drop.dropPct), locale, signed = true),
+                                    )
+                                },
+                            ),
+                        )
+                    }
+                }
             }
         }
-        item { SectionTitle("Market Signals Feed") }
-        items(state.pulse, key = { it.id }) { s ->
-            MotormilaSurface(
-                onClick = { onOpenPulseDetail(s.id) },
-                modifier = Modifier.semantics { contentDescription = "Signal ${s.title}" },
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                MotormilaMetricTile(label = s.tag, value = s.tag)
-                Text(s.title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                Text(s.body, style = MaterialTheme.typography.bodySmall, color = MotormilaSecondaryText)
-                Text(s.timeLabel, style = MaterialTheme.typography.labelSmall.copy(color = MotormilaPrimaryBright))
+        item {
+            MmSection(title = stringResource(R.string.mr_signals), eyebrow = stringResource(R.string.mr_pulse)) {
+                if (state.pulse.isEmpty()) {
+                    ReportNote(stringResource(R.string.mr_signals_empty))
+                } else {
+                    ReportCard {
+                        state.pulse.forEachIndexed { i, signal ->
+                            if (i != 0) MmHairline()
+                            Column(
+                                Modifier.fillMaxWidth().heightIn(min = MmSpacing.touch)
+                                    .clickable(role = Role.Button) { onOpenPulseDetail(signal.id) }
+                                    .padding(vertical = MmSpacing.sm),
+                                verticalArrangement = Arrangement.spacedBy(MmSpacing.xs),
+                            ) {
+                                MmDotEyebrow(listOf(signal.tag, signal.timeLabel).filter { it.isNotBlank() }.joinToString(" · "))
+                                Text(signal.title, style = MmType.current.titleS, color = MmColors.current.textPrimary)
+                                ReportNote(signal.body)
+                            }
+                        }
+                    }
+                }
             }
         }
-        item { SectionTitle("Automotive Industry News") }
-        items(state.news, key = { it.id }) { n ->
-            MotormilaSurface(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(n.title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                Text("${n.source} · ${n.timeLabel}", style = MaterialTheme.typography.labelSmall, color = MotormilaSecondaryText)
+        if (state.news.isNotEmpty()) {
+            item {
+                MmSection(title = stringResource(R.string.mr_news), eyebrow = stringResource(R.string.mr_pulse)) {
+                    ReportCard {
+                        state.news.forEachIndexed { i, news ->
+                            if (i != 0) MmHairline()
+                            Text(news.title, style = MmType.current.label, color = MmColors.current.textPrimary)
+                            ReportNote(listOf(news.source, news.timeLabel).filter { it.isNotBlank() }.joinToString(" · "))
+                        }
+                    }
+                }
             }
         }
     }
 }
+
+@Composable
+private fun ReportLink(title: String, onClick: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = MmSpacing.touch)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(title, style = MmType.current.label, color = MmColors.current.brandText)
+    }
+}
+
+@Composable
+private fun reportPadding() = PaddingValues(bottom = LocalBottomChrome.current.contentPadding + MmSpacing.lg)
+
+private fun lk.motormila.app.domain.model.TrendPoint.reportPeriod(): String =
+    "%04d-%02d".format(Locale.ROOT, year, month)

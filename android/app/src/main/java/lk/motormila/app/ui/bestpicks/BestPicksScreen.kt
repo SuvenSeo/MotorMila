@@ -1,6 +1,29 @@
 package lk.motormila.app.ui.bestpicks
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import lk.motormila.app.core.price.PriceVerdict
+import lk.motormila.app.core.price.VerdictBand
+import lk.motormila.app.ui.components.MmButton
+import lk.motormila.app.ui.components.MmChip
+import lk.motormila.app.ui.kit.MmDotEyebrow
+import lk.motormila.app.ui.kit.MmHairline
+import lk.motormila.app.ui.kit.MmHeroArt
+import lk.motormila.app.ui.kit.MmPhotoEmptyPanel
+import lk.motormila.app.ui.kit.MmPhotoHero
+import lk.motormila.app.ui.kit.MmSection
+import lk.motormila.app.ui.kit.MmSectionHeader
+import lk.motormila.app.ui.kit.MmStat
+import lk.motormila.app.ui.kit.MmSurfaceBand
+import lk.motormila.app.ui.search.PriceComparisonMethod
+import lk.motormila.app.ui.theme.MmColors
+import lk.motormila.app.ui.theme.MmMotion
+import lk.motormila.app.ui.theme.MmSpacing
+import lk.motormila.app.ui.theme.MmType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,21 +34,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.TrendingDown
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -33,12 +49,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
@@ -47,27 +59,12 @@ import kotlinx.coroutines.launch
 import lk.motormila.app.R
 import lk.motormila.app.core.format.LkrFormat
 import lk.motormila.app.core.format.formatPct
-import lk.motormila.app.core.motion.rememberReducedMotion
 import lk.motormila.app.domain.model.Listing
 import lk.motormila.app.domain.model.PriceDrop
-import lk.motormila.app.ui.components.BrandLogo
-import lk.motormila.app.ui.components.BrandLogoSize
-import lk.motormila.app.ui.components.EmptyState
 import lk.motormila.app.ui.components.ErrorState
-import lk.motormila.app.ui.components.MotormilaChoiceChip
-import lk.motormila.app.ui.components.MotormilaEyebrow
-import lk.motormila.app.ui.components.MotormilaPrimaryButton
-import lk.motormila.app.ui.components.MotormilaSurface
 import lk.motormila.app.ui.components.ListingCard
 import lk.motormila.app.ui.components.LoadingSkeletonCard
 import lk.motormila.app.ui.components.OfflineBanner
-import lk.motormila.app.ui.theme.MotormilaBg
-import lk.motormila.app.ui.theme.MotormilaGood
-import lk.motormila.app.ui.theme.MotormilaOnSurface
-import lk.motormila.app.ui.theme.MotormilaPrimary
-import lk.motormila.app.ui.theme.MotormilaPrimaryBright
-import lk.motormila.app.ui.theme.MotormilaSecondaryText
-import lk.motormila.app.ui.theme.motormilaReveal
 import lk.motormila.app.ui.theme.rememberHaptics
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,10 +79,9 @@ fun BestPicksScreen(
     val pagingItems = viewModel.paging.collectAsLazyPagingItems()
     val fromSnapshot by viewModel.fromSnapshot.collectAsStateWithLifecycle()
     val snacks = remember { SnackbarHostState() }
-    val reducedMotion = rememberReducedMotion()
+    val reducedMotion = MmMotion.reduced
     val haptics = rememberHaptics()
     val scope = rememberCoroutineScope()
-    val backCd = stringResource(R.string.hub_back)
     val refreshCd = stringResource(R.string.hub_picks_cd_refresh)
     val lockedSort = stringResource(R.string.hub_picks_sort_locked)
 
@@ -106,6 +102,9 @@ fun BestPicksScreen(
         }
     }
 
+    val loaded = if (state.unlocked) pagingItems.itemSnapshotList.items else state.freePicks
+    val gutter = Modifier.padding(horizontal = MmSpacing.gutter)
+
     lk.motormila.app.ui.common.MmScreen(
         title = stringResource(R.string.hub_picks_title),
         onBack = {
@@ -113,6 +112,7 @@ fun BestPicksScreen(
             onBack()
         },
         snackbarHostState = snacks,
+        largeTitle = false,
     ) {
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
@@ -122,38 +122,43 @@ fun BestPicksScreen(
             },
             modifier = Modifier
                 .fillMaxSize()
+                .background(MmColors.current.background)
                 .semantics { contentDescription = refreshCd },
         ) {
-            when {
-                showInitialLoading -> PicksSkeleton()
-                fatalError != null ->
-                    ErrorState(
-                        message = fatalError,
-                        onRetry = {
-                            viewModel.onEvent(BestPicksUiEvent.Refresh)
-                            pagingItems.retry()
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                else -> LazyColumn(
-                    Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    item { OfflineBanner(visible = state.offline) }
-                    if (!state.offline && fromSnapshot && state.unlocked) {
-                        item {
-                            OfflineBanner(
-                                visible = true,
-                                text = stringResource(R.string.offline_snapshot_banner),
-                                onRetry = { pagingItems.refresh() },
-                            )
-                        }
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(MmSpacing.lg),
+            ) {
+                item { PicksHero(state, loaded, showStats = !showInitialLoading && fatalError == null) }
+                if (state.offline) item { OfflineBanner(visible = true, modifier = gutter) }
+                if (!state.offline && fromSnapshot && state.unlocked) {
+                    item {
+                        OfflineBanner(
+                            visible = true,
+                            text = stringResource(R.string.offline_snapshot_banner),
+                            onRetry = { pagingItems.refresh() },
+                            modifier = gutter,
+                        )
                     }
-                    item { PicksHero(unlocked = state.unlocked) }
+                }
+                when {
+                    showInitialLoading -> items(4) { LoadingSkeletonCard(modifier = gutter) }
+                    fatalError != null -> item {
+                        ErrorState(
+                            message = fatalError,
+                            onRetry = {
+                                viewModel.onEvent(BestPicksUiEvent.Refresh)
+                                pagingItems.retry()
+                            },
+                            modifier = gutter,
+                        )
+                    }
+                    else -> {
                     item {
                         SortRow(
                             unlocked = state.unlocked,
                             sort = state.sort,
+                            modifier = gutter,
                             onSort = { next ->
                                 if (!reducedMotion) haptics.tick()
                                 if (next == BestPicksSort.DEAL_SCORE && !state.unlocked) {
@@ -168,31 +173,29 @@ fun BestPicksScreen(
                         CutsSection(
                             drops = state.priceDrops,
                             onListingClick = onListingClick,
+                            onBrowse = onSeeAllSearch,
                             onHaptic = { if (!reducedMotion) haptics.tick() },
                         )
                     }
                     item {
-                        Text(
-                            text = if (state.unlocked) {
-                                stringResource(R.string.hub_picks_ranked)
-                            } else {
-                                stringResource(R.string.hub_picks_free_teasers)
-                            },
-                            style = MaterialTheme.typography.titleSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = MotormilaPrimary,
-                            ),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                        MmSectionHeader(
+                            eyebrow = stringResource(R.string.discovery_market),
+                            title = stringResource(when {
+                                !state.unlocked -> R.string.hub_picks_free_teasers
+                                state.sort == BestPicksSort.RECENCY -> R.string.discovery_picks_recent
+                                else -> R.string.hub_picks_ranked
+                            }),
                         )
                     }
                     if (!hasPicks) {
                         item {
-                            EmptyState(
+                            MmPhotoEmptyPanel(
+                                image = MmHeroArt.buy,
                                 title = stringResource(R.string.hub_picks_empty_title),
-                                body = stringResource(R.string.hub_picks_empty_body),
-                                ctaLabel = stringResource(R.string.hub_picks_see_all),
-                                onCta = onSeeAllSearch,
-                                icon = Icons.Filled.Star,
+                                message = stringResource(R.string.hub_picks_empty_body),
+                                actionLabel = stringResource(R.string.hub_picks_see_all),
+                                onAction = onSeeAllSearch,
+                                modifier = gutter,
                             )
                         }
                     } else if (state.unlocked) {
@@ -213,17 +216,15 @@ fun BestPicksScreen(
                                     onWatch = {
                                         viewModel.onEvent(BestPicksUiEvent.ToggleWatch(listing))
                                     },
-                                    modifier = Modifier.motormilaReveal(
-                                        delayMillis = (index % 8) * 45,
-                                    ),
+                                    modifier = gutter,
                                 )
                             }
                         }
                         if (pagingItems.loadState.append is LoadState.Loading) {
-                            item { LoadingSkeletonCard() }
+                            item { LoadingSkeletonCard(modifier = gutter) }
                         }
                     } else {
-                        itemsIndexed(state.freePicks, key = { _, it -> it.id }) { index, listing ->
+                        items(state.freePicks, key = { it.id }) { listing ->
                             PickCard(
                                 listing = listing,
                                 watched = state.watchedIds.contains(listing.id),
@@ -234,84 +235,86 @@ fun BestPicksScreen(
                                 onWatch = {
                                     viewModel.onEvent(BestPicksUiEvent.ToggleWatch(listing))
                                 },
-                                modifier = Modifier.motormilaReveal(
-                                    delayMillis = (index % 8) * 45,
-                                ),
+                                modifier = gutter,
                             )
                         }
-                        item { PicksUpgradeStrip() }
                     }
-                    item {
-                        val seeAll = stringResource(R.string.hub_picks_see_all)
-                        MotormilaPrimaryButton(
-                            label = seeAll,
-                            onClick = {
-                                if (!reducedMotion) haptics.tick()
-                                onSeeAllSearch()
-                            },
+                    if (!state.unlocked) item { PicksUpgradeStrip(gutter) }
+                    item { PriceComparisonMethod(gutter) }
+                    if (hasPicks) item {
+                        MmButton(
+                            text = stringResource(R.string.hub_picks_see_all),
+                            onClick = onSeeAllSearch,
+                            modifier = gutter.fillMaxWidth(),
                         )
                     }
-                    item { Spacer(Modifier.height(24.dp)) }
                 }
+                }
+                item { Spacer(Modifier.height(MmSpacing.xxl)) }
             }
         }
     }
 }
 
 @Composable
-private fun PicksSkeleton() {
-    val loadingCd = stringResource(R.string.hub_loading)
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .semantics { contentDescription = loadingCd },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        repeat(4) { LoadingSkeletonCard() }
+private fun PicksHero(state: BestPicksUiState, loaded: List<Listing>, showStats: Boolean) {
+    val savings = remember(loaded, state.unlocked) {
+        if (!state.unlocked) emptyList()
+        else loaded.mapNotNull { listing ->
+            (listing.rowVerdict() as? PriceVerdict.Ok)
+                ?.takeIf { it.band == VerdictBand.BELOW && !it.verifyFirst }
+                ?.gapLkr
+        }.sorted()
     }
+    val median = if (savings.isEmpty()) null else {
+        (savings[(savings.size - 1) / 2] + savings[savings.size / 2]) / 2
+    }
+    MmPhotoHero(
+        image = MmHeroArt.buy,
+        eyebrow = stringResource(R.string.hub_picks_eyebrow),
+        title = stringResource(R.string.hub_picks_title),
+        accent = stringResource(R.string.discovery_picks_accent),
+        body = stringResource(when {
+            !state.unlocked -> R.string.hub_picks_description_free
+            state.sort == BestPicksSort.DEAL_SCORE -> R.string.hub_picks_description_pro
+            else -> R.string.discovery_picks_recent_body
+        }),
+        stats = if (!showStats) emptyList() else listOf(
+            MmStat(
+                stringResource(if (state.unlocked && state.sort == BestPicksSort.RECENCY) R.string.discovery_ad_count else R.string.discovery_picks_count),
+                LkrFormat.count(loaded.size),
+                stringResource(R.string.discovery_loaded_ads),
+            ),
+            MmStat(
+                stringResource(R.string.discovery_picks_median),
+                median?.let { lk.motormila.app.ui.common.mn(it) } ?: stringResource(R.string.discovery_unavailable),
+                when {
+                    !state.unlocked -> stringResource(R.string.discovery_picks_median_locked)
+                    savings.isEmpty() -> stringResource(R.string.discovery_picks_median_unavailable)
+                    else -> stringResource(R.string.discovery_picks_sample, savings.size)
+                },
+            ),
+            MmStat(
+                stringResource(R.string.discovery_picks_window),
+                stringResource(R.string.discovery_week),
+                stringResource(R.string.discovery_picks_window_source),
+            ),
+        ),
+    )
 }
 
-@Composable
-private fun PicksHero(unlocked: Boolean) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-        MotormilaEyebrow(stringResource(R.string.hub_picks_eyebrow))
-        Text(
-            text = stringResource(R.string.hub_picks_headline),
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.5).sp,
-                color = MotormilaOnSurface,
-            ),
-        )
-        Text(
-            text = if (unlocked) {
-                stringResource(R.string.hub_picks_description_pro)
-            } else {
-                stringResource(R.string.hub_picks_description_free)
-            },
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = MotormilaSecondaryText,
-                lineHeight = 20.sp,
-            ),
-        )
-        Text(
-            text = stringResource(R.string.hub_picks_min_score),
-            style = MaterialTheme.typography.labelSmall.copy(color = MotormilaPrimaryBright),
-        )
-    }
-}
-
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun SortRow(
     unlocked: Boolean,
     sort: BestPicksSort,
     onSort: (BestPicksSort) -> Unit,
+    modifier: Modifier,
 ) {
     val aria = stringResource(R.string.hub_picks_sort_aria)
-    Row(
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.semantics { contentDescription = aria },
+        modifier = modifier.semantics { contentDescription = aria },
     ) {
         SortChip(
             label = stringResource(R.string.hub_picks_sort_deal),
@@ -335,7 +338,7 @@ private fun SortChip(
     locked: Boolean,
     onClick: () -> Unit,
 ) {
-    MotormilaChoiceChip(
+    MmChip(
         label = label,
         selected = selected,
         onClick = onClick,
@@ -348,87 +351,61 @@ private fun CutsSection(
     drops: List<PriceDrop>,
     onListingClick: (Int) -> Unit,
     onHaptic: () -> Unit,
+    onBrowse: () -> Unit,
 ) {
-    MotormilaSurface(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Filled.TrendingDown, contentDescription = null, tint = MotormilaGood)
-            Column {
-                Text(
-                    stringResource(R.string.hub_picks_cuts_title),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                )
-                Text(
-                    stringResource(R.string.hub_picks_cuts_subtitle),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MotormilaSecondaryText,
-                )
-            }
-        }
+    val c = MmColors.current
+    val t = MmType.current
+    MmSection(
+        eyebrow = stringResource(R.string.discovery_picks_window),
+        title = stringResource(R.string.hub_picks_cuts_title),
+        description = stringResource(R.string.hub_picks_cuts_subtitle),
+        topPadding = MmSpacing.sm,
+    ) {
         if (drops.isEmpty()) {
-            Text(
-                stringResource(R.string.hub_picks_cuts_empty),
-                style = MaterialTheme.typography.bodySmall,
-                color = MotormilaSecondaryText,
+            MmPhotoEmptyPanel(
+                image = MmHeroArt.buy,
+                message = stringResource(R.string.hub_picks_cuts_empty),
+                actionLabel = stringResource(R.string.hub_picks_see_all),
+                onAction = onBrowse,
             )
         } else {
             drops.forEach { drop ->
-                CutRow(drop = drop, onClick = {
-                    onHaptic()
-                    onListingClick(drop.listing.id)
-                })
+                MmHairline()
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = MmSpacing.touch)
+                        .clickable(role = Role.Button) {
+                            onHaptic()
+                            onListingClick(drop.listing.id)
+                        }
+                        .padding(vertical = MmSpacing.md),
+                    horizontalArrangement = Arrangement.spacedBy(MmSpacing.md),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MmSpacing.xs)) {
+                        Text(drop.listing.displayName, style = t.label, color = c.textPrimary)
+                        Text(
+                            lk.motormila.app.ui.common.mn(drop.previousPriceLkr),
+                            style = t.numeric.copy(textDecoration = TextDecoration.LineThrough),
+                            color = c.textSecondary,
+                        )
+                    }
+                    Column(Modifier.weight(0.55f), horizontalAlignment = Alignment.End) {
+                        Text(
+                            lk.motormila.app.ui.common.mn(drop.newPriceLkr),
+                            style = t.priceS,
+                            color = c.textPrimary,
+                            textAlign = TextAlign.End,
+                        )
+                        Text(
+                            stringResource(R.string.hub_picks_cuts_drop, formatPct(drop.dropPct, 0).trimStart('+')),
+                            style = t.numeric,
+                            color = c.dealGood,
+                            textAlign = TextAlign.End,
+                        )
+                    }
+                }
             }
-        }
-    }
-}
-
-@Composable
-private fun CutRow(drop: PriceDrop, onClick: () -> Unit) {
-    val pct = formatPct(drop.dropPct, 0).trimStart('+')
-    val cd = stringResource(R.string.hub_picks_cd_drop, drop.listing.displayName, pct)
-    MotormilaSurface(
-        onClick = onClick,
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .semantics { contentDescription = cd },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                drop.listing.displayName,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                stringResource(R.string.hub_picks_cuts_drop, pct),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = MotormilaGood,
-                    fontFeatureSettings = "tnum",
-                ),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                lk.motormila.app.ui.common.mn(drop.previousPriceLkr),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    color = MotormilaSecondaryText,
-                    textDecoration = TextDecoration.LineThrough,
-                    fontFeatureSettings = "tnum",
-                ),
-            )
-            Text(
-                lk.motormila.app.ui.common.mn(drop.newPriceLkr),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontFeatureSettings = "tnum",
-                ),
-            )
+            MmHairline()
         }
     }
 }
@@ -451,19 +428,19 @@ private fun PickCard(
 }
 
 @Composable
-private fun PicksUpgradeStrip() {
-    MotormilaSurface(
-        highlighted = true,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
+private fun PicksUpgradeStrip(modifier: Modifier) {
+    MmSurfaceBand(modifier) {
+        MmDotEyebrow(stringResource(R.string.hub_picks_eyebrow))
+        Spacer(Modifier.height(MmSpacing.sm))
         Text(
             stringResource(R.string.hub_picks_upgrade_title),
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, color = MotormilaPrimaryBright),
+            style = MmType.current.titleS,
+            color = MmColors.current.textPrimary,
         )
         Text(
             stringResource(R.string.hub_picks_upgrade_body),
-            style = MaterialTheme.typography.bodySmall,
-            color = MotormilaSecondaryText,
+            style = MmType.current.bodyS,
+            color = MmColors.current.textSecondary,
         )
     }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sell_v3_vehicle">වාහනයේ විස්තර</string>
+    <string name="sell_v3_start">වාහනයේ නිෂ්පාදකයා සහ මාදිලිය ඇතුළත් කිරීමෙන් අරඹන්න.</string>
+    <string name="sell_v3_listing">දැන්වීමේ විස්තර</string>
+    <string name="sell_v3_contact">ස්ථානය සහ සම්බන්ධතා</string>
+    <string name="sell_v3_vehicle_required">වාහනයේ නිෂ්පාදකයා සහ මාදිලිය ඇතුළත් කරන්න.</string>
+    <string name="inbox_v3_refresh">එන පණිවිඩ යාවත්කාලීන කරන්න</string>
+    <string name="inbox_v3_messages">පණිවිඩ</string>
+</resources>

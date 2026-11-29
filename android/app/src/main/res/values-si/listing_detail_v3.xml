@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_v3_price_check">මෙම මිල අනෙක් මිල සමඟ සැසඳෙන හැටි</string>
+    <string name="detail_v3_specs_title">වාහනයේ විස්තර</string>
+    <string name="detail_v3_listed_on">%1$s හි දැන්වීම පළ කර ඇත</string>
+    <string name="detail_v3_ownership_tools">වාහනය හිමිකර ගැනීමේ වියදම සැලසුම් කරන්න</string>
+    <string name="detail_v3_tracked_asking">නිරීක්ෂණය කළ ඉල්ලුම් මිල</string>
+    <string name="detail_v3_observation_date">සටහන් කළ දිනය</string>
+    <string name="detail_v3_seller_source">විකුණුම්කරු සහ මුල් දැන්වීම</string>
+    <string name="detail_v3_source_rating">මුල් වෙබ් අඩවියේ ඇගයීම: %1$s</string>
+    <string name="detail_v3_original_ad">මුල් දැන්වීම</string>
+</resources>

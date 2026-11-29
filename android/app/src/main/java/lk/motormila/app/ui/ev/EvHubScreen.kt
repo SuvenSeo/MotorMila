@@ -1,79 +1,55 @@
 package lk.motormila.app.ui.ev
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.ElectricCar
-import androidx.compose.material.icons.filled.Power
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.TrendingDown
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import lk.motormila.app.R
 import lk.motormila.app.core.format.LkrFormat
-import lk.motormila.app.core.format.formatPct
-import lk.motormila.app.core.motion.rememberReducedMotion
-import lk.motormila.app.domain.model.ChargingStation
+import lk.motormila.app.domain.model.EvStats
 import lk.motormila.app.domain.model.FuelMixBucket
-import lk.motormila.app.ui.components.BrandLogo
-import lk.motormila.app.ui.components.BrandLogoSize
-import lk.motormila.app.ui.components.MotormilaChoiceChip
-import lk.motormila.app.ui.components.MotormilaEyebrow
-import lk.motormila.app.ui.components.MotormilaMetricTile
-import lk.motormila.app.ui.components.MotormilaPrimaryButton
-import lk.motormila.app.ui.components.MotormilaSurface
-import lk.motormila.app.ui.components.EmptyState
-import lk.motormila.app.ui.components.ErrorState
-import lk.motormila.app.ui.components.LoadingSkeletonCard
-import lk.motormila.app.ui.components.OfflineBanner
-import lk.motormila.app.ui.theme.MotormilaBg
-import lk.motormila.app.ui.theme.MotormilaGood
-import lk.motormila.app.ui.theme.MotormilaOnSurface
-import lk.motormila.app.ui.theme.MotormilaPrimary
-import lk.motormila.app.ui.theme.MotormilaPrimaryBright
-import lk.motormila.app.ui.theme.MotormilaSecondaryText
-import lk.motormila.app.ui.theme.MotormilaWarn
+import lk.motormila.app.ui.components.MmButton
+import lk.motormila.app.ui.components.MmButtonStyle
+import lk.motormila.app.ui.kit.MmCompactHero
+import lk.motormila.app.ui.kit.MmHairline
+import lk.motormila.app.ui.kit.MmResultPanel
+import lk.motormila.app.ui.kit.MmResultRow
+import lk.motormila.app.ui.kit.MmSection
+import lk.motormila.app.ui.kit.MmSurfaceBand
+import lk.motormila.app.ui.theme.MmColors
+import lk.motormila.app.ui.theme.MmMotion
+import lk.motormila.app.ui.theme.MmShapes
+import lk.motormila.app.ui.theme.MmSpacing
+import lk.motormila.app.ui.theme.MmType
 import lk.motormila.app.ui.theme.rememberHaptics
-
-private val RadiusOptionsKm = listOf(10, 25, 50, 100)
 
 @Suppress("UNUSED_PARAMETER")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,199 +62,240 @@ fun EvHubScreen(
     viewModel: EvHubViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val snacks = remember { SnackbarHostState() }
-    val reducedMotion = rememberReducedMotion()
+    val refresh = { viewModel.onEvent(EvHubUiEvent.Refresh) }
+    val reducedMotion = MmMotion.reduced
     val haptics = rememberHaptics()
-    val backCd = stringResource(R.string.hub_back)
-    val refreshCd = stringResource(R.string.hub_ev_cd_refresh)
+    val c = MmColors.current
+    val pullState = rememberPullToRefreshState()
+    val readyToRefresh by remember(pullState) { derivedStateOf { pullState.distanceFraction >= 1f } }
 
-    LaunchedEffect(state.error) {
-        val message = state.error
-        if (message != null && (state.ev != null || state.chargers.isNotEmpty())) {
-            snacks.showSnackbar(message)
-            viewModel.onEvent(EvHubUiEvent.DismissError)
-        }
-    }
-
-    lk.motormila.app.ui.common.MmScreen(
+    EvScreenFrame(
         title = stringResource(R.string.hub_ev_title),
-        onBack = {
-            if (!reducedMotion) haptics.tick()
-            onBack()
-        },
-        snackbarHostState = snacks,
-        // The hero already shows the title: compact glass bar only (audit B10).
-        largeTitle = false,
+        onBack = onBack,
+        onRefresh = refresh,
+        refreshing = state.isRefreshing,
     ) {
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
-            onRefresh = { viewModel.onEvent(EvHubUiEvent.Refresh) },
-            modifier = Modifier
-                .fillMaxSize()
-                .semantics { contentDescription = refreshCd },
+            onRefresh = refresh,
+            modifier = Modifier.fillMaxSize(),
+            state = pullState,
+            indicator = {
+                if (readyToRefresh || state.isRefreshing) {
+                    Text(
+                        text = stringResource(if (state.isRefreshing) R.string.hub_loading else R.string.market_ev_release_refresh),
+                        modifier = Modifier.align(Alignment.TopCenter)
+                            .padding(MmSpacing.sm)
+                            .background(c.surfaceRaised, MmShapes.sm)
+                            .border(1.dp, c.outline, MmShapes.sm)
+                            .padding(horizontal = MmSpacing.md, vertical = MmSpacing.sm),
+                        style = MmType.current.labelS,
+                        color = c.textPrimary,
+                    )
+                }
+            },
         ) {
-            when {
-                state.isLoading -> EvHubSkeleton()
-                state.error != null && state.ev == null && state.chargers.isEmpty() ->
-                    ErrorState(
-                        message = state.error ?: stringResource(R.string.hub_ev_error_title),
-                        onRetry = { viewModel.onEvent(EvHubUiEvent.Refresh) },
-                        modifier = Modifier.fillMaxSize(),
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = MmSpacing.section),
+            ) {
+                item {
+                    MmCompactHero(
+                        title = stringResource(R.string.market_ev_hub_lead),
+                        accent = stringResource(R.string.market_ev_sri_lanka),
+                        eyebrow = stringResource(R.string.hub_ev_eyebrow),
+                        body = stringResource(R.string.hub_ev_description),
+                    ) {
+                        MmButton(
+                            text = stringResource(R.string.market_ev_find_chargers),
+                            onClick = onChargersClick,
+                            style = MmButtonStyle.Secondary,
+                            leadingIcon = Icons.Filled.Bolt,
+                            haptic = !reducedMotion,
+                        )
+                    }
+                    MmHairline()
+                }
+                item { EvChargingCost(state) }
+                if (state.offline) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.market_ev_offline),
+                            modifier = Modifier.padding(horizontal = MmSpacing.gutter).padding(top = MmSpacing.lg),
+                            style = MmType.current.bodyS,
+                            color = c.textSecondary,
+                        )
+                    }
+                }
+                val market = state.ev
+                val hasMarketData = market != null || state.chargers.isNotEmpty() || state.fuelMix.isNotEmpty()
+                when {
+                    state.isLoading || (state.isRefreshing && !hasMarketData) -> item {
+                        EvStatus(
+                            title = stringResource(R.string.hub_loading),
+                            modifier = Modifier.padding(horizontal = MmSpacing.gutter).padding(top = MmSpacing.section),
+                        )
+                    }
+                    state.error != null -> item {
+                        EvStatus(
+                            title = stringResource(R.string.hub_ev_error_title),
+                            actionLabel = stringResource(R.string.hub_retry),
+                            onAction = refresh,
+                            onDismiss = if (hasMarketData) {
+                                { viewModel.onEvent(EvHubUiEvent.DismissError) }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.padding(horizontal = MmSpacing.gutter).padding(top = MmSpacing.section),
+                        )
+                    }
+                    market == null || market.count <= 0 -> item {
+                        EvStatus(
+                            title = stringResource(R.string.market_ev_inventory_empty_title),
+                            description = stringResource(R.string.market_ev_inventory_empty_body),
+                            actionLabel = stringResource(R.string.hub_retry),
+                            onAction = refresh,
+                            modifier = Modifier.padding(horizontal = MmSpacing.gutter).padding(top = MmSpacing.section),
+                        )
+                    }
+                }
+                if (market != null && market.count > 0) {
+                    item { EvMarketSnapshot(market) }
+                }
+                if (state.fuelMix.isNotEmpty()) {
+                    item { EvFuelMix(state.fuelMix) }
+                }
+                if (state.visibleModels.isNotEmpty()) {
+                    item {
+                        EvTopModels(state.visibleModels, showUpgrade = !state.unlocked) { model ->
+                            if (!reducedMotion) haptics.tick()
+                            onSearchModels(model)
+                        }
+                    }
+                }
+                item { EvDecisionModules() }
+                item { EvOwnershipGuidelines() }
+                item {
+                    MmSection(
+                        title = stringResource(R.string.hub_ev_chargers_title),
+                        eyebrow = stringResource(R.string.market_ev_map_source),
+                        description = stringResource(R.string.market_ev_nearby_location),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(MmSpacing.sm)) {
+                            EvRadiusChoices(selectedKm = state.chargerRadiusKm) { km ->
+                                if (km != state.chargerRadiusKm) {
+                                    if (!reducedMotion) haptics.tick()
+                                    viewModel.onEvent(EvHubUiEvent.ChargerRadiusChanged(km))
+                                }
+                            }
+                            if (state.chargers.isNotEmpty()) {
+                                Column {
+                                    MmHairline()
+                                    state.chargers.forEach { station ->
+                                        EvStationRow(station)
+                                        MmHairline()
+                                    }
+                                }
+                            } else if (!state.isLoading && !state.isRefreshing && state.error == null) {
+                                Text(
+                                    text = stringResource(R.string.hub_ev_chargers_empty_body),
+                                    style = MmType.current.bodyS,
+                                    color = c.textSecondary,
+                                )
+                            }
+                            MmButton(
+                                text = stringResource(R.string.market_ev_open_directory),
+                                onClick = onChargersClick,
+                                style = MmButtonStyle.Secondary,
+                                haptic = !reducedMotion,
+                            )
+                        }
+                    }
+                }
+                item {
+                    MmButton(
+                        text = stringResource(R.string.hub_ev_browse_cta),
+                        onClick = { onSearchModels("electric") },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = MmSpacing.gutter).padding(top = MmSpacing.section),
+                        leadingIcon = Icons.Filled.Search,
+                        haptic = !reducedMotion,
                     )
-                state.ev == null && state.chargers.isEmpty() && state.fuelMix.isEmpty() ->
-                    EmptyState(
-                        title = stringResource(R.string.hub_ev_empty_title),
-                        body = stringResource(R.string.hub_ev_empty_body),
-                        ctaLabel = stringResource(R.string.hub_retry),
-                        onCta = { viewModel.onEvent(EvHubUiEvent.Refresh) },
-                        icon = Icons.Filled.ElectricCar,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                else -> EvHubBody(
-                    state = state,
-                    onSearchModels = onSearchModels,
-                    onRadius = { viewModel.onEvent(EvHubUiEvent.ChargerRadiusChanged(it)) },
-                    onHaptic = { if (!reducedMotion) haptics.tick() },
-                    onChargersClick = onChargersClick,
-                )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun EvHubSkeleton() {
-    val loadingCd = stringResource(R.string.hub_loading)
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .semantics { contentDescription = loadingCd },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        repeat(5) { LoadingSkeletonCard() }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun EvHubBody(
-    state: EvHubUiState,
-    onSearchModels: (String) -> Unit,
-    onRadius: (Int) -> Unit,
-    onHaptic: () -> Unit,
-    onChargersClick: () -> Unit,
-) {
-    val ev = state.ev
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item { OfflineBanner(visible = state.offline) }
-        item { EvHero() }
-        item {
-            EvStatsGrid(
-                count = ev?.count ?: 0,
-                sharePct = ev?.sharePct ?: 0.0,
-                avgPriceLkr = ev?.avgPriceLkr,
-            )
-        }
-        if (state.fuelMix.isNotEmpty()) {
-            item { FuelMixSection(state.fuelMix) }
-        }
-        if (state.visibleModels.isNotEmpty()) {
-            item {
-                TopModelsSection(
-                    models = state.visibleModels,
-                    showUpgrade = !state.unlocked && (state.hiddenModelCount > 0 || state.visibleModels.isNotEmpty()),
-                    onSearchModels = { query ->
-                        onHaptic()
-                        onSearchModels(query)
-                    },
-                )
-            }
-        }
-        item { TcoCard(state) }
-        item { DecisionModules() }
-        item { OwnershipGuidelines() }
-        item {
-            ChargersSection(
-                chargers = state.chargers,
-                radiusKm = state.chargerRadiusKm,
-                onRadius = { km ->
-                    onHaptic()
-                    onRadius(km)
-                },
-                onSeeAll = {
-                    onHaptic()
-                    onChargersClick()
-                },
-            )
-        }
-        item {
-            val browseLabel = stringResource(R.string.hub_ev_browse_cta)
-            MotormilaPrimaryButton(
-                label = browseLabel,
-                leadingIcon = Icons.Filled.Search,
-                onClick = {
-                    onHaptic()
-                    onSearchModels("electric")
-                },
-            )
-        }
-        item { Spacer(Modifier.height(24.dp)) }
-    }
-}
-
-@Composable
-private fun EvHero() {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-        MotormilaEyebrow(stringResource(R.string.hub_ev_eyebrow))
-        Text(
-            text = stringResource(R.string.hub_ev_headline),
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.5).sp,
-                color = MotormilaOnSurface,
+private fun EvChargingCost(state: EvHubUiState) {
+    val evMonthly = TCO_EV_PER_KM_LKR.toDouble() * TCO_KM_PER_YEAR / 12
+    val petrolMonthly = TCO_PETROL_PER_KM_LKR.toDouble() * TCO_KM_PER_YEAR / 12
+    val evMonthlyLabel = stringResource(R.string.market_ev_lkr, LkrFormat.group(evMonthly))
+    val petrolMonthlyLabel = stringResource(R.string.market_ev_lkr, LkrFormat.group(petrolMonthly))
+    val annualSavings = stringResource(R.string.market_ev_lkr, LkrFormat.group(state.annualFuelSavingLkr))
+    val evPerKm = stringResource(R.string.hub_ev_tco_per_km, TCO_EV_PER_KM_LKR)
+    val petrolPerKm = stringResource(R.string.hub_ev_tco_per_km, TCO_PETROL_PER_KM_LKR)
+    val payback = state.paybackYears
+    val rows = listOf(
+        MmResultRow(stringResource(R.string.market_ev_off_peak), evPerKm),
+        MmResultRow(stringResource(R.string.hub_ev_tco_petrol_label), petrolPerKm),
+        MmResultRow(stringResource(R.string.market_ev_petrol_month), petrolMonthlyLabel),
+        MmResultRow(stringResource(R.string.hub_ev_tco_savings_label), annualSavings, emphasis = true),
+    ) + if (payback != null) {
+        listOf(
+            MmResultRow(
+                label = stringResource(R.string.hub_ev_tco_payback_label),
+                value = stringResource(R.string.hub_ev_tco_payback_value, payback),
+                hint = stringResource(R.string.hub_ev_tco_payback_note),
             ),
         )
-        Text(
-            text = stringResource(R.string.hub_ev_description),
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = MotormilaSecondaryText,
-                lineHeight = 20.sp,
-            ),
+    } else {
+        emptyList()
+    }
+    MmSection(
+        title = stringResource(R.string.market_ev_charging_cost),
+        eyebrow = stringResource(R.string.market_ev_running_costs),
+        topPadding = MmSpacing.lg,
+    ) {
+        MmResultPanel(
+            value = evMonthlyLabel,
+            label = stringResource(R.string.market_ev_charging_month),
+            caption = stringResource(R.string.market_ev_annual_mileage, LkrFormat.count(TCO_KM_PER_YEAR)),
+            rows = rows,
+            footnote = stringResource(R.string.hub_ev_tco_disclaimer),
         )
     }
 }
 
 @Composable
-private fun EvStatsGrid(count: Int, sharePct: Double, avgPriceLkr: Double?) {
-    val countCd = stringResource(R.string.hub_ev_cd_stat_count, count)
-    val shareCd = stringResource(R.string.hub_ev_cd_stat_share, sharePct)
-    val medianText = avgPriceLkr?.let { lk.motormila.app.ui.common.mn(it) } ?: stringResource(R.string.hub_na)
-    val medianCd = stringResource(R.string.hub_ev_cd_stat_median, medianText)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        MotormilaMetricTile(
-            label = stringResource(R.string.hub_ev_count_label),
-            value = LkrFormat.count(count),
-            note = stringResource(R.string.hub_ev_count_note),
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = countCd },
+private fun EvMarketSnapshot(market: EvStats) {
+    MmSection(
+        title = stringResource(R.string.hub_ev_live_inventory),
+        eyebrow = stringResource(R.string.market_ev_snapshot),
+    ) {
+        MmHairline()
+        EvEvidenceRow(
+            title = stringResource(R.string.hub_ev_count_label),
+            value = LkrFormat.count(market.count),
+            hint = stringResource(R.string.hub_ev_count_note),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MotormilaMetricTile(
-                label = stringResource(R.string.hub_ev_share_label),
-                value = stringResource(R.string.hub_ev_share_value, sharePct),
-                note = stringResource(R.string.hub_ev_share_note),
-                modifier = Modifier.weight(1f).semantics { contentDescription = shareCd },
-            )
-            MotormilaMetricTile(
-                label = stringResource(R.string.hub_ev_median_label),
-                value = medianText,
-                note = stringResource(R.string.hub_ev_median_note),
-                modifier = Modifier.weight(1f).semantics { contentDescription = medianCd },
+        if (market.sharePct > 0.0) {
+            MmHairline()
+            EvEvidenceRow(
+                title = stringResource(R.string.hub_ev_share_label),
+                value = fuelShareLabel(market.sharePct),
+                hint = stringResource(R.string.hub_ev_share_note),
             )
         }
+        if (market.avgPriceLkr != null) {
+            MmHairline()
+            EvEvidenceRow(
+                title = stringResource(R.string.market_ev_asking_price),
+                value = LkrFormat.compact(market.avgPriceLkr),
+                hint = stringResource(R.string.market_ev_asking_hint),
+            )
+        }
+        MmHairline()
     }
 }
 
@@ -288,341 +305,127 @@ internal fun fuelShareLabel(pct: Double?): String = when {
     else -> "${kotlin.math.round(pct).toInt()}%"
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FuelMixSection(mix: List<FuelMixBucket>) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.hub_ev_fuel_mix).uppercase(),
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
-                color = MotormilaSecondaryText,
-            ),
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            // A share, not a change: no "+" sign ("+95 %" read like a delta, B14);
-            // largest share first.
-            mix.sortedByDescending { it.pct }.forEach { bucket ->
-                MotormilaMetricTile(
-                    label = bucket.fuelType,
-                    value = fuelShareLabel(bucket.pct),
+private fun EvFuelMix(mix: List<FuelMixBucket>) {
+    val c = MmColors.current
+    MmSection(
+        title = stringResource(R.string.hub_ev_fuel_mix),
+        description = stringResource(R.string.market_ev_fuel_mix_hint),
+    ) {
+        MmHairline()
+        mix.sortedByDescending { it.pct }.forEach { bucket ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = MmSpacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
+            ) {
+                Text(
+                    text = bucket.fuelType,
+                    modifier = Modifier.weight(1f),
+                    style = MmType.current.bodyM,
+                    color = c.textPrimary,
                 )
+                Text(fuelShareLabel(bucket.pct), style = MmType.current.numeric, color = c.textPrimary)
             }
+            MmHairline()
         }
     }
 }
 
 @Composable
-private fun TopModelsSection(
-    models: List<String>,
-    showUpgrade: Boolean,
-    onSearchModels: (String) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            text = stringResource(R.string.hub_ev_top_models).uppercase(),
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
-                color = MotormilaSecondaryText,
-            ),
-        )
+private fun EvTopModels(models: List<String>, showUpgrade: Boolean, onSearchModels: (String) -> Unit) {
+    val c = MmColors.current
+    MmSection(
+        title = stringResource(R.string.hub_ev_top_models),
+        eyebrow = stringResource(R.string.hub_ev_live_inventory),
+    ) {
+        MmHairline()
         models.forEach { model ->
-            val searchCd = stringResource(R.string.hub_ev_search_model, model)
-            MotormilaSurface(
-                onClick = { onSearchModels(model) },
-                modifier = Modifier.semantics { contentDescription = searchCd },
+            val searchLabel = stringResource(R.string.hub_ev_search_model, model)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = MmSpacing.touch)
+                    .clickable(role = Role.Button, onClickLabel = searchLabel) { onSearchModels(model) }
+                    .padding(vertical = MmSpacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Icon(Icons.Filled.Bolt, contentDescription = null, tint = MotormilaPrimaryBright)
-                    Column(Modifier.weight(1f)) {
-                        Text(model, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                        Text(
-                            stringResource(R.string.hub_ev_model_listings, model),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MotormilaSecondaryText,
-                        )
-                    }
-                    Icon(Icons.Filled.Search, contentDescription = null, tint = MotormilaPrimaryBright)
-                }
+                Text(model, modifier = Modifier.weight(1f), style = MmType.current.titleS, color = c.textPrimary)
+                Icon(Icons.Filled.Search, contentDescription = null, tint = c.brandText, modifier = Modifier.size(MmSpacing.xl))
             }
+            MmHairline()
         }
         if (showUpgrade) {
-            UpgradeStrip(
-                title = stringResource(R.string.hub_ev_upgrade_title),
-                body = stringResource(R.string.hub_ev_upgrade_body),
-            )
-        }
-    }
-}
-
-@Composable
-private fun TcoCard(state: EvHubUiState) {
-    val saving = lk.motormila.app.ui.common.mn(state.annualFuelSavingLkr)
-    MotormilaSurface(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Filled.TrendingDown, contentDescription = null, tint = MotormilaPrimary)
-            Text(
-                text = stringResource(R.string.hub_ev_tco_eyebrow).uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                    color = MotormilaPrimaryBright,
-                ),
-            )
-        }
-        Text(
-            stringResource(R.string.hub_ev_tco_title),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-        )
-        Text(
-            stringResource(
-                R.string.hub_ev_tco_body,
-                saving,
-                TCO_EV_PER_KM_LKR,
-                TCO_PETROL_PER_KM_LKR,
-                TCO_KM_PER_YEAR / 1000,
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MotormilaSecondaryText,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MotormilaMetricTile(
-                label = stringResource(R.string.hub_ev_tco_petrol_label),
-                value = stringResource(R.string.hub_ev_tco_per_km, TCO_PETROL_PER_KM_LKR),
-                modifier = Modifier.weight(1f),
-            )
-            MotormilaMetricTile(
-                label = stringResource(R.string.hub_ev_tco_ev_label),
-                value = stringResource(R.string.hub_ev_tco_per_km, TCO_EV_PER_KM_LKR),
-                modifier = Modifier.weight(1f),
-            )
-        }
-        MotormilaMetricTile(
-            label = stringResource(R.string.hub_ev_tco_savings_label),
-            value = saving,
-            note = state.paybackYears?.let { stringResource(R.string.hub_ev_tco_payback_value, it) }
-                ?: stringResource(R.string.hub_ev_tco_disclaimer),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            stringResource(R.string.hub_ev_tco_disclaimer),
-            style = MaterialTheme.typography.labelSmall,
-            color = MotormilaSecondaryText,
-        )
-    }
-}
-
-@Composable
-private fun DecisionModules() {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            text = stringResource(R.string.hub_ev_modules).uppercase(),
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
-                color = MotormilaSecondaryText,
-            ),
-        )
-        ModuleCard(
-            icon = Icons.Filled.BatteryChargingFull,
-            step = stringResource(R.string.hub_ev_module_battery_step),
-            title = stringResource(R.string.hub_ev_module_battery_title),
-            body = stringResource(R.string.hub_ev_module_battery_body),
-            tint = MotormilaPrimaryBright,
-        )
-        ModuleCard(
-            icon = Icons.Filled.Shield,
-            step = stringResource(R.string.hub_ev_module_duty_step),
-            title = stringResource(R.string.hub_ev_module_duty_title),
-            body = stringResource(R.string.hub_ev_module_duty_body),
-            tint = MotormilaGood,
-        )
-        ModuleCard(
-            icon = Icons.Filled.Power,
-            step = stringResource(R.string.hub_ev_module_charging_step),
-            title = stringResource(R.string.hub_ev_module_charging_title),
-            body = stringResource(R.string.hub_ev_module_charging_body),
-            tint = MotormilaWarn,
-        )
-    }
-}
-
-@Composable
-private fun ModuleCard(
-    icon: ImageVector,
-    step: String,
-    title: String,
-    body: String,
-    tint: Color,
-) {
-    MotormilaSurface(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(icon, contentDescription = null, tint = tint)
-                Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-            }
-            Text(step, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = tint))
-        }
-        Text(body, style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText, lineHeight = 18.sp))
-    }
-}
-
-@Composable
-private fun OwnershipGuidelines() {
-    MotormilaSurface(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            stringResource(R.string.hub_ev_ownership),
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-        )
-        OwnershipTile(
-            stringResource(R.string.hub_ev_own_battery_label),
-            stringResource(R.string.hub_ev_own_battery_value),
-            stringResource(R.string.hub_ev_own_battery_note),
-        )
-        OwnershipTile(
-            stringResource(R.string.hub_ev_own_home_label),
-            stringResource(R.string.hub_ev_own_home_value),
-            stringResource(R.string.hub_ev_own_home_note),
-        )
-        OwnershipTile(
-            stringResource(R.string.hub_ev_own_resale_label),
-            stringResource(R.string.hub_ev_own_resale_value),
-            stringResource(R.string.hub_ev_own_resale_note),
-        )
-    }
-}
-
-@Composable
-private fun OwnershipTile(label: String, value: String, note: String) {
-    MotormilaSurface(
-        contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            label.uppercase(),
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                color = MotormilaSecondaryText,
-            ),
-        )
-        Text(value, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-        Text(note, style = MaterialTheme.typography.labelSmall, color = MotormilaSecondaryText)
-    }
-}
-
-@Composable
-private fun ChargersSection(
-    chargers: List<ChargingStation>,
-    radiusKm: Int,
-    onRadius: (Int) -> Unit,
-    onSeeAll: () -> Unit = {},
-) {
-    MotormilaSurface(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Filled.Bolt, contentDescription = null, tint = MotormilaPrimary)
-            Column {
+            MmSurfaceBand(Modifier.padding(top = MmSpacing.md)) {
+                Text(stringResource(R.string.hub_ev_upgrade_title), style = MmType.current.titleS, color = c.textPrimary)
                 Text(
-                    stringResource(R.string.hub_ev_chargers_title),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                )
-                Text(
-                    stringResource(R.string.hub_ev_chargers_subtitle),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MotormilaSecondaryText,
+                    text = stringResource(R.string.hub_ev_upgrade_body),
+                    modifier = Modifier.padding(top = MmSpacing.xs),
+                    style = MmType.current.bodyS,
+                    color = c.textSecondary,
                 )
             }
         }
-        Text(
-            stringResource(R.string.hub_ev_chargers_radius),
-            style = MaterialTheme.typography.labelSmall,
-            color = MotormilaSecondaryText,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RadiusOptionsKm.forEach { km ->
-                MotormilaChoiceChip(
-                    label = stringResource(R.string.hub_ev_radius_km, km),
-                    selected = radiusKm == km,
-                    onClick = { onRadius(km) },
-                )
-            }
-        }
-        if (chargers.isEmpty()) {
-            Text(
-                stringResource(R.string.hub_ev_chargers_empty_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = MotormilaSecondaryText,
-            )
-        } else {
-            chargers.forEach { station ->
-                ChargerRow(station)
-            }
-        }
-        MotormilaPrimaryButton(
-            label = "Open charger map",
-            onClick = onSeeAll,
-        )
     }
 }
 
 @Composable
-private fun ChargerRow(station: ChargingStation) {
-    val distance = station.distanceKm?.let { stringResource(R.string.hub_ev_charger_distance, it) }
-        ?: stringResource(R.string.hub_ev_charger_nearby)
-    val place = listOfNotNull(station.town, station.address).firstOrNull().orEmpty()
-    val rowCd = stringResource(R.string.hub_ev_cd_charger, station.name, distance)
-    MotormilaSurface(
-        modifier = Modifier.semantics { contentDescription = rowCd },
-        contentPadding = PaddingValues(12.dp),
+private fun EvDecisionModules() {
+    val c = MmColors.current
+    val modules = listOf(
+        Triple(R.string.hub_ev_module_battery_step, R.string.hub_ev_module_battery_title, R.string.hub_ev_module_battery_body),
+        Triple(R.string.hub_ev_module_duty_step, R.string.hub_ev_module_duty_title, R.string.hub_ev_module_duty_body),
+        Triple(R.string.hub_ev_module_charging_step, R.string.hub_ev_module_charging_title, R.string.hub_ev_module_charging_body),
+    )
+    MmSection(
+        title = stringResource(R.string.hub_ev_modules),
+        eyebrow = stringResource(R.string.market_ev_before_buying),
     ) {
-        Row(
-            Modifier.heightIn(min = 48.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(Icons.Filled.Bolt, contentDescription = null, tint = MotormilaGood, modifier = Modifier.size(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(station.name, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
-                if (place.isNotBlank()) {
-                    Text(place, style = MaterialTheme.typography.labelSmall, color = MotormilaSecondaryText)
-                }
-                if (station.connectors.isNotEmpty()) {
-                    Text(
-                        station.connectors.joinToString(" · "),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MotormilaSecondaryText,
-                    )
+        MmHairline()
+        modules.forEach { (step, title, body) ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = MmSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(MmSpacing.md),
+            ) {
+                Text(stringResource(step), style = MmType.current.numeric, color = c.brandText)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(MmSpacing.xs),
+                ) {
+                    Text(stringResource(title), style = MmType.current.titleS, color = c.textPrimary)
+                    Text(stringResource(body), style = MmType.current.bodyS, color = c.textSecondary)
                 }
             }
-            Text(
-                distance,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontFeatureSettings = "tnum",
-                    color = MotormilaPrimaryBright,
-                ),
-            )
+            MmHairline()
         }
     }
 }
 
 @Composable
-private fun UpgradeStrip(title: String, body: String) {
-    MotormilaSurface(
-        highlighted = true,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+private fun EvOwnershipGuidelines() {
+    val checks = listOf(
+        Triple(R.string.hub_ev_own_battery_label, R.string.hub_ev_own_battery_value, R.string.hub_ev_own_battery_note),
+        Triple(R.string.hub_ev_own_home_label, R.string.hub_ev_own_home_value, R.string.hub_ev_own_home_note),
+        Triple(R.string.hub_ev_own_resale_label, R.string.hub_ev_own_resale_value, R.string.hub_ev_own_resale_note),
+    )
+    MmSection(title = stringResource(R.string.hub_ev_ownership)) {
+        MmHairline()
+        checks.forEach { (label, value, note) ->
+            EvEvidenceRow(stringResource(label), stringResource(value), stringResource(note))
+            MmHairline()
+        }
+    }
+}
+
+@Composable
+private fun EvEvidenceRow(title: String, value: String, hint: String) {
+    val c = MmColors.current
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = MmSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(MmSpacing.xs),
     ) {
-        Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, color = MotormilaPrimaryBright))
-        Text(body, style = MaterialTheme.typography.bodySmall, color = MotormilaSecondaryText)
+        Text(title, style = MmType.current.labelS, color = c.textSecondary)
+        Text(value, style = MmType.current.priceS, color = c.textPrimary)
+        Text(hint, style = MmType.current.bodyS, color = c.textSecondary)
     }
 }

@@ -1,44 +1,45 @@
 package lk.motormila.app.ui.permits
 
-import lk.motormila.app.ui.theme.tabular
-import androidx.compose.material3.LocalTextStyle
-import lk.motormila.app.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import lk.motormila.app.core.format.LkrFormat
-import lk.motormila.app.core.ui.ErrorRetry
-import lk.motormila.app.core.ui.SkeletonList
+import kotlinx.coroutines.launch
+import lk.motormila.app.R
 import lk.motormila.app.domain.model.Permit
-import lk.motormila.app.ui.components.MotormilaEyebrow
-import lk.motormila.app.ui.components.MotormilaGhostButton
-import lk.motormila.app.ui.components.MotormilaMetricTile
-import lk.motormila.app.ui.components.MotormilaSurface
-import lk.motormila.app.ui.theme.MotormilaOnSurface
-import lk.motormila.app.ui.theme.MotormilaPrimaryBright
-import lk.motormila.app.ui.theme.MotormilaSecondaryText
-import lk.motormila.app.ui.theme.motormilaReveal
+import lk.motormila.app.ui.common.MmScreen
+import lk.motormila.app.ui.common.mn
+import lk.motormila.app.ui.components.MmButton
+import lk.motormila.app.ui.components.MmButtonStyle
+import lk.motormila.app.ui.kit.MmCompactHero
+import lk.motormila.app.ui.kit.MmDocumentToc
+import lk.motormila.app.ui.kit.MmHairline
+import lk.motormila.app.ui.kit.MmSection
+import lk.motormila.app.ui.kit.MmTocEntry
+import lk.motormila.app.ui.theme.MmColors
+import lk.motormila.app.ui.theme.MmMotion
+import lk.motormila.app.ui.theme.MmSpacing
+import lk.motormila.app.ui.theme.MmType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,131 +49,181 @@ fun PermitsScreen(
     viewModel: PermitsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    lk.motormila.app.ui.common.MmScreen(title = "Permit market", onBack = onBack) {
-        PullToRefreshBox(
-            isRefreshing = state.isRefreshing,
-            onRefresh = { viewModel.onEvent(PermitsUiEvent.Refresh) },
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            when {
-                state.isLoading && state.permits.isEmpty() -> SkeletonList()
-                state.error != null && state.permits.isEmpty() ->
-                    ErrorRetry(state.error ?: "Error", onRetry = { viewModel.onEvent(PermitsUiEvent.Refresh) })
-                else -> PermitsBody(
-                    permits = state.permits,
-                    onOpenCalculator = onOpenCalculator,
-                )
-            }
-        }
-    }
-}
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val reduced = MmMotion.reduced
+    val title = stringResource(R.string.market_v3_permits_title)
+    val headingIndex = stringResource(R.string.market_v3_permits_index)
+    val headingNote = stringResource(R.string.ui_permits_indicative_prices_only)
+    val headingAbout = stringResource(R.string.market_v3_permits_about)
+    val headings = listOf(headingIndex, headingNote, headingAbout)
+    val refresh = { viewModel.onEvent(PermitsUiEvent.Refresh) }
+    val gutter = Modifier.padding(horizontal = MmSpacing.gutter)
+    val colors = MmColors.current
+    val type = MmType.current
 
-@Composable
-private fun PermitsBody(
-    permits: List<Permit>,
-    onOpenCalculator: () -> Unit,
-) {
-    val typeCount = PermitLabels.uniqueTypeCount(permits.map { it.type })
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Column(Modifier.motormilaReveal()) {
-                MotormilaEyebrow("PERMIT TRACKER")
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    "Vehicle permit market.",
-                    color = MotormilaOnSurface,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 28.sp,
-                    lineHeight = 34.sp,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "Indicative black-market and transferable permit prices in the Sri Lankan import lane. Verify with a licensed importer before you transact.",
-                    color = MotormilaSecondaryText,
-                    fontSize = 14.sp,
-                    lineHeight = 21.sp,
-                )
-            }
-        }
-        item {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+    MmScreen(title = title, onBack = onBack, largeTitle = false) {
+        PullToRefreshBox(isRefreshing = state.isRefreshing, onRefresh = refresh, modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                state = listState,
+                contentPadding = PaddingValues(bottom = MmSpacing.section),
             ) {
-                MotormilaMetricTile(
-                    label = "Entries",
-                    value = if (permits.isEmpty()) "—" else permits.size.toString(),
-                    modifier = Modifier.weight(1f),
-                )
-                MotormilaMetricTile(
-                    label = "Types",
-                    value = if (permits.isEmpty()) "—" else typeCount.toString(),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-        if (permits.isEmpty()) {
-            item {
-                MotormilaSurface {
-                    Text(stringResource(R.string.ui_permits_no_permit_data_yet), fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = MotormilaOnSurface)
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "Permit prices are seeded by administrators or the permitsale scraper. The calculator still models landed cost without this table.",
-                        fontSize = 13.sp,
-                        lineHeight = 20.sp,
-                        color = MotormilaSecondaryText,
+                item("hero") {
+                    MmCompactHero(
+                        title = title,
+                        eyebrow = stringResource(R.string.market_v3_permits_eyebrow),
+                        body = stringResource(R.string.market_v3_permits_intro),
                     )
                 }
+                item("contents") {
+                    MmDocumentToc(
+                        title = stringResource(R.string.market_v3_permits_contents),
+                        entries = headings.mapIndexed { index, heading ->
+                            MmTocEntry(heading) {
+                                scope.launch {
+                                    val item = index + 2
+                                    if (reduced) listState.scrollToItem(item) else listState.animateScrollToItem(item)
+                                }
+                            }
+                        },
+                        modifier = gutter,
+                    )
+                }
+                item("index") {
+                    MmSection(
+                        title = headingIndex,
+                        description = stringResource(R.string.market_v3_permits_index_source),
+                    ) {
+                        val error = state.error
+                        when {
+                            state.isLoading && state.permits.isEmpty() -> Text(
+                                stringResource(R.string.hub_loading),
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                style = type.bodyS,
+                                color = colors.textSecondary,
+                            )
+                            error != null && state.permits.isEmpty() -> {
+                                Text(error, style = type.bodyM, color = colors.textSecondary)
+                                MmButton(
+                                    stringResource(R.string.market_v3_retry),
+                                    refresh,
+                                    style = MmButtonStyle.Secondary,
+                                    modifier = Modifier.padding(top = MmSpacing.sm),
+                                )
+                            }
+                            state.permits.isEmpty() -> {
+                                Text(stringResource(R.string.ui_permits_no_permit_data_yet), style = type.titleS, color = colors.textPrimary)
+                                Text(
+                                    stringResource(R.string.market_v3_permits_empty),
+                                    style = type.bodyS,
+                                    color = colors.textSecondary,
+                                    modifier = Modifier.padding(top = MmSpacing.xs),
+                                )
+                            }
+                            else -> {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(bottom = MmSpacing.sm),
+                                    horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
+                                    verticalAlignment = Alignment.Bottom,
+                                ) {
+                                    Text(
+                                        stringResource(R.string.market_v3_permits_col_name),
+                                        modifier = Modifier.weight(1.4f),
+                                        style = type.labelS,
+                                        color = colors.textSecondary,
+                                    )
+                                    Text(
+                                        stringResource(R.string.market_v3_permits_col_price),
+                                        modifier = Modifier.weight(1f),
+                                        style = type.labelS,
+                                        color = colors.textSecondary,
+                                        textAlign = TextAlign.End,
+                                    )
+                                }
+                                state.permits.forEach { permit ->
+                                    MmHairline()
+                                    PermitPriceRow(permit, modifier = Modifier.padding(vertical = MmSpacing.md))
+                                }
+                                MmHairline()
+                            }
+                        }
+                    }
+                }
+                item("notes") {
+                    MmSection(title = headingNote) {
+                        Text(stringResource(R.string.market_v3_permits_disclaimer), style = type.bodyM, color = colors.textSecondary)
+                    }
+                }
+                item("about") {
+                    MmSection(title = headingAbout) {
+                        Text(stringResource(R.string.market_v3_permits_explained), style = type.bodyM, color = colors.textSecondary)
+                        Text(
+                            stringResource(R.string.market_v3_permits_landed_cost),
+                            modifier = Modifier.padding(top = MmSpacing.sm),
+                            style = type.bodyM,
+                            color = colors.textSecondary,
+                        )
+                        MmButton(
+                            text = stringResource(R.string.market_v3_permits_calculator),
+                            onClick = onOpenCalculator,
+                            modifier = Modifier.padding(top = MmSpacing.md),
+                            style = MmButtonStyle.Secondary,
+                        )
+                    }
+                }
             }
-        } else {
-            itemsIndexed(permits, key = { _, permit -> permit.id ?: "${permit.name}-${permit.type}" }) { index, permit ->
-                PermitRowCard(permit, delayMillis = 40 * (index + 1))
-            }
-        }
-        item {
-            MotormilaSurface(modifier = Modifier.motormilaReveal(delayMillis = 80)) {
-                Text(stringResource(R.string.ui_permits_indicative_prices_only), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = MotormilaOnSurface)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Permit prices move with demand, regulation, and FX. These figures are research baselines and may not match a live desk quote.",
-                    fontSize = 13.sp,
-                    lineHeight = 20.sp,
-                    color = MotormilaSecondaryText,
-                )
-            }
-        }
-        item {
-            MotormilaGhostButton("Import & landed-cost calculator", onClick = onOpenCalculator)
-            Spacer(Modifier.height(24.dp))
         }
     }
 }
 
 @Composable
-private fun PermitRowCard(permit: Permit, delayMillis: Int) {
-    MotormilaSurface(modifier = Modifier.motormilaReveal(delayMillis = delayMillis)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(permit.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = MotormilaOnSurface)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    PermitLabels.displayType(permit.type),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MotormilaSecondaryText,
-                )
-            }
-            Text(
-                lk.motormila.app.ui.common.mn(permit.marketPriceLkr),
-                style = LocalTextStyle.current.tabular(),
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                color = MotormilaPrimaryBright,
-            )
+internal fun PermitPriceRow(permit: Permit, modifier: Modifier = Modifier) {
+    val colors = MmColors.current
+    val type = MmType.current
+    Row(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1.4f), verticalArrangement = Arrangement.spacedBy(MmSpacing.xs)) {
+            Text(permitName(permit.name), style = type.label, color = colors.textPrimary)
+            Text(permitTypeLabel(permit.type), style = type.bodyS, color = colors.textSecondary)
         }
+        Text(
+            mn(permit.marketPriceLkr),
+            style = type.priceS,
+            color = colors.textPrimary,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
     }
+}
+
+@Composable
+private fun permitName(raw: String): String = when (raw.trim().replace(Regex("\\s+"), " ").lowercase()) {
+    "assembled vehicle permit (general)" -> stringResource(R.string.market_v3_permits_name_assembled_general)
+    "full import permit" -> stringResource(R.string.market_v3_permits_name_full_import)
+    "category i retirement permit" -> stringResource(R.string.market_v3_permits_name_retirement_cat1)
+    "category ii retirement permit" -> stringResource(R.string.market_v3_permits_name_retirement_cat2)
+    "category iii retirement permit" -> stringResource(R.string.market_v3_permits_name_retirement_cat3)
+    "government doctor permit" -> stringResource(R.string.market_v3_permits_name_gov_doctor)
+    "government mp / state officer permit" -> stringResource(R.string.market_v3_permits_name_gov_mp_state_officer)
+    "special ev import permit (remittance)" -> stringResource(R.string.market_v3_permits_name_special_ev_remittance)
+    "foreign employment ev permit" -> stringResource(R.string.market_v3_permits_name_foreign_employment_ev)
+    else -> raw
+}
+
+@Composable
+private fun permitTypeLabel(raw: String): String = when (raw.trim().lowercase()) {
+    "assembled" -> stringResource(R.string.market_v3_permits_type_assembled)
+    "full_import" -> stringResource(R.string.market_v3_permits_type_full_import)
+    "retirement_cat1", "retirement_cat_1" -> stringResource(R.string.market_v3_permits_type_retirement_cat1)
+    "retirement_cat2", "retirement_cat_2" -> stringResource(R.string.market_v3_permits_type_retirement_cat2)
+    "retirement_cat3", "retirement_cat_3" -> stringResource(R.string.market_v3_permits_type_retirement_cat3)
+    "duty_free" -> stringResource(R.string.market_v3_permits_type_duty_free)
+    "ev" -> stringResource(R.string.market_v3_permits_type_ev)
+    "general" -> stringResource(R.string.market_v3_permits_type_general)
+    "" -> stringResource(R.string.market_v3_permits_type_unspecified)
+    else -> PermitLabels.displayType(raw)
 }

@@ -37,8 +37,10 @@ object PricingCatalog {
 
     val rows: List<PricingRow> = listOf(
         PricingRow(R.string.scr_price_row_search, R.string.scr_price_val_yes, R.string.scr_price_val_yes),
+        PricingRow(R.string.scr_price_free_f2, R.string.scr_price_val_yes, R.string.scr_price_val_yes),
+        PricingRow(R.string.scr_price_free_f3, R.string.scr_price_val_yes, R.string.scr_price_val_yes),
         PricingRow(R.string.scr_price_row_deal, R.string.scr_price_val_dash, R.string.scr_price_val_yes),
-        PricingRow(R.string.scr_price_row_history, R.string.scr_price_val_6m, R.string.scr_price_val_full),
+        PricingRow(R.string.scr_price_row_history, R.string.scr_price_val_6m, R.string.pp3_price_full_filtered),
         PricingRow(R.string.scr_price_row_updates, R.string.scr_price_val_latest6, R.string.scr_price_val_all),
         PricingRow(R.string.scr_price_row_alerts, R.string.scr_price_val_one, R.string.scr_price_val_more),
         PricingRow(R.string.scr_price_row_exports, R.string.scr_price_val_dash, R.string.scr_price_val_yes),

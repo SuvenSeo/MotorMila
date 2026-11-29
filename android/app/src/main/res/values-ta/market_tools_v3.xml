@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calc_v3_lead">எவ்வளவு செலவாகும்</string>
+    <string name="calc_v3_accent">வாகனம் நாட்டை வந்தடைந்ததும்?</string>
+    <string name="calc_v3_inputs">உங்கள் உள்ளீடுகள்</string>
+    <string name="calc_v3_result">மதிப்பீடு</string>
+    <string name="calc_v3_calculate">கணக்கிடுங்கள்</string>
+    <string name="calc_v3_monthly_fuel">எரிபொருள்</string>
+    <string name="calc_v3_overhead_hint">காப்பீடு, பராமரிப்பு, டயர்கள் மற்றும் மறுவிற்பனை மதிப்பு இழப்பு ஆகியவை இதில் அடங்கும்.</string>
+    <string name="calc_v3_other_costs">பிற செலவுகள்</string>
+    <string name="calc_v3_zero">ரூ. 0</string>
+    <string name="val_v3_lead">உங்கள் காரின்</string>
+    <string name="val_v3_accent">உண்மையான மதிப்பு என்ன?</string>
+    <string name="val_v3_range">%1$s – %2$s</string>
+    <string name="val_v3_approx_range">சுமார் %1$s – %2$s</string>
+    <string name="val_v3_caption">%1$s · %2$s</string>
+    <string name="val_v3_median">இடைநிலை மதிப்பீடு</string>
+    <string name="val_v3_ad">விளம்பரம்</string>
+    <string name="val_v3_asking">கேட்கும் விலை</string>
+    <string name="val_v3_evidence">சந்தைத் தரவுகள்</string>
+    <string name="val_v3_method">விலை வரம்பை எப்படிக் கணக்கிட்டோம்</string>
+    <string name="val_v3_method_match">செயலில் உள்ள ஒத்த விளம்பரங்களைத் தேடுகிறோம். மாதிரி சிறியதாக இருந்தால் தேடலை விரிவுபடுத்தி, முடிவுகளின் தரத்தைச் சரிபார்க்கிறோம்.</string>
+    <string name="val_v3_method_range">ஓடிய தூரம் தெரிந்தால் அதற்கேற்ப கேட்கும் விலைகளைச் சரிசெய்து, வழக்கமான விலை வரம்பை மதிப்பிடுகிறோம்.</string>
+    <string name="val_v3_method_condition">அந்த வரம்பில் உங்கள் கார் எங்கு இருக்கக்கூடும் என்பதை உங்கள் பதில்கள் காட்டுகின்றன. அவை விலை வரம்பை மாற்றுவதில்லை.</string>
+</resources>

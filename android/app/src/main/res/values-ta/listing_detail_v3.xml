@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_v3_price_check">இந்த விலை மற்ற விலைகளுடன் எப்படிச் சமமாகிறது</string>
+    <string name="detail_v3_specs_title">வாகன விவரங்கள்</string>
+    <string name="detail_v3_listed_on">%1$s தளத்தில் பட்டியலிடப்பட்டது</string>
+    <string name="detail_v3_ownership_tools">வாகன உரிமைக்கான செலவைத் திட்டமிடுங்கள்</string>
+    <string name="detail_v3_tracked_asking">கண்காணிக்கப்பட்ட கேட்பு விலைகள்</string>
+    <string name="detail_v3_observation_date">பதிவுசெய்த தேதி</string>
+    <string name="detail_v3_seller_source">விற்பனையாளரும் அசல் விளம்பரமும்</string>
+    <string name="detail_v3_source_rating">மூலத் தளத்தின் மதிப்பீடு: %1$s</string>
+    <string name="detail_v3_original_ad">அசல் விளம்பரம்</string>
+</resources>

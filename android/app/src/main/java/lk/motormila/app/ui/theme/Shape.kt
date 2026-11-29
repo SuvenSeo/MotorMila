@@ -21,11 +21,11 @@ import androidx.compose.ui.unit.dp
  * | [MotormilaRadius.pill] | 50 % | buttons, chips, nav dock, badges |
  */
 object MotormilaRadius {
-    val xs = RoundedCornerShape(12.dp)
-    val sm = RoundedCornerShape(16.dp)
-    val md = RoundedCornerShape(20.dp)
-    val lg = RoundedCornerShape(24.dp)
-    val xl = RoundedCornerShape(32.dp)
+    val xs = RoundedCornerShape(8.dp)
+    val sm = RoundedCornerShape(10.dp)
+    val md = RoundedCornerShape(12.dp)
+    val lg = RoundedCornerShape(16.dp)
+    val xl = RoundedCornerShape(24.dp)
 
     /** Fully-round capsule. Prefer this over arbitrary large dp values. */
     val pill = RoundedCornerShape(percent = 50)

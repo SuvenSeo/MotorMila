@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sell_v3_vehicle">Vehicle details</string>
+    <string name="sell_v3_start">Start with your vehicle’s make and model.</string>
+    <string name="sell_v3_listing">Listing details</string>
+    <string name="sell_v3_contact">Location and contact</string>
+    <string name="sell_v3_vehicle_required">Enter the make and model.</string>
+    <string name="inbox_v3_refresh">Refresh inbox</string>
+    <string name="inbox_v3_messages">Messages</string>
+</resources>

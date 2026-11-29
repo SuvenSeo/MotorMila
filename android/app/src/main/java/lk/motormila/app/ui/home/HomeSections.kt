@@ -60,6 +60,16 @@ import lk.motormila.app.domain.model.DistrictStat
 import lk.motormila.app.domain.model.HotDeal
 import lk.motormila.app.domain.model.PriceDrop
 import lk.motormila.app.domain.model.TrendingModel
+import lk.motormila.app.domain.model.StatsSummary
+import lk.motormila.app.ui.kit.MmDotEyebrow
+import lk.motormila.app.ui.kit.MmHeroArt
+import lk.motormila.app.ui.kit.MmMethodBlock
+import lk.motormila.app.ui.kit.MmPhotoCard
+import lk.motormila.app.ui.kit.MmSectionHeader
+import lk.motormila.app.ui.kit.MmSourceEntry
+import lk.motormila.app.ui.kit.MmSourceLedger
+import lk.motormila.app.ui.kit.MmStat
+import lk.motormila.app.ui.kit.MmStatStrip
 import lk.motormila.app.core.format.LkrFormat
 import lk.motormila.app.ui.components.MmCard
 import lk.motormila.app.ui.components.MmDealBadge
@@ -92,116 +102,128 @@ import kotlin.math.roundToInt
  * nothing is filled in when a value is missing.
  */
 
-/** Small brand dot used as the section eyebrow marker. */
+/**
+ * Section header over a full-bleed rail: dot eyebrow, title, one text action.
+ * Rails keep the screen's edge-to-edge scroll, so the head lives in the gutter
+ * and the content does not.
+ */
 @Composable
-private fun SectionDot(modifier: Modifier = Modifier) {
-    Box(modifier.size(6.dp).clip(MmShapes.pill).background(MmColors.current.brand))
+fun HomeRailSection(
+    title: String,
+    eyebrow: String,
+    onSeeAll: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Column(modifier.fillMaxWidth()) {
+        MmSectionHeader(
+            title = title,
+            eyebrow = eyebrow,
+            actionLabel = if (onSeeAll != null) stringResource(R.string.mm_see_all) else null,
+            onAction = onSeeAll,
+            modifier = Modifier.padding(bottom = 12.dp),
+        )
+        content()
+    }
 }
 
 /**
- * Section title with a dot eyebrow + optional "See all" (brand text, 48dp
- * touch target). [eyebrow], when given, renders as an uppercase kicker above
- * the title instead of the inline dot.
+ * The three figures the product stands on, with their sources: how many ads
+ * we index and from how many marketplaces, what the asking prices average
+ * today, and what arrived in the last day. Stacked and left-aligned on the
+ * page surface between hairlines — not a card, not four decorative tiles.
  */
 @Composable
-fun MmSectionHeader(
-    title: String,
-    onSeeAll: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-    eyebrow: String? = null,
-) {
-    val c = MmColors.current
-    Column(modifier.fillMaxWidth().padding(start = MmSpacing.gutter, end = 8.dp)) {
-        if (eyebrow != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionDot()
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    eyebrow.uppercase(),
-                    style = MmType.current.caption,
-                    color = c.brandText,
-                    letterSpacing = 0.8.sp,
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (eyebrow == null) {
-                SectionDot(Modifier.padding(top = 2.dp))
-                Spacer(Modifier.width(10.dp))
-            }
-            Text(title, style = MmType.current.titleM, color = c.textPrimary, modifier = Modifier.weight(1f))
-            if (onSeeAll != null) {
-                Text(
-                    stringResource(R.string.mm_see_all),
-                    style = MmType.current.label,
-                    color = c.brandText,
-                    modifier = Modifier
-                        .clip(MmShapes.pill)
-                        .mmTappable(role = Role.Button, onClick = onSeeAll)
-                        .padding(horizontal = 12.dp, vertical = 14.dp),
-                )
-            }
-        }
-    }
-}
-
-/** One calm card with three honest market numbers, separated by hairlines. */
-@Composable
-fun HomeMarketStrip(
-    totalListings: Int,
+fun HomeEvidenceStrip(
+    summary: StatsSummary,
     new24h: Int,
-    avgPriceLkr: Double?,
     modifier: Modifier = Modifier,
 ) {
-    MmCard(
-        modifier = modifier.fillMaxWidth().padding(horizontal = MmSpacing.gutter),
-        contentPadding = PaddingValues(vertical = 16.dp, horizontal = 4.dp),
-    ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Stat(LkrFormat.count(totalListings), stringResource(R.string.mm_stat_listed), Modifier.weight(1f))
-            Divider()
-            Stat(if (new24h > 0) LkrFormat.count(new24h) else "—", stringResource(R.string.mm_stat_new24h), Modifier.weight(1f))
-            Divider()
-            Stat(MmPriceFormat.compact(avgPriceLkr), stringResource(R.string.mm_stat_avg_asking), Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun Divider() {
-    Box(Modifier.width(1.dp).height(34.dp).background(MmColors.current.outline))
-}
-
-@Composable
-private fun Stat(value: String, label: String, modifier: Modifier) {
     val c = MmColors.current
-    // Uppercase eyebrow ABOVE bold tabular number (web showroom rhythm).
-    // Fixed-height divider avoids IntrinsicSize.Min clipping labels under fitWidth().
-    lk.motormila.app.ui.theme.CappedFontScale(max = 1.25f) {
-        Column(modifier.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                label.uppercase(),
-                style = MmType.current.overline,
-                color = c.textTertiary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                value,
-                style = MmType.current.priceM,
-                color = c.textPrimary,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.fitWidth(),
+    Column(modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.outline))
+        Column(Modifier.padding(horizontal = MmSpacing.gutter, vertical = 18.dp)) {
+            MmStatStrip(
+                items = listOf(
+                    MmStat(
+                        label = stringResource(R.string.mm_stat_listed),
+                        value = LkrFormat.count(summary.totalListings),
+                        hint = stringResource(
+                            R.string.mm_stat_sources_hint,
+                            summary.sourceCount,
+                            summary.districtsCovered,
+                        ),
+                    ),
+                    MmStat(
+                        label = stringResource(R.string.mm_stat_avg_asking),
+                        value = MmPriceFormat.compact(summary.avgPriceLkr),
+                        hint = stringResource(R.string.mm_stat_avg_hint),
+                    ),
+                    MmStat(
+                        label = stringResource(R.string.mm_stat_new24h),
+                        value = if (new24h > 0) LkrFormat.count(new24h) else "—",
+                        hint = stringResource(R.string.mm_stat_new_hint),
+                    ),
+                ),
             )
         }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.outline))
     }
+}
+
+/**
+ * District ledger: every district we hold stock for, with its ad count and its
+ * typical asking price, under one total. This is the page's evidence block —
+ * the same numbers the hero claims, laid out so they can be checked.
+ */
+@Composable
+fun HomeDistrictLedger(
+    districts: List<DistrictStat>,
+    totalListings: Int,
+    modifier: Modifier = Modifier,
+) {
+    val rows = districts
+        .filter { it.count > 0 }
+        .sortedByDescending { it.count }
+        .map { d ->
+            MmSourceEntry(
+                name = d.district,
+                count = d.count,
+                note = d.medianPriceLkr?.let { MmPriceFormat.compact(it) },
+            )
+        }
+    if (rows.isEmpty()) return
+    MmSourceLedger(
+        entries = rows,
+        modifier = modifier,
+        title = stringResource(R.string.mm_ledger_districts_title),
+        totalLabel = stringResource(R.string.mm_ledger_total),
+        total = totalListings.takeIf { it > 0 } ?: rows.sumOf { it.count },
+        note = stringResource(R.string.mm_ledger_note),
+    )
+}
+
+/**
+ * How the numbers on this screen are made, in the three steps that matter:
+ * every marketplace is read, asking prices are compared with like cars, and
+ * an estimate is never called a market value.
+ */
+@Composable
+fun HomeMethodBlock(
+    sourceCount: Int,
+    districtCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    MmMethodBlock(
+        title = stringResource(R.string.mm_method_title),
+        steps = listOf(
+            stringResource(R.string.mm_method_step_1, sourceCount),
+            stringResource(R.string.mm_method_step_2, districtCount),
+            stringResource(R.string.mm_method_step_3),
+        ),
+        footnote = stringResource(R.string.mm_method_footnote),
+        modifier = modifier,
+    )
 }
 
 /**
@@ -223,16 +245,7 @@ fun HomeFeaturedDeal(
     val title = listOfNotNull(deal.make, deal.model).joinToString(" ")
     val meta = listOfNotNull(deal.year?.toString(), deal.district).joinToString(" · ")
     Column(modifier.fillMaxWidth().padding(horizontal = MmSpacing.gutter)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionDot()
-            Spacer(Modifier.width(8.dp))
-            Text(
-                stringResource(R.string.v19_home_featured_eyebrow).uppercase(),
-                style = t.caption,
-                color = c.brandText,
-                letterSpacing = 0.8.sp,
-            )
-        }
+        MmDotEyebrow(stringResource(R.string.v19_home_featured_eyebrow))
         Spacer(Modifier.height(10.dp))
         MmCard(
             onClick = { onClick(deal.id) },
@@ -642,33 +655,30 @@ fun HomeTrendingList(models: List<TrendingModel>, onClick: (TrendingModel) -> Un
     }
 }
 
-/** District pills: name, typical asking price, count. */
+/**
+ * Districts as photographs: the four we hold a real photo for show it, the
+ * rest keep the paper tile rather than borrow another town's picture. Each
+ * card carries its own ad count and typical asking price.
+ */
 @Composable
 fun HomeDistrictRail(districts: List<DistrictStat>, onClick: (String) -> Unit) {
-    val c = MmColors.current
     LazyRow(
         contentPadding = PaddingValues(horizontal = MmSpacing.gutter),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(districts, key = { it.district }) { d ->
-            val press = remember { MutableInteractionSource() }
-            Column(
-                Modifier
-                    .mmPress(press)
-                    .clip(MmShapes.md)
-                    .background(c.surface)
-                    .clickable(interactionSource = press, indication = null, role = Role.Button) { onClick(d.district) }
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            ) {
-                Text(d.district, style = MmType.current.label, color = c.textPrimary)
-                Spacer(Modifier.height(2.dp))
-                Text(MmPriceFormat.compact(d.medianPriceLkr), style = MmType.current.priceS, color = c.textPrimary)
-                Text(
+            MmPhotoCard(
+                image = if (MmHeroArt.hasOwnPhoto(d.district)) MmHeroArt.forDistrict(d.district) else null,
+                title = d.district,
+                eyebrow = stringResource(R.string.mm_district_eyebrow),
+                meta = listOfNotNull(
                     stringResource(R.string.mm_listed_count, LkrFormat.count(d.count)),
-                    style = MmType.current.caption,
-                    color = c.textTertiary,
-                )
-            }
+                    d.medianPriceLkr?.let { MmPriceFormat.compact(it) },
+                ).joinToString(" · "),
+                ratio = 5f / 4f,
+                onClick = { onClick(d.district) },
+                modifier = Modifier.width(212.dp),
+            )
         }
     }
 }

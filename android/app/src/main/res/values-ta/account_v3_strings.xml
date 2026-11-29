@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_v3_email_required">உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும்.</string>
+    <string name="account_v3_password_required">உங்கள் கடவுச்சொல்லை உள்ளிடவும்.</string>
+    <string name="account_v3_watch_source">சேமிப்புப் பட்டியல் · இப்போது</string>
+    <string name="account_v3_alert_source">உங்கள் விழிப்பூட்டல்கள் · இப்போது</string>
+    <string name="account_v3_plan">திட்டம்</string>
+    <string name="account_v3_plan_source">தற்போதைய அணுகல்</string>
+    <string name="account_v3_settings_eyebrow">விருப்பங்கள்</string>
+    <string name="account_v3_settings_body">தோற்றம், மொழி, அறிவிப்புகள் மற்றும் தரவுப் பயன்பாட்டை நிர்வகிக்கவும்.</string>
+    <string name="account_v3_settings_developer">உருவாக்குநர்</string>
+</resources>

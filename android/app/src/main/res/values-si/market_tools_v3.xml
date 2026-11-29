@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calc_v3_lead">වැය වන්නේ කොපමණද</string>
+    <string name="calc_v3_accent">වාහනය මෙරටට ගෙන ආ පසු.</string>
+    <string name="calc_v3_inputs">ඔබේ දත්ත</string>
+    <string name="calc_v3_result">ඇස්තමේන්තුව</string>
+    <string name="calc_v3_calculate">ගණනය කරන්න</string>
+    <string name="calc_v3_monthly_fuel">ඉන්ධන</string>
+    <string name="calc_v3_overhead_hint">රක්ෂණය, නඩත්තුව, ටයර් සහ නැවත විකිණීමේදී සිදුවන වටිනාකම් අඩුවීම ඇතුළත්ය.</string>
+    <string name="calc_v3_other_costs">වෙනත් වියදම්</string>
+    <string name="calc_v3_zero">රු. 0</string>
+    <string name="val_v3_lead">ඔබේ වාහනයේ</string>
+    <string name="val_v3_accent">සැබෑ වටිනාකම කීයද?</string>
+    <string name="val_v3_range">%1$s – %2$s</string>
+    <string name="val_v3_approx_range">දළ වශයෙන් %1$s – %2$s</string>
+    <string name="val_v3_caption">%1$s · %2$s</string>
+    <string name="val_v3_median">මධ්‍යස්ථ ඇස්තමේන්තුව</string>
+    <string name="val_v3_ad">දැන්වීම</string>
+    <string name="val_v3_asking">ඉල්ලන මිල</string>
+    <string name="val_v3_evidence">වෙළඳපොළ සාක්ෂි</string>
+    <string name="val_v3_method">මිල පරාසය ගණනය කළ ආකාරය</string>
+    <string name="val_v3_method_match">අපි සමාන සක්‍රිය දැන්වීම් සොයමු. නියැදිය කුඩා නම් සෙවුම පුළුල් කර, ප්‍රතිඵලවල ගුණාත්මකභාවය පරීක්ෂා කරමු.</string>
+    <string name="val_v3_method_range">ධාවන දුර දත්ත තිබේ නම් ඒ අනුව ඉල්ලන මිල සකස් කර, සාමාන්‍ය මිල පරාසය ඇස්තමේන්තු කරමු.</string>
+    <string name="val_v3_method_condition">ඔබේ පිළිතුරු අනුව වාහනය එම පරාසයේ කොතැනට ළඟ විය හැකිදැයි පෙන්වමු. එම පිළිතුරු පරාසය වෙනස් නොකරයි.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_v3_market_watch">වෙළෙඳපොළ නිරීක්ෂණය</string>
+    <string name="alert_v3_hero_body">ඔබ සඳහන් කරන වාහනයට සහ මිලට ගැළපෙන දැන්වීමක් පළ වූ විට දැනුම් දෙන්නෙමු.</string>
+    <string name="alert_v3_empty">මිල සීමාවක් තබන්න. එයට ගැළපෙන දැන්වීම් අපි නිරීක්ෂණය කරන්නෙමු.</string>
+    <string name="alert_v3_saved_alerts">ඔබේ දැනුම්දීම්</string>
+    <string name="alert_v3_condition">%1$s හෝ ඊට අඩු · %2$s</string>
+    <string name="alert_v3_condition_no_limit">ඕනෑම ඉල්ලුම් මිලක් · %1$s</string>
+    <string name="alert_v3_saved">දැනුම්දීම සුරකින ලදී</string>
+</resources>

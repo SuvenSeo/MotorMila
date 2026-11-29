@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compare_v3_side_by_side">அருகருகே ஒப்பிடுங்கள்</string>
+    <string name="compare_v3_market_listings">சந்தை விளம்பரங்கள்</string>
+    <string name="compare_v3_specifications">விவரங்களை ஒப்பிடுங்கள்</string>
+    <string name="compare_v3_vs_typical">வழக்கமான கேட்பு விலையுடன் ஒப்பீடு</string>
+</resources>

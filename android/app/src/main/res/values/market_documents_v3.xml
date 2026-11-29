@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="market_v3_retry">Try again</string>
+    <string name="market_v3_pulse_accent">Government and import updates</string>
+    <string name="market_v3_pulse_recent">Recent market signals</string>
+    <string name="market_v3_pulse_open_signal">Open signal</string>
+    <string name="market_v3_pulse_observed">Observed %1$s</string>
+    <string name="market_v3_pulse_available">Available</string>
+    <string name="market_v3_pulse_unavailable">Not available</string>
+    <string name="market_v3_pulse_context">Why it matters</string>
+    <string name="market_v3_pulse_open_guide">Read the signal guide</string>
+    <string name="market_v3_pulse_original">Original source</string>
+    <string name="market_v3_pulse_type_registrations">Registrations</string>
+    <string name="market_v3_pulse_type_transfers">Ownership transfers</string>
+    <string name="market_v3_pulse_type_tenders">Tender sales</string>
+    <string name="market_v3_pulse_type_landed_cost">Landed cost</string>
+    <string name="market_v3_pulse_type_exchange_rate">Exchange rate</string>
+    <string name="market_v3_pulse_type_inflation">Inflation</string>
+    <string name="market_v3_pulse_metric_reference">Import reference page</string>
+    <string name="market_v3_pulse_metric_tenders">Vehicles in customs tenders</string>
+    <string name="market_v3_pulse_metric_documents">Documents published</string>
+    <string name="market_v3_pulse_metric_spot">USD/LKR spot rate</string>
+    <string name="market_v3_pulse_metric_ccpi_index">Colombo Consumer Price Index</string>
+    <string name="market_v3_pulse_metric_ccpi_yoy">Colombo inflation, year over year</string>
+    <string name="market_v3_guide_title">Pulse guide</string>
+    <string name="market_v3_guide_not_found_body">This guide isn’t in the Official Pulse catalog.</string>
+    <string name="market_v3_guide_pulse">Open Official Pulse</string>
+    <string name="market_v3_guide_why">Why it matters</string>
+    <string name="market_v3_guide_how">How we read it</string>
+    <string name="market_v3_guide_tip">Dealer tip</string>
+    <string name="market_v3_guide_next">Next steps</string>
+    <string name="market_v3_permits_title">Vehicle permit market</string>
+    <string name="market_v3_permits_eyebrow">Permit tracker</string>
+    <string name="market_v3_permits_intro">Indicative prices for transferable vehicle import permits in Sri Lanka.</string>
+    <string name="market_v3_permits_contents">On this page</string>
+    <string name="market_v3_permits_index">Permit price index</string>
+    <string name="market_v3_permits_index_source">Research baselines, with updates from permit-sale listings when available.</string>
+    <string name="market_v3_permits_empty">The calculator can estimate landed cost without this index.</string>
+    <string name="market_v3_permits_col_name">Permit name</string>
+    <string name="market_v3_permits_col_price">Market price</string>
+    <string name="market_v3_permits_disclaimer">These figures aren’t quotes. Prices can change with demand, regulations, and exchange rates. Check with a licensed importer before you transact.</string>
+    <string name="market_v3_permits_about">What a permit is</string>
+    <string name="market_v3_permits_explained">An import permit lets an importer bring in a vehicle under a specific scheme. Some permits are transferable and have a separate market price.</string>
+    <string name="market_v3_permits_landed_cost">The permit price is separate from the vehicle’s CIF price, duty, and taxes. Add it in the calculator to estimate your total landed cost.</string>
+    <string name="market_v3_permits_calculator">Open import calculator</string>
+    <string name="market_v3_permits_type_unspecified">Unspecified type</string>
+    <string name="market_v3_permits_type_assembled">Assembled Vehicle</string>
+    <string name="market_v3_permits_type_duty_free">Duty-Free</string>
+    <string name="market_v3_permits_type_ev">EV / Remittance</string>
+    <string name="market_v3_permits_type_full_import">Full Import</string>
+    <string name="market_v3_permits_type_general">General</string>
+    <string name="market_v3_permits_type_retirement_cat1">Retirement Cat. I</string>
+    <string name="market_v3_permits_type_retirement_cat2">Retirement Cat. II</string>
+    <string name="market_v3_permits_type_retirement_cat3">Retirement Cat. III</string>
+    <string name="market_v3_permits_name_assembled_general">Assembled Vehicle Permit (General)</string>
+    <string name="market_v3_permits_name_full_import">Full Import Permit</string>
+    <string name="market_v3_permits_name_retirement_cat1">Category I Retirement Permit</string>
+    <string name="market_v3_permits_name_retirement_cat2">Category II Retirement Permit</string>
+    <string name="market_v3_permits_name_retirement_cat3">Category III Retirement Permit</string>
+    <string name="market_v3_permits_name_gov_doctor">Government Doctor Permit</string>
+    <string name="market_v3_permits_name_gov_mp_state_officer">Government MP / State Officer Permit</string>
+    <string name="market_v3_permits_name_special_ev_remittance">Special EV Import Permit (Remittance)</string>
+    <string name="market_v3_permits_name_foreign_employment_ev">Foreign Employment EV Permit</string>
+
+    <string name="market_v3_guide_registrations_title">DMT registrations</string>
+    <string name="market_v3_guide_registrations_summary">Vehicle registration document and activity signals published by the Department of Motor Traffic (DMT.gov.lk).</string>
+    <string name="market_v3_guide_registrations_tip">When registration documents spike for a segment you stock, expect more competing inventory within 2–6 weeks — tighten ask prices early rather than waiting for aged stock.</string>
+    <string-array name="market_v3_guide_registrations_why">
+        <item>Registration volume is an early read on how many vehicles are entering the formal on-road fleet.</item>
+        <item>Shifts in document activity often precede listing-supply changes on consumer marketplaces.</item>
+        <item>Dealers use registration pace to judge whether a segment is heating up or cooling before prices move.</item>
+    </string-array>
+    <string-array name="market_v3_guide_registrations_how">
+        <item>We track DMT registration-related documents and page activity as a proxy pulse, not a raw VIN-level feed.</item>
+        <item>Higher document counts in a period usually mean more registration paperwork is circulating for that window.</item>
+        <item>Compare the latest period against recent months to spot acceleration or slowdown, not day-to-day noise.</item>
+        <item>Pair registration pace with live listing counts in Motormila to see whether supply is catching demand.</item>
+    </string-array>
+
+    <string name="market_v3_guide_transfers_title">DMT transfers</string>
+    <string name="market_v3_guide_transfers_summary">Ownership transfer document signals from DMT.gov.lk — a proxy for how actively vehicles are changing hands.</string>
+    <string name="market_v3_guide_transfers_tip">If transfers stay strong while your lot days-on-market climb, the market is still liquid — revisit pricing and presentation before blaming demand.</string>
+    <string-array name="market_v3_guide_transfers_why">
+        <item>Transfer activity reflects completed ownership changes, not just ads or inquiries.</item>
+        <item>Rising transfers with flat listings can signal off-market liquidity or faster close rates.</item>
+        <item>Transfer pace helps separate genuine turnover from listing churn and stale inventory.</item>
+    </string-array>
+    <string-array name="market_v3_guide_transfers_how">
+        <item>We monitor DMT transfer-related documents and page signals as an ownership-change pulse.</item>
+        <item>Treat the value as a period activity indicator: more matched documents implies more transfer paperwork in view.</item>
+        <item>Read transfers alongside registrations — registrations add fleet stock; transfers show that stock is actually moving.</item>
+        <item>A sustained drop in transfers while listings pile up usually means slower retail velocity.</item>
+    </string-array>
+
+    <string name="market_v3_guide_tenders_title">Customs tender sales</string>
+    <string name="market_v3_guide_tenders_summary">Vehicle tender activity monitored on customs.gov.lk — official sales channels that can inject supply into the trade.</string>
+    <string name="market_v3_guide_tenders_tip">Before matching a low retail ask after a tender wave, confirm whether those units actually reach your segment — many tender lots stay wholesale or specialty channels.</string>
+    <string-array name="market_v3_guide_tenders_why">
+        <item>Customs tenders can release batches of vehicles outside normal dealer wholesale channels.</item>
+        <item>Sudden tender volume can pressure retail prices in nearby segments once units hit the open market.</item>
+        <item>Dealers watching tenders get advance notice of potential wholesale alternatives and competitive stock.</item>
+    </string-array>
+    <string-array name="market_v3_guide_tenders_how">
+        <item>We scan Sri Lanka Customs tender-sales pages for vehicle-related tender links and activity counts.</item>
+        <item>The signal value is typically a count of matching vehicle-tender references observed for the period.</item>
+        <item>A rising tender count is a supply-side heads-up, not a guaranteed retail price drop the next day.</item>
+        <item>Cross-check tender spikes with segment medians in Motormila before adjusting floor prices.</item>
+    </string-array>
+
+    <string name="market_v3_guide_import_parity_title">Import parity &amp; landed cost</string>
+    <string name="market_v3_guide_import_parity_summary">Import reference and landed-cost availability signals — whether parity / CIF-style reference pages are live for dealer cost checks.</string>
+    <string name="market_v3_guide_import_parity_tip">When landed-cost references are available and your retail ask sits far above replacement parity, expect informed buyers to negotiate hard — publish a clear justification or adjust.</string>
+    <string-array name="market_v3_guide_import_parity_why">
+        <item>Landed-cost references anchor what a replacement import would cost before retail margin.</item>
+        <item>When parity sources are available, dealers can sanity-check used asks against replacement cost.</item>
+        <item>Missing or stale import references mean you are flying blind on CIF / duty-influenced floors.</item>
+    </string-array>
+    <string-array name="market_v3_guide_import_parity_how">
+        <item>We treat this as an availability / reference pulse: whether import parity or landed-cost reference pages respond.</item>
+        <item>A boolean-style value of available means the reference surface is reachable for that observation window.</item>
+        <item>Use the signal as a readiness check, then open the in-platform guide and related snapshots for context.</item>
+        <item>Combine with live listing medians — parity without demand still will not clear aged inventory.</item>
+    </string-array>
+</resources>

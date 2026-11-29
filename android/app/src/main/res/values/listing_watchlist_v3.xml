@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_v3_saved_listings">Saved listings</string>
+    <string name="watch_v3_on_device">Keep the cars you want to revisit together on this device.</string>
+    <string name="watch_v3_empty">Save a listing to find it here and keep an eye on its asking price.</string>
+    <string name="watch_v3_saved">Saved</string>
+    <string name="watch_v3_device_hint">This device</string>
+    <string name="watch_v3_drops">Price drops</string>
+    <string name="watch_v3_drop_hint">Since saving</string>
+    <string name="watch_v3_your_cars">Your saved cars</string>
+</resources>

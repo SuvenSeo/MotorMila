@@ -1,76 +1,51 @@
 package lk.motormila.app.ui.calc
 
-import androidx.compose.foundation.BorderStroke
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import lk.motormila.app.R
-import lk.motormila.app.core.format.LkrFormat
-import lk.motormila.app.core.motion.rememberReducedMotion
-import lk.motormila.app.domain.repository.CostLine
-import lk.motormila.app.domain.repository.LandedCost
-import lk.motormila.app.domain.repository.Tco
-import lk.motormila.app.ui.components.MotormilaChoiceChip
-import lk.motormila.app.ui.components.MotormilaPillTabs
-import lk.motormila.app.ui.components.MotormilaPrimaryButton
-import lk.motormila.app.ui.components.MotormilaSurface as MotormilaPane
+import lk.motormila.app.ui.common.MmScreen
+import lk.motormila.app.ui.common.MmTextField
+import lk.motormila.app.ui.components.MmButton
+import lk.motormila.app.ui.components.MmPriceFormat
 import lk.motormila.app.ui.components.OfflineBanner
-import lk.motormila.app.ui.components.SlidingLkr
-import lk.motormila.app.ui.theme.MotormilaOnPrimary
-import lk.motormila.app.ui.theme.MotormilaOnSurface
-import lk.motormila.app.ui.theme.MotormilaOutline
-import lk.motormila.app.ui.theme.MotormilaPrimary
-import lk.motormila.app.ui.theme.MotormilaPrimaryBright
-import lk.motormila.app.ui.theme.MotormilaRadius
-import lk.motormila.app.ui.theme.MotormilaSecondaryText
-import lk.motormila.app.ui.theme.MotormilaSurface
-import lk.motormila.app.ui.theme.MotormilaSurfaceHigh
-import lk.motormila.app.ui.theme.MotormilaWarn
-import lk.motormila.app.ui.theme.pressKeyHaptic
-import lk.motormila.app.ui.theme.rememberHaptics
+import lk.motormila.app.ui.kit.MmCompactHero
+import lk.motormila.app.ui.kit.MmHeroArt
+import lk.motormila.app.ui.kit.MmPhotoEmptyPanel
+import lk.motormila.app.ui.kit.MmReportTabs
+import lk.motormila.app.ui.kit.MmResultPanel
+import lk.motormila.app.ui.kit.MmResultRow
+import lk.motormila.app.ui.kit.MmSection
+import lk.motormila.app.ui.kit.MmSlice
+import lk.motormila.app.ui.kit.MmToolLayout
+import lk.motormila.app.ui.theme.MmColors
+import lk.motormila.app.ui.theme.MmShapes
+import lk.motormila.app.ui.theme.MmSpacing
+import lk.motormila.app.ui.theme.MmType
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalculatorScreen(
     onBack: () -> Unit,
@@ -79,989 +54,399 @@ fun CalculatorScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snacks = remember { SnackbarHostState() }
-    val reducedMotion = rememberReducedMotion()
-    val haptics = rememberHaptics()
-    val backCd = stringResource(R.string.calc_cd_back)
+    val tabs = calculatorTabsFor(state.unlocked)
+    val tab = state.tab.takeIf { it in tabs } ?: CalculatorTab.LANDED
+    val onEvent = viewModel::onEvent
 
     LaunchedEffect(state.error) {
-        val message = state.error
-        if (message != null) {
-            snacks.showSnackbar(message)
-            viewModel.onEvent(CalculatorUiEvent.DismissError)
+        state.error?.let {
+            snacks.showSnackbar(it)
+            onEvent(CalculatorUiEvent.DismissError)
         }
     }
 
-    lk.motormila.app.ui.common.MmScreen(
-        title = stringResource(R.string.calc_title),
-        onBack = {
-            if (!reducedMotion) haptics.tick()
-            onBack()
-        },
-        snackbarHostState = snacks,
-    ) {
-        Column(Modifier.fillMaxSize()) {
-            OfflineBanner(visible = state.offline)
-            CalculatorTabs(
-                selected = state.tab,
-                unlocked = state.unlocked,
-                onSelect = { tab ->
-                    if (!reducedMotion) haptics.tick()
-                    viewModel.onEvent(CalculatorUiEvent.TabSelected(tab))
-                },
-            )
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                item { CalculatorHero() }
-                item {
-                    when (state.tab.takeIf { it in calculatorTabsFor(state.unlocked) } ?: CalculatorTab.LANDED) {
-                        CalculatorTab.LANDED -> LandedPane(
-                            state = state,
-                            onForm = { viewModel.onEvent(CalculatorUiEvent.LandedFormChanged(it)) },
-                            onCalculate = {
-                                if (!reducedMotion) haptics.tick()
-                                viewModel.onEvent(CalculatorUiEvent.CalculateLanded)
-                            },
+    MmScreen(title = stringResource(R.string.calc_title), onBack = onBack, snackbarHostState = snacks, largeTitle = false) {
+        val label = stringResource(
+            when (tab) {
+                CalculatorTab.LEASE -> R.string.calc_lease_monthly
+                CalculatorTab.TCO -> R.string.calc_tco_monthly
+                CalculatorTab.OWNERSHIP -> R.string.calc_ownership_total
+                else -> R.string.calc_est_landed
+            },
+        )
+        val value = when (tab) {
+            CalculatorTab.LEASE -> MmPriceFormat.full(state.lease?.monthlyLkr)
+            CalculatorTab.TCO -> MmPriceFormat.full(state.tco?.monthlyLkr)
+            CalculatorTab.OWNERSHIP -> MmPriceFormat.full(state.ownership?.firstYearTotalLkr)
+            else -> MmPriceFormat.compact(state.landed?.totalLkr)
+        }
+        val action = when (tab) {
+            CalculatorTab.LEASE -> CalculatorUiEvent.CalculateLease
+            CalculatorTab.TCO -> CalculatorUiEvent.CalculateTco
+            CalculatorTab.OWNERSHIP -> CalculatorUiEvent.CalculateOwnership
+            else -> CalculatorUiEvent.CalculateLanded
+        }
+        val calculating = when (tab) {
+            CalculatorTab.LANDED -> state.calculatingLanded
+            CalculatorTab.TCO -> state.calculatingTco
+            CalculatorTab.OWNERSHIP -> state.calculatingOwnership
+            else -> false
+        }
+        val hasResult = when (tab) {
+            CalculatorTab.LEASE -> state.lease != null
+            CalculatorTab.TCO -> state.tco != null
+            CalculatorTab.OWNERSHIP -> state.ownership != null
+            else -> state.landed != null
+        }
+        key(tab) {
+            MmToolLayout(
+                summaryLabel = label,
+                summaryValue = value,
+                inputs = {
+                    MmCompactHero(
+                        title = stringResource(R.string.calc_v3_lead),
+                        accent = stringResource(R.string.calc_v3_accent),
+                        eyebrow = stringResource(R.string.calc_title),
+                        body = stringResource(R.string.calc_description),
+                    )
+                    OfflineBanner(visible = state.offline)
+                    if (tabs.size > 1) {
+                        MmReportTabs(
+                            tabs = tabs.map { stringResource(tabLabel(it)) },
+                            selectedIndex = tabs.indexOf(tab),
+                            onSelect = { onEvent(CalculatorUiEvent.TabSelected(tabs[it])) },
                         )
-                        CalculatorTab.TCO -> ProGate(
-                            unlocked = state.unlocked,
-                            onUpgrade = {
-                                if (!reducedMotion) haptics.tick()
-                                onUpgrade()
-                            },
-                        ) {
-                            TcoPane(
-                                state = state,
-                                onForm = { viewModel.onEvent(CalculatorUiEvent.TcoFormChanged(it)) },
-                                onCalculate = {
-                                    if (!reducedMotion) haptics.tick()
-                                    viewModel.onEvent(CalculatorUiEvent.CalculateTco)
-                                },
+                    }
+                    CalculatorInputsSection(tab, state, onEvent, calculating, action)
+                },
+                result = {
+                    MmSection(
+                        title = label,
+                        eyebrow = stringResource(R.string.calc_v3_result),
+                        modifier = Modifier.padding(bottom = MmSpacing.lg),
+                    ) {
+                        when {
+                            hasResult -> CalculatorResult(tab, state, label, value)
+                            calculating -> Text(
+                                stringResource(R.string.calc_calculating),
+                                color = MmColors.current.textSecondary,
+                                style = MmType.current.bodyM,
                             )
-                        }
-                        CalculatorTab.LEASE -> ProGate(
-                            unlocked = state.unlocked,
-                            onUpgrade = {
-                                if (!reducedMotion) haptics.tick()
-                                onUpgrade()
-                            },
-                        ) {
-                            LeasePane(
-                                state = state,
-                                onForm = { viewModel.onEvent(CalculatorUiEvent.LeaseFormChanged(it)) },
-                                onCalculate = {
-                                    if (!reducedMotion) haptics.tick()
-                                    viewModel.onEvent(CalculatorUiEvent.CalculateLease)
-                                },
-                            )
-                        }
-                        CalculatorTab.OWNERSHIP -> ProGate(
-                            unlocked = state.unlocked,
-                            onUpgrade = {
-                                if (!reducedMotion) haptics.tick()
-                                onUpgrade()
-                            },
-                        ) {
-                            OwnershipPane(
-                                state = state,
-                                onForm = { viewModel.onEvent(CalculatorUiEvent.OwnershipFormChanged(it)) },
-                                onCalculate = {
-                                    if (!reducedMotion) haptics.tick()
-                                    viewModel.onEvent(CalculatorUiEvent.CalculateOwnership)
-                                },
-                            )
-                        }
-                        CalculatorTab.PERMITS -> ProGate(
-                            unlocked = state.unlocked,
-                            onUpgrade = {
-                                if (!reducedMotion) haptics.tick()
-                                onUpgrade()
-                            },
-                        ) {
-                            PermitsPane(
-                                state = state,
-                                onRefresh = {
-                                    if (!reducedMotion) haptics.tick()
-                                    viewModel.onEvent(CalculatorUiEvent.LoadPermits)
-                                },
-                            )
-                        }
-                        CalculatorTab.DEPRECIATION -> ProGate(
-                            unlocked = state.unlocked,
-                            onUpgrade = {
-                                if (!reducedMotion) haptics.tick()
-                                onUpgrade()
-                            },
-                        ) {
-                            DepreciationPane(
-                                state = state,
-                                onForm = { viewModel.onEvent(CalculatorUiEvent.DepreciationFormChanged(it)) },
-                                onCalculate = {
-                                    if (!reducedMotion) haptics.tick()
-                                    viewModel.onEvent(CalculatorUiEvent.CalculateDepreciation)
-                                },
+                            else -> MmPhotoEmptyPanel(
+                                image = MmHeroArt.tools,
+                                message = stringResource(R.string.calc_empty_result),
+                                actionLabel = stringResource(R.string.calc_v3_calculate),
+                                onAction = { onEvent(action) },
                             )
                         }
                     }
-                }
-                item { Spacer(Modifier.height(24.dp)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CalculatorTabs(
-    selected: CalculatorTab,
-    unlocked: Boolean,
-    onSelect: (CalculatorTab) -> Unit,
-) {
-    // Web parity (Calculator.tsx visibleTabsFor): locked tabs are hidden, not
-    // teased (Pro isn't on sale), and Permits/Depreciation stay hidden for
-    // everyone — they are hard-coded benchmark tables, not real calculators.
-    val tabs = calculatorTabsFor(unlocked).map { tab ->
-        tab to when (tab) {
-            CalculatorTab.LANDED -> stringResource(R.string.calc_tab_landed)
-            CalculatorTab.TCO -> stringResource(R.string.calc_tab_tco)
-            CalculatorTab.LEASE -> stringResource(R.string.calc_tab_lease)
-            CalculatorTab.OWNERSHIP -> stringResource(R.string.calc_tab_ownership)
-            CalculatorTab.PERMITS -> stringResource(R.string.calc_tab_permits)
-            CalculatorTab.DEPRECIATION -> stringResource(R.string.calc_tab_depreciation)
-        }
-    }
-    if (tabs.size < 2) return
-    val selectedIndex = tabs.indexOfFirst { it.first == selected }.coerceAtLeast(0)
-    MotormilaPillTabs(
-        tabs = tabs.map { it.second },
-        selected = selectedIndex,
-        onSelect = { onSelect(tabs[it].first) },
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-    )
-}
-
-@Composable
-private fun CalculatorHero() {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(top = 8.dp),
-    ) {
-        Surface(
-            shape = MotormilaRadius.pill,
-            color = MotormilaSurfaceHigh,
-            border = BorderStroke(1.dp, MotormilaOutline),
-        ) {
-            Text(
-                text = "• ${stringResource(R.string.calc_eyebrow).uppercase()}",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                    color = MotormilaPrimaryBright,
-                ),
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                },
             )
         }
-        Text(
-            text = stringResource(R.string.calc_headline),
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.5).sp,
-                color = MotormilaOnSurface,
-            ),
-        )
-        Text(
-            text = stringResource(R.string.calc_description),
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = MotormilaSecondaryText,
-                lineHeight = 20.sp,
-            ),
-        )
     }
 }
 
-/** Visible calculator tabs for a plan (unit-tested). */
 internal fun calculatorTabsFor(unlocked: Boolean): List<CalculatorTab> =
     if (unlocked) listOf(CalculatorTab.LANDED, CalculatorTab.LEASE, CalculatorTab.TCO, CalculatorTab.OWNERSHIP)
     else listOf(CalculatorTab.LANDED)
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ProGate(
-    unlocked: Boolean,
-    onUpgrade: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    if (unlocked) {
-        content()
-    } else {
-        TcoLockedCard(onUpgrade = onUpgrade)
-    }
+@StringRes
+private fun tabLabel(tab: CalculatorTab): Int = when (tab) {
+    CalculatorTab.LANDED -> R.string.calc_tab_landed
+    CalculatorTab.LEASE -> R.string.calc_tab_lease
+    CalculatorTab.TCO -> R.string.calc_tab_tco
+    CalculatorTab.OWNERSHIP -> R.string.calc_tab_ownership
+    CalculatorTab.PERMITS -> R.string.calc_tab_permits
+    CalculatorTab.DEPRECIATION -> R.string.calc_tab_depreciation
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LandedPane(
+private fun CalculatorInputsSection(
+    tab: CalculatorTab,
     state: CalculatorUiState,
-    onForm: (LandedForm) -> Unit,
-    onCalculate: () -> Unit,
+    onEvent: (CalculatorUiEvent) -> Unit,
+    calculating: Boolean,
+    action: CalculatorUiEvent,
 ) {
-    val form = state.landedForm
-    val haptics = rememberHaptics()
-    val calculateCd = stringResource(R.string.calc_cd_calculate_landed)
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        MotormilaPane(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        Icons.Filled.AccountBalanceWallet,
-                        contentDescription = null,
-                        tint = MotormilaPrimary,
-                    )
-                    Column {
-                        Text(
-                            stringResource(R.string.calc_import_config),
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        )
-                        Text(
-                            stringResource(R.string.calc_import_config_hint),
-                            style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText),
-                        )
+    val (title, hint, submit) = when (tab) {
+        CalculatorTab.LEASE -> Triple(R.string.calc_lease_title, R.string.calc_lease_hint, R.string.calc_calculate_lease)
+        CalculatorTab.TCO -> Triple(R.string.calc_tco_assumptions, R.string.calc_tco_assumptions_hint, R.string.calc_calculate_tco)
+        CalculatorTab.OWNERSHIP -> Triple(R.string.calc_ownership_title, R.string.calc_ownership_hint, R.string.calc_calculate_ownership)
+        else -> Triple(R.string.calc_import_config, R.string.calc_import_config_hint, R.string.calc_calculate_landed)
+    }
+    MmSection(
+        title = stringResource(title),
+        eyebrow = stringResource(R.string.calc_v3_inputs),
+        description = stringResource(hint),
+        topPadding = MmSpacing.lg,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(MmSpacing.md)) {
+            when (tab) {
+                CalculatorTab.LEASE -> {
+                    val form = state.leaseForm
+                    CalcField(R.string.calc_purchase_price, form.priceLkr, money = true) {
+                        onEvent(CalculatorUiEvent.LeaseFormChanged(form.copy(priceLkr = it)))
+                    }
+                    CalcField(R.string.calc_lease_down_pct, form.downPct, decimal = true) {
+                        onEvent(CalculatorUiEvent.LeaseFormChanged(form.copy(downPct = it)))
+                    }
+                    CalcField(R.string.calc_lease_rate_pct, form.ratePct, decimal = true) {
+                        onEvent(CalculatorUiEvent.LeaseFormChanged(form.copy(ratePct = it)))
+                    }
+                    CalcField(R.string.calc_years, form.years) {
+                        onEvent(CalculatorUiEvent.LeaseFormChanged(form.copy(years = it)))
                     }
                 }
-                CalcTextField(
-                    label = stringResource(R.string.calc_cif_lkr),
-                    value = form.cifLkr,
-                    keyboardType = KeyboardType.Number,
-                    onChange = { onForm(form.copy(cifLkr = it)) },
-                )
-                AmountPreview(form.cifLkr)
-                CalcTextField(
-                    label = stringResource(R.string.calc_engine_cc),
-                    value = form.engineCc,
-                    keyboardType = KeyboardType.Number,
-                    onChange = { onForm(form.copy(engineCc = it)) },
-                )
-                if (CalculatorInputs.showHybridCliff(form)) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            Icons.Filled.Warning,
-                            contentDescription = null,
-                            tint = MotormilaWarn,
-                            modifier = Modifier.size(16.dp),
-                        )
+                CalculatorTab.TCO -> {
+                    val form = state.tcoForm
+                    CalcField(R.string.calc_purchase_price, form.priceLkr, money = true) {
+                        onEvent(CalculatorUiEvent.TcoFormChanged(form.copy(priceLkr = it)))
+                    }
+                    CalcField(R.string.calc_monthly_km, form.monthlyKm) {
+                        onEvent(CalculatorUiEvent.TcoFormChanged(form.copy(monthlyKm = it)))
+                    }
+                    CalcField(R.string.calc_km_per_litre, form.kmPerLitre, decimal = true) {
+                        onEvent(CalculatorUiEvent.TcoFormChanged(form.copy(kmPerLitre = it)))
+                    }
+                    CalcField(R.string.calc_years, form.years) {
+                        onEvent(CalculatorUiEvent.TcoFormChanged(form.copy(years = it)))
+                    }
+                }
+                CalculatorTab.OWNERSHIP -> {
+                    val form = state.ownershipForm
+                    CalcField(R.string.calc_engine_cc, form.engineCc) {
+                        onEvent(CalculatorUiEvent.OwnershipFormChanged(form.copy(engineCc = it)))
+                    }
+                    FuelChoices(form.fuelType) {
+                        onEvent(CalculatorUiEvent.OwnershipFormChanged(form.copy(fuelType = it)))
+                    }
+                    CalcField(R.string.calc_ownership_consideration, form.considerationLkr) {
+                        onEvent(CalculatorUiEvent.OwnershipFormChanged(form.copy(considerationLkr = it)))
+                    }
+                    CalcChoice(
+                        stringResource(R.string.calc_ownership_include_transfer),
+                        form.includeTransfer,
+                        role = Role.Checkbox,
+                    ) { onEvent(CalculatorUiEvent.OwnershipFormChanged(form.copy(includeTransfer = !form.includeTransfer))) }
+                }
+                else -> {
+                    val form = state.landedForm
+                    CalcField(R.string.calc_cif_lkr, form.cifLkr, money = true) {
+                        onEvent(CalculatorUiEvent.LandedFormChanged(form.copy(cifLkr = it)))
+                    }
+                    CalcField(R.string.calc_engine_cc, form.engineCc) {
+                        onEvent(CalculatorUiEvent.LandedFormChanged(form.copy(engineCc = it)))
+                    }
+                    if (CalculatorInputs.showHybridCliff(form)) {
                         Text(
                             stringResource(R.string.calc_hybrid_cliff),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                color = MotormilaWarn,
-                                fontWeight = FontWeight.SemiBold,
-                            ),
+                            style = MmType.current.bodyS,
+                            color = MmColors.current.onCaution,
+                            modifier = Modifier
+                                .clip(MmShapes.sm)
+                                .background(MmColors.current.cautionContainer)
+                                .padding(MmSpacing.md),
                         )
                     }
+                    FuelChoices(form.fuelType) {
+                        onEvent(CalculatorUiEvent.LandedFormChanged(form.copy(fuelType = it)))
+                    }
+                    CalcField(R.string.calc_year_optional, form.year) {
+                        onEvent(CalculatorUiEvent.LandedFormChanged(form.copy(year = it)))
+                    }
+                    Text(
+                        stringResource(R.string.calc_fx_hint),
+                        style = MmType.current.bodyS,
+                        color = MmColors.current.textSecondary,
+                    )
                 }
+            }
+            state.validation?.let {
                 Text(
-                    stringResource(R.string.calc_fuel_category),
-                    style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    CalculatorFuelType.entries.forEach { fuel ->
-                        val label = fuelLabel(fuel)
-                        val fuelCd = stringResource(R.string.calc_cd_fuel, label)
-                        MotormilaChoiceChip(
-                            label = label,
-                            selected = form.fuelType == fuel,
-                            onClick = { onForm(form.copy(fuelType = fuel)) },
-                            compact = true,
-                            modifier = Modifier.semantics { contentDescription = fuelCd },
-                        )
-                    }
-                }
-                CalcTextField(
-                    label = stringResource(R.string.calc_year_optional),
-                    value = form.year,
-                    keyboardType = KeyboardType.Number,
-                    onChange = { onForm(form.copy(year = it)) },
-                )
-                Text(
-                    stringResource(R.string.calc_fx_hint),
-                    style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-                )
-                ValidationText(state.validation)
-                MotormilaPrimaryButton(
-                    label = if (state.calculatingLanded) {
-                        stringResource(R.string.calc_calculating)
-                    } else {
-                        stringResource(R.string.calc_calculate_landed)
-                    },
-                    onClick = onCalculate,
-                    enabled = !state.calculatingLanded,
-                    loading = state.calculatingLanded,
-                    modifier = Modifier.semantics { contentDescription = calculateCd }.pressKeyHaptic(haptics),
-                )
-        }
-        LandedResultCard(result = state.landed, calculating = state.calculatingLanded)
-    }
-}
-
-@Composable
-private fun TcoPane(
-    state: CalculatorUiState,
-    onForm: (TcoForm) -> Unit,
-    onCalculate: () -> Unit,
-) {
-    val form = state.tcoForm
-    val haptics = rememberHaptics()
-    val calculateCd = stringResource(R.string.calc_cd_calculate_tco)
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        MotormilaPane(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(Icons.Filled.Speed, contentDescription = null, tint = MotormilaPrimary)
-                    Column {
-                        Text(
-                            stringResource(R.string.calc_tco_assumptions),
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        )
-                        Text(
-                            stringResource(R.string.calc_tco_assumptions_hint),
-                            style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText),
-                        )
-                    }
-                }
-                CalcTextField(
-                    label = stringResource(R.string.calc_purchase_price),
-                    value = form.priceLkr,
-                    keyboardType = KeyboardType.Number,
-                    onChange = { onForm(form.copy(priceLkr = it)) },
-                )
-                AmountPreview(form.priceLkr)
-                CalcTextField(
-                    label = stringResource(R.string.calc_monthly_km),
-                    value = form.monthlyKm,
-                    keyboardType = KeyboardType.Number,
-                    onChange = { onForm(form.copy(monthlyKm = it)) },
-                )
-                CalcTextField(
-                    label = stringResource(R.string.calc_km_per_litre),
-                    value = form.kmPerLitre,
-                    keyboardType = KeyboardType.Decimal,
-                    onChange = { onForm(form.copy(kmPerLitre = it)) },
-                )
-                CalcTextField(
-                    label = stringResource(R.string.calc_years),
-                    value = form.years,
-                    keyboardType = KeyboardType.Number,
-                    onChange = { onForm(form.copy(years = it)) },
-                )
-                ValidationText(state.validation)
-                MotormilaPrimaryButton(
-                    label = if (state.calculatingTco) {
-                        stringResource(R.string.calc_calculating)
-                    } else {
-                        stringResource(R.string.calc_calculate_tco)
-                    },
-                    onClick = onCalculate,
-                    enabled = !state.calculatingTco,
-                    loading = state.calculatingTco,
-                    modifier = Modifier.semantics { contentDescription = calculateCd }.pressKeyHaptic(haptics),
-                )
-        }
-        TcoResultCard(result = state.tco, calculating = state.calculatingTco)
-    }
-}
-
-@Composable
-private fun TcoLockedCard(onUpgrade: () -> Unit) {
-    val upgradeCd = stringResource(R.string.calc_cd_upgrade)
-    MotormilaPane(
-        highlighted = true,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(Icons.Filled.Lock, contentDescription = null, tint = MotormilaPrimaryBright)
-                Text(
-                    stringResource(R.string.calc_tco_locked_title),
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = MotormilaPrimaryBright,
-                    ),
+                    stringResource(validationLabel(it)),
+                    style = MmType.current.bodyS,
+                    color = MmColors.current.onDealHigh,
+                    modifier = Modifier
+                        .clip(MmShapes.sm)
+                        .background(MmColors.current.dealHighContainer)
+                        .padding(MmSpacing.md),
                 )
             }
-            Text(
-                stringResource(R.string.calc_tco_locked_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = MotormilaSecondaryText,
+            MmButton(
+                text = stringResource(if (calculating) R.string.calc_calculating else submit),
+                onClick = { onEvent(action) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !calculating,
+                loading = calculating,
             )
-            MotormilaPrimaryButton(
-                label = stringResource(R.string.calc_upgrade),
-                onClick = onUpgrade,
-                modifier = Modifier.semantics { contentDescription = upgradeCd },
-            )
+        }
     }
 }
 
 @Composable
-private fun LandedResultCard(result: LandedCost?, calculating: Boolean) {
-    MotormilaPane(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                stringResource(R.string.calc_breakdown),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+private fun CalculatorResult(tab: CalculatorTab, state: CalculatorUiState, label: String, value: String) {
+    val c = MmColors.current
+    when (tab) {
+        CalculatorTab.LEASE -> {
+            val result = state.lease ?: return
+            MmResultPanel(
+                value = value,
+                label = label,
+                caption = stringResource(R.string.calc_lease_hint),
+                rows = listOf(
+                    amountRow(R.string.calc_lease_principal, result.principalLkr),
+                    amountRow(R.string.calc_lease_interest, result.totalInterestLkr),
+                    amountRow(R.string.calc_lease_total_paid, result.totalPaidLkr, emphasis = true),
+                ),
+                footnote = if (result.ltvBreached) stringResource(R.string.calc_lease_ltv_warn) else null,
             )
-            Text(
-                stringResource(R.string.calc_breakdown_hint),
-                style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
+        }
+        CalculatorTab.TCO -> {
+            val result = state.tco ?: return
+            val monthlyShare = if (result.totalLkr > 0.0) result.monthlyLkr / result.totalLkr else 0.0
+            val purchase = result.purchaseLkr * monthlyShare
+            val fuel = result.fuelLkr * monthlyShare
+            val overhead = result.serviceLkr * monthlyShare
+            val insurance = result.insuranceLkr * monthlyShare
+            val remaining = result.monthlyLkr - purchase - fuel - overhead - insurance
+            MmResultPanel(
+                value = value,
+                label = label,
+                caption = stringResource(R.string.calc_tco_breakdown_hint),
+                slices = listOf(
+                    MmSlice(stringResource(R.string.calc_tco_purchase), purchase, c.brand),
+                    MmSlice(stringResource(R.string.calc_v3_monthly_fuel), fuel, c.textSecondary),
+                    MmSlice(stringResource(R.string.calc_tco_service), overhead, c.outlineStrong),
+                ).filter { it.value > 0.0 }.takeIf { insurance == 0.0 && remaining <= 0.5 }.orEmpty(),
+                rows = buildList {
+                    add(amountRow(R.string.calc_tco_purchase, purchase))
+                    add(amountRow(R.string.calc_v3_monthly_fuel, fuel))
+                    add(amountRow(R.string.calc_tco_service, overhead, hint = stringResource(R.string.calc_v3_overhead_hint)))
+                    if (insurance > 0.0) add(amountRow(R.string.calc_ownership_insurance, insurance))
+                    if (remaining > 0.5) add(amountRow(R.string.calc_v3_other_costs, remaining))
+                    add(amountRow(R.string.calc_tco_total, result.totalLkr, emphasis = true))
+                },
             )
-            when {
-                calculating && result == null -> {
-                    // Skeleton (not a spinner): result rows shimmer in place.
-                    CalcResultSkeleton()
-                }
-                result == null -> {
-                    Text(
-                        stringResource(R.string.calc_empty_result),
-                        style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText),
-                    )
-                }
-                else -> {
-                    CostLineRow(stringResource(R.string.calc_base_cif), result.cifLkr)
-                    result.breakdown.forEach { line ->
-                        if (line.amountLkr > 0) {
-                            CostLineRow(costLineLabel(line), line.amountLkr)
+        }
+        CalculatorTab.OWNERSHIP -> {
+            val result = state.ownership ?: return
+            MmResultPanel(
+                value = value,
+                label = label,
+                caption = stringResource(R.string.calc_ownership_hint),
+                rows = listOf(
+                    amountRow(R.string.calc_ownership_revenue, result.revenueLicenceLkr),
+                    amountRow(R.string.calc_ownership_insurance, result.insuranceLkr),
+                    amountRow(R.string.calc_ownership_transfer, result.transferFeesLkr),
+                    amountRow(R.string.calc_ownership_emission, result.emissionTestLkr),
+                ),
+                footnote = result.notes.takeIf { it.isNotBlank() },
+            )
+        }
+        else -> {
+            val result = state.landed ?: return
+            val tax = result.totalLkr - result.cifLkr
+            MmResultPanel(
+                value = value,
+                label = label,
+                caption = stringResource(R.string.calc_breakdown_hint),
+                slices = if (tax > 0.0) listOf(
+                    MmSlice(stringResource(R.string.calc_base_cif), result.cifLkr, c.brand),
+                    MmSlice(stringResource(R.string.calc_total_taxes), tax, c.textSecondary),
+                ) else emptyList(),
+                rows = buildList {
+                    add(amountRow(R.string.calc_base_cif, result.cifLkr))
+                    result.breakdown.filter { it.amountLkr > 0.0 }.forEach { line ->
+                        val name = when (line.label.lowercase()) {
+                            "cid" -> stringResource(R.string.calc_line_cid)
+                            "surcharge" -> stringResource(R.string.calc_line_surcharge)
+                            "excise" -> stringResource(R.string.calc_line_excise)
+                            "sscl (pal)", "sscl" -> stringResource(R.string.calc_line_sscl)
+                            "vat" -> stringResource(R.string.calc_line_vat)
+                            "luxury tax" -> stringResource(R.string.calc_line_luxury)
+                            else -> line.label
                         }
+                        add(MmResultRow(name, MmPriceFormat.full(line.amountLkr)))
                     }
-                    Surface(
-                        shape = MotormilaRadius.lg,
-                        color = MotormilaPrimary.copy(alpha = 0.08f),
-                        border = BorderStroke(1.dp, MotormilaPrimary.copy(alpha = 0.25f)),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(
-                            Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(
-                                stringResource(R.string.calc_est_landed).uppercase(),
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.sp,
-                                    color = MotormilaPrimaryBright,
-                                ),
-                            )
-                            // Animated digits in millions (web parity: number-flow in Mn).
-                            lk.motormila.app.ui.components.MmPrice(
-                                value = result.totalLkr,
-                                style = lk.motormila.app.ui.theme.MmType.current.priceL,
-                            )
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    stringResource(R.string.calc_total_taxes),
-                                    style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-                                )
-                                Text(
-                                    "+${lk.motormila.app.ui.components.MmPriceFormat.compact(result.dutyLkr + result.vatLkr + result.palLkr)}",
-                                    style = MaterialTheme.typography.labelMedium.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        fontFeatureSettings = "tnum",
-                                        color = MotormilaPrimaryBright,
-                                    ),
-                                )
-                            }
-                        }
-                    }
-                    Text(
-                        stringResource(R.string.calc_indicative),
-                        style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-                    )
-                }
-            }
+                    add(amountRow(R.string.calc_total_taxes, tax, emphasis = true))
+                },
+                footnote = stringResource(R.string.calc_indicative),
+            )
+        }
     }
 }
 
 @Composable
-private fun TcoResultCard(result: Tco?, calculating: Boolean) {
-    MotormilaPane(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                stringResource(R.string.calc_tco_breakdown),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            )
-            Text(
-                stringResource(R.string.calc_tco_breakdown_hint),
-                style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-            )
-            when {
-                calculating && result == null -> {
-                    // Skeleton (not a spinner): result rows shimmer in place.
-                    CalcResultSkeleton()
-                }
-                result == null -> {
-                    Text(
-                        stringResource(R.string.calc_empty_result),
-                        style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText),
-                    )
-                }
-                else -> {
-                    CostLineRow(stringResource(R.string.calc_tco_purchase), result.purchaseLkr)
-                    CostLineRow(stringResource(R.string.calc_tco_fuel), result.fuelLkr)
-                    CostLineRow(stringResource(R.string.calc_tco_service), result.serviceLkr)
-                    Surface(
-                        shape = MotormilaRadius.lg,
-                        color = MotormilaPrimary.copy(alpha = 0.08f),
-                        border = BorderStroke(1.dp, MotormilaPrimary.copy(alpha = 0.25f)),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(
-                            Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Text(
-                                stringResource(R.string.calc_tco_monthly).uppercase(),
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.sp,
-                                    color = MotormilaPrimaryBright,
-                                ),
-                            )
-                            Text(
-                                lk.motormila.app.ui.components.MmPriceFormat.monthly(result.monthlyLkr),
-                                style = MaterialTheme.typography.headlineMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontFeatureSettings = "tnum",
-                                    color = MotormilaOnSurface,
-                                ),
-                            )
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    stringResource(R.string.calc_tco_total),
-                                    style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-                                )
-                                Text(
-                                    lk.motormila.app.ui.components.MmPriceFormat.compact(result.totalLkr),
-                                    style = MaterialTheme.typography.titleSmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        fontFeatureSettings = "tnum",
-                                        color = MotormilaPrimaryBright,
-                                    ),
-                                )
-                            }
-                        }
-                    }
-                    Text(
-                        stringResource(R.string.calc_indicative),
-                        style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-                    )
-                }
-            }
-    }
-}
-
-@Composable
-private fun LeasePane(
-    state: CalculatorUiState,
-    onForm: (LeaseForm) -> Unit,
-    onCalculate: () -> Unit,
-) {
-    val form = state.leaseForm
-    val haptics = rememberHaptics()
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        MotormilaPane(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(
-                stringResource(R.string.calc_lease_title),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            )
-            Text(
-                stringResource(R.string.calc_lease_hint),
-                style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText),
-            )
-            CalcTextField(
-                label = stringResource(R.string.calc_purchase_price),
-                value = form.priceLkr,
-                keyboardType = KeyboardType.Number,
-                onChange = { onForm(form.copy(priceLkr = it)) },
-            )
-            AmountPreview(form.priceLkr)
-            CalcTextField(
-                label = stringResource(R.string.calc_lease_down_pct),
-                value = form.downPct,
-                keyboardType = KeyboardType.Decimal,
-                onChange = { onForm(form.copy(downPct = it)) },
-            )
-            CalcTextField(
-                label = stringResource(R.string.calc_lease_rate_pct),
-                value = form.ratePct,
-                keyboardType = KeyboardType.Decimal,
-                onChange = { onForm(form.copy(ratePct = it)) },
-            )
-            CalcTextField(
-                label = stringResource(R.string.calc_years),
-                value = form.years,
-                keyboardType = KeyboardType.Number,
-                onChange = { onForm(form.copy(years = it)) },
-            )
-            ValidationText(state.validation)
-            MotormilaPrimaryButton(
-                label = stringResource(R.string.calc_calculate_lease),
-                onClick = onCalculate,
-                modifier = Modifier.pressKeyHaptic(haptics),
-            )
-        }
-        state.lease?.let { quote ->
-            MotormilaPane(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                CostLineRow(stringResource(R.string.calc_lease_principal), quote.principalLkr)
-                CostLineRow(stringResource(R.string.calc_lease_monthly), quote.monthlyLkr, monthly = true)
-                CostLineRow(stringResource(R.string.calc_lease_interest), quote.totalInterestLkr)
-                CostLineRow(stringResource(R.string.calc_lease_total_paid), quote.totalPaidLkr)
-                if (quote.ltvBreached) {
-                    Text(
-                        stringResource(R.string.calc_lease_ltv_warn),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = MotormilaWarn,
-                            fontWeight = FontWeight.SemiBold,
-                        ),
-                    )
-                }
-            }
-        }
-    }
-}
+private fun amountRow(@StringRes label: Int, amount: Double, emphasis: Boolean = false, hint: String? = null): MmResultRow =
+    MmResultRow(stringResource(label), MmPriceFormat.full(amount, fallback = stringResource(R.string.calc_v3_zero)), emphasis, hint)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OwnershipPane(
-    state: CalculatorUiState,
-    onForm: (OwnershipForm) -> Unit,
-    onCalculate: () -> Unit,
-) {
-    val form = state.ownershipForm
-    val haptics = rememberHaptics()
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        MotormilaPane(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(
-                stringResource(R.string.calc_ownership_title),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            )
-            Text(
-                stringResource(R.string.calc_ownership_hint),
-                style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText),
-            )
-            CalcTextField(
-                label = stringResource(R.string.calc_engine_cc),
-                value = form.engineCc,
-                keyboardType = KeyboardType.Number,
-                onChange = { onForm(form.copy(engineCc = it)) },
-            )
-            Text(
-                stringResource(R.string.calc_fuel_category),
-                style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CalculatorFuelType.entries.forEach { fuel ->
-                    MotormilaChoiceChip(
-                        label = fuelLabel(fuel),
-                        selected = form.fuelType == fuel,
-                        onClick = { onForm(form.copy(fuelType = fuel)) },
-                        compact = true,
-                    )
-                }
-            }
-            CalcTextField(
-                label = stringResource(R.string.calc_ownership_consideration),
-                value = form.considerationLkr,
-                keyboardType = KeyboardType.Number,
-                onChange = { onForm(form.copy(considerationLkr = it)) },
-            )
-            MotormilaChoiceChip(
-                label = stringResource(R.string.calc_ownership_include_transfer),
-                selected = form.includeTransfer,
-                onClick = { onForm(form.copy(includeTransfer = !form.includeTransfer)) },
-            )
-            ValidationText(state.validation)
-            MotormilaPrimaryButton(
-                label = if (state.calculatingOwnership) {
-                    stringResource(R.string.calc_calculating)
-                } else {
-                    stringResource(R.string.calc_calculate_ownership)
-                },
-                onClick = onCalculate,
-                enabled = !state.calculatingOwnership,
-                loading = state.calculatingOwnership,
-                modifier = Modifier.pressKeyHaptic(haptics),
-            )
-        }
-        state.ownership?.let { bundle ->
-            MotormilaPane(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                CostLineRow(stringResource(R.string.calc_ownership_revenue), bundle.revenueLicenceLkr)
-                CostLineRow(stringResource(R.string.calc_ownership_insurance), bundle.insuranceLkr)
-                CostLineRow(stringResource(R.string.calc_ownership_transfer), bundle.transferFeesLkr)
-                CostLineRow(stringResource(R.string.calc_ownership_emission), bundle.emissionTestLkr)
-                CostLineRow(stringResource(R.string.calc_ownership_total), bundle.firstYearTotalLkr)
-                if (bundle.notes.isNotBlank()) {
-                    Text(
-                        bundle.notes,
-                        style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PermitsPane(
-    state: CalculatorUiState,
-    onRefresh: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        MotormilaPane(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                stringResource(R.string.calc_permits_title),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            )
-            Text(
-                stringResource(R.string.calc_permits_hint),
-                style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText),
-            )
-            MotormilaPrimaryButton(
-                label = if (state.loadingPermits) {
-                    stringResource(R.string.calc_calculating)
-                } else {
-                    stringResource(R.string.calc_permits_refresh)
-                },
-                onClick = onRefresh,
-                enabled = !state.loadingPermits,
-                loading = state.loadingPermits,
-            )
-        }
-        when {
-            state.loadingPermits && state.permits.isEmpty() -> {
-                MotormilaPane {
-                    CalcResultSkeleton()
-                }
-            }
-            state.permits.isEmpty() -> {
-                MotormilaPane {
-                    Text(
-                        stringResource(R.string.calc_permits_empty),
-                        style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText),
-                    )
-                }
-            }
-            else -> {
-                state.permits.forEach { permit ->
-                    MotormilaPane(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            permit.name,
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                        )
-                        Text(
-                            permit.type.ifBlank { "—" },
-                            style = MaterialTheme.typography.labelSmall.copy(color = MotormilaSecondaryText),
-                        )
-                        Text(
-                            lk.motormila.app.ui.components.MmPriceFormat.compact(permit.marketPriceLkr),
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontFeatureSettings = "tnum",
-                                fontWeight = FontWeight.Bold,
-                            ),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DepreciationPane(
-    state: CalculatorUiState,
-    onForm: (DepreciationForm) -> Unit,
-    onCalculate: () -> Unit,
-) {
-    val form = state.depreciationForm
-    val haptics = rememberHaptics()
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        MotormilaPane(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(
-                stringResource(R.string.calc_depreciation_title),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            )
-            Text(
-                stringResource(R.string.calc_depreciation_hint),
-                style = MaterialTheme.typography.bodySmall.copy(color = MotormilaSecondaryText),
-            )
-            CalcTextField(
-                label = stringResource(R.string.calc_purchase_price),
-                value = form.priceLkr,
-                keyboardType = KeyboardType.Number,
-                onChange = { onForm(form.copy(priceLkr = it)) },
-            )
-            AmountPreview(form.priceLkr)
-            ValidationText(state.validation)
-            MotormilaPrimaryButton(
-                label = stringResource(R.string.calc_calculate_depreciation),
-                onClick = onCalculate,
-                modifier = Modifier.pressKeyHaptic(haptics),
-            )
-        }
-        if (state.depreciation.isNotEmpty()) {
-            MotormilaPane(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                state.depreciation.forEach { point ->
-                    CostLineRow(point.yearLabel, point.valueLkr)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CostLineRow(label: String, amountLkr: Double, monthly: Boolean = false) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+private fun FuelChoices(selected: CalculatorFuelType, onSelect: (CalculatorFuelType) -> Unit) {
+    Text(stringResource(R.string.calc_fuel_category), style = MmType.current.label, color = MmColors.current.textSecondary)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(MmSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(MmSpacing.sm),
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium.copy(color = MotormilaSecondaryText))
-        Text(
-            if (monthly) lk.motormila.app.ui.components.MmPriceFormat.monthly(amountLkr)
-            else lk.motormila.app.ui.components.MmPriceFormat.compact(amountLkr),
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontWeight = FontWeight.SemiBold,
-                fontFeatureSettings = "tnum",
-            ),
-        )
+        CalculatorFuelType.entries.forEach { fuel ->
+            val label = stringResource(
+                when (fuel) {
+                    CalculatorFuelType.PETROL -> R.string.calc_fuel_petrol
+                    CalculatorFuelType.DIESEL -> R.string.calc_fuel_diesel
+                    CalculatorFuelType.HYBRID -> R.string.calc_fuel_hybrid
+                    CalculatorFuelType.ELECTRIC -> R.string.calc_fuel_electric
+                },
+            )
+            CalcChoice(label, selected == fuel) { onSelect(fuel) }
+        }
     }
 }
 
 @Composable
-private fun costLineLabel(line: CostLine): String = when (line.label.lowercase()) {
-    "cid" -> stringResource(R.string.calc_line_cid)
-    "surcharge" -> stringResource(R.string.calc_line_surcharge)
-    "excise" -> stringResource(R.string.calc_line_excise)
-    "sscl (pal)", "sscl" -> stringResource(R.string.calc_line_sscl)
-    "vat" -> stringResource(R.string.calc_line_vat)
-    "luxury tax" -> stringResource(R.string.calc_line_luxury)
-    else -> line.label
-}
-
-@Composable
-private fun fuelLabel(fuel: CalculatorFuelType): String = when (fuel) {
-    CalculatorFuelType.PETROL -> stringResource(R.string.calc_fuel_petrol)
-    CalculatorFuelType.DIESEL -> stringResource(R.string.calc_fuel_diesel)
-    CalculatorFuelType.HYBRID -> stringResource(R.string.calc_fuel_hybrid)
-    CalculatorFuelType.ELECTRIC -> stringResource(R.string.calc_fuel_electric)
-}
-
-@Composable
-private fun ValidationText(reason: CalculatorValidation?) {
-    val message = validationMessage(reason) ?: return
+private fun CalcChoice(label: String, selected: Boolean, role: Role = Role.RadioButton, onClick: () -> Unit) {
+    val c = MmColors.current
     Text(
-        text = message,
-        style = MaterialTheme.typography.labelSmall.copy(
-            color = MotormilaWarn,
-            fontWeight = FontWeight.SemiBold,
-        ),
+        label,
+        style = MmType.current.label,
+        color = if (selected) c.textOnBrand else c.textPrimary,
+        modifier = Modifier
+            .heightIn(min = MmSpacing.touch)
+            .clip(MmShapes.sm)
+            .background(if (selected) c.brand else c.surfaceRaised)
+            .border(1.dp, if (selected) c.brand else c.outline, MmShapes.sm)
+            .selectable(selected = selected, role = role, onClick = onClick)
+            .padding(horizontal = MmSpacing.md, vertical = MmSpacing.md),
     )
 }
 
 @Composable
-private fun validationMessage(reason: CalculatorValidation?): String? {
-    if (reason == null) return null
-    return stringResource(
-        when (reason) {
-            CalculatorValidation.CIF_REQUIRED -> R.string.calc_error_cif
-            CalculatorValidation.ENGINE_CC_REQUIRED -> R.string.calc_error_engine_cc
-            CalculatorValidation.YEAR_INVALID -> R.string.calc_error_year
-            CalculatorValidation.PRICE_REQUIRED -> R.string.calc_error_price
-            CalculatorValidation.MONTHLY_KM_REQUIRED -> R.string.calc_error_monthly_km
-            CalculatorValidation.KM_PER_LITRE_REQUIRED -> R.string.calc_error_kmpl
-            CalculatorValidation.YEARS_INVALID -> R.string.calc_error_years
-            CalculatorValidation.DOWN_PCT_INVALID -> R.string.calc_error_down_pct
-            CalculatorValidation.RATE_PCT_INVALID -> R.string.calc_error_rate_pct
-            CalculatorValidation.CONSIDERATION_REQUIRED -> R.string.calc_error_consideration
-        },
-    )
-}
-
-@Composable
-private fun AmountPreview(raw: String) {
-    val amount = CalculatorInputs.parsePositiveAmount(raw) ?: return
-    Text(
-        text = "= " + lk.motormila.app.ui.components.MmPriceFormat.compact(amount),
-        style = MaterialTheme.typography.labelSmall.copy(
-            fontFeatureSettings = "tnum",
-            color = MotormilaSecondaryText,
-        ),
-    )
-}
-
-@Composable
-private fun CalcTextField(
-    label: String,
+private fun CalcField(
+    @StringRes label: Int,
     value: String,
-    keyboardType: KeyboardType,
+    money: Boolean = false,
+    decimal: Boolean = false,
     onChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    OutlinedTextField(
+    MmTextField(
+        label = stringResource(label),
         value = value,
         onValueChange = onChange,
-        label = { Text(label) },
-        singleLine = true,
-        shape = MotormilaRadius.lg,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MotormilaPrimary,
-            unfocusedBorderColor = MotormilaOutline,
-            focusedContainerColor = MotormilaSurface,
-            unfocusedContainerColor = MotormilaSurface,
-            focusedTextColor = MotormilaOnSurface,
-            unfocusedTextColor = MotormilaOnSurface,
-            focusedLabelColor = MotormilaPrimaryBright,
-            unfocusedLabelColor = MotormilaSecondaryText,
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp),
+        numeric = true,
+        keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number,
+        supporting = if (money) CalculatorInputs.parsePositiveAmount(value)?.let { MmPriceFormat.compact(it) } else null,
     )
 }
 
-
-/** Shimmer placeholder for calculator / permit result blocks (replaces spinners). */
-@Composable
-private fun CalcResultSkeleton() {
-    val calculatingCd = androidx.compose.ui.res.stringResource(lk.motormila.app.R.string.calculating_cd)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = calculatingCd },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        lk.motormila.app.ui.components.MmSkeleton(width = 140.dp, height = 12.dp)
-        lk.motormila.app.ui.components.MmSkeleton(Modifier.fillMaxWidth(), height = 28.dp)
-        lk.motormila.app.ui.components.MmSkeleton(width = 200.dp, height = 12.dp)
-    }
+@StringRes
+private fun validationLabel(reason: CalculatorValidation): Int = when (reason) {
+    CalculatorValidation.CIF_REQUIRED -> R.string.calc_error_cif
+    CalculatorValidation.ENGINE_CC_REQUIRED -> R.string.calc_error_engine_cc
+    CalculatorValidation.YEAR_INVALID -> R.string.calc_error_year
+    CalculatorValidation.PRICE_REQUIRED -> R.string.calc_error_price
+    CalculatorValidation.MONTHLY_KM_REQUIRED -> R.string.calc_error_monthly_km
+    CalculatorValidation.KM_PER_LITRE_REQUIRED -> R.string.calc_error_kmpl
+    CalculatorValidation.YEARS_INVALID -> R.string.calc_error_years
+    CalculatorValidation.DOWN_PCT_INVALID -> R.string.calc_error_down_pct
+    CalculatorValidation.RATE_PCT_INVALID -> R.string.calc_error_rate_pct
+    CalculatorValidation.CONSIDERATION_REQUIRED -> R.string.calc_error_consideration
 }

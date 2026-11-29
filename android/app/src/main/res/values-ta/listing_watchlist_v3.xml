@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_v3_saved_listings">சேமித்த விளம்பரங்கள்</string>
+    <string name="watch_v3_on_device">மீண்டும் பார்க்க விரும்பும் வாகனங்களை இந்தச் சாதனத்தில் ஒரே இடத்தில் வைத்திருங்கள்.</string>
+    <string name="watch_v3_empty">விளம்பரத்தைச் சேமித்தால் அதை இங்கே மீண்டும் பார்த்து அதன் கேட்பு விலையைக் கண்காணிக்கலாம்.</string>
+    <string name="watch_v3_saved">சேமித்தவை</string>
+    <string name="watch_v3_device_hint">இந்தச் சாதனம்</string>
+    <string name="watch_v3_drops">விலை குறைவுகள்</string>
+    <string name="watch_v3_drop_hint">சேமித்ததிலிருந்து</string>
+    <string name="watch_v3_your_cars">நீங்கள் சேமித்த வாகனங்கள்</string>
+</resources>

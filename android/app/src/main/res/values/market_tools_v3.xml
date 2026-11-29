@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calc_v3_lead">What it costs</string>
+    <string name="calc_v3_accent">once it lands.</string>
+    <string name="calc_v3_inputs">Your figures</string>
+    <string name="calc_v3_result">Estimate</string>
+    <string name="calc_v3_calculate">Calculate</string>
+    <string name="calc_v3_monthly_fuel">Fuel</string>
+    <string name="calc_v3_overhead_hint">Includes insurance, servicing, tyres and loss in resale value.</string>
+    <string name="calc_v3_other_costs">Other costs</string>
+    <string name="calc_v3_zero">Rs 0</string>
+    <string name="val_v3_lead">What’s your car</string>
+    <string name="val_v3_accent">really worth?</string>
+    <string name="val_v3_range">%1$s – %2$s</string>
+    <string name="val_v3_approx_range">About %1$s – %2$s</string>
+    <string name="val_v3_caption">%1$s · %2$s</string>
+    <string name="val_v3_median">Median estimate</string>
+    <string name="val_v3_ad">Listing</string>
+    <string name="val_v3_asking">Asking price</string>
+    <string name="val_v3_evidence">Market evidence</string>
+    <string name="val_v3_method">How we worked out the range</string>
+    <string name="val_v3_method_match">We look for similar live ads, widen the search if the sample is small, and screen the results for quality.</string>
+    <string name="val_v3_method_range">We adjust asking prices for mileage when available, then use them to estimate a typical range.</string>
+    <string name="val_v3_method_condition">Your answers indicate where the car might sit within that range. They don’t change the range.</string>
+</resources>

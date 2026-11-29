@@ -78,6 +78,8 @@ fun BrandLogo(
     showTagline: Boolean = size.showTagline,
     tagline: String = stringResource(R.string.v19_brand_tagline),
     showLiveIndicator: Boolean = false,
+    /** Force the on-Ink lockup: the brand sits on a photograph regardless of theme. */
+    onDark: Boolean = false,
 ) {
     if (!showWordmark) {
         // Mark-only variant: Apex M glyph in the rounded squircle.
@@ -111,7 +113,7 @@ fun BrandLogo(
             // per theme so it stays crisp at every density and font scale.
             Image(
                 painter = painterResource(
-                    id = motormilaWordmarkRes(lk.motormila.app.ui.theme.MmColors.current.isDark),
+                    id = motormilaWordmarkRes(onDark || lk.motormila.app.ui.theme.MmColors.current.isDark),
                 ),
                 contentDescription = stringResource(R.string.v19_brand_name),
                 contentScale = ContentScale.Fit,

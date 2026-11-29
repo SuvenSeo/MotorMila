@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="document_v3_toc">On this page</string>
+    <string name="document_v3_docs_eyebrow">Platform</string>
+    <string name="document_v3_docs_title">How Motormila reads the market.</string>
+    <string name="document_v3_docs_body">Sources, deal scores, Official Pulse, and the tools behind every number.</string>
+</resources>

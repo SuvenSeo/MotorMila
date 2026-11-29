@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_v3_market_watch">Market watch</string>
+    <string name="alert_v3_hero_body">Get notified when a listing matches the car and price you specify.</string>
+    <string name="alert_v3_empty">Set a price limit and we’ll watch for matching listings.</string>
+    <string name="alert_v3_saved_alerts">Your alerts</string>
+    <string name="alert_v3_condition">%1$s or less · %2$s</string>
+    <string name="alert_v3_condition_no_limit">Any asking price · %1$s</string>
+    <string name="alert_v3_saved">Alert saved</string>
+</resources>

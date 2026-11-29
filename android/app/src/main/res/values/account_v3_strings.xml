@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_v3_email_required">Enter your email address.</string>
+    <string name="account_v3_password_required">Enter your password.</string>
+    <string name="account_v3_watch_source">Watchlist · now</string>
+    <string name="account_v3_alert_source">Your alerts · now</string>
+    <string name="account_v3_plan">Plan</string>
+    <string name="account_v3_plan_source">Current access</string>
+    <string name="account_v3_settings_eyebrow">Preferences</string>
+    <string name="account_v3_settings_body">Manage appearance, language, notifications and data use.</string>
+    <string name="account_v3_settings_developer">Developer</string>
+</resources>
