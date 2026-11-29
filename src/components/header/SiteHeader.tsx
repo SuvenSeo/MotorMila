@@ -276,10 +276,15 @@ export function SiteHeader() {
         </nav>
 
         <div className="mm-header__end">
-          <button type="button" className="mm-search" onClick={openCommandPalette} aria-label={searchLabel}>
+          <button
+            type="button"
+            className="mm-search"
+            onClick={openCommandPalette}
+            aria-label={`${searchLabel} ${isMac ? "⌘K" : "Ctrl K"}`}
+          >
             <Search aria-hidden className="h-4 w-4 shrink-0" />
             <span className="mm-search__label num">{searchLabel}</span>
-            <kbd className="mm-search__kbd">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+            <kbd aria-hidden className="mm-search__kbd" data-shortcut={isMac ? "⌘K" : "Ctrl K"} />
           </button>
 
           <ThemeToggle />

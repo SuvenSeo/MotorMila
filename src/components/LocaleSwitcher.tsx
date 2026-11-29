@@ -58,7 +58,11 @@ export function LocaleSwitcher({ className, showName = false }: Props) {
           onPointerEnter={warmLabelFonts}
           onFocus={warmLabelFonts}
           className={cn("nav-control gap-1.5 px-2.5", className)}
-          aria-label={`${t("shell.nav.language", "Language")}: ${current.english}`}
+          aria-label={
+            showName
+              ? `${t("shell.nav.language", "Language")}: ${current.english}`
+              : `${current.shortLabel} ${t("shell.nav.language", "Language")}: ${current.english}`
+          }
           title={t("shell.nav.language", "Language")}
         >
           <Globe className="h-4 w-4 shrink-0" aria-hidden />

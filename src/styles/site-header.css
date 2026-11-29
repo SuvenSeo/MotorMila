@@ -140,6 +140,7 @@ html.low-data .mm-header__bg {
 }
 
 .mm-search {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -161,6 +162,10 @@ html.low-data .mm-header__bg {
 
 .mm-search__label,
 .mm-search__kbd { display: none; }
+/* The shortcut is decoration, not part of the visible label: WCAG 2.5.3
+   compares visible text with the accessible name, so paint it from CSS. */
+.mm-search__kbd::after { content: attr(data-shortcut); }
+
 
 @media (min-width: 768px) {
   .mm-search {
@@ -197,6 +202,7 @@ html.low-data .mm-header__bg {
 @media (min-width: 1280px) { .mm-search { min-width: 17.5rem; } }
 
 .mm-icon-btn {
+  position: relative;
   display: inline-flex;
   width: 2.375rem;
   height: 2.375rem;
@@ -211,6 +217,7 @@ html.low-data .mm-header__bg {
 .mm-icon-btn:focus-visible { box-shadow: 0 0 0 2px hsl(var(--ring)); }
 
 .mm-signin {
+  position: relative;
   display: none;
   align-items: center;
   gap: 0.375rem;
@@ -238,6 +245,7 @@ html.low-data .mm-header__bg {
 }
 
 .mm-account {
+  position: relative;
   display: none;
   align-items: center;
   gap: 0.375rem;

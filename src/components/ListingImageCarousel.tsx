@@ -414,7 +414,7 @@ export function ListingImageCarousel({
       ref={regionRef}
       role="region"
       aria-roledescription="carousel"
-      aria-label={t("listingImage.carousel", "Listing photos")}
+      aria-label={alt ? `${t("listingImage.carousel", "Listing photos")} — ${alt}` : t("listingImage.carousel", "Listing photos")}
       className={className}
       onLoadCapture={onRegionLoad}
       onPointerEnter={multi ? () => { prime(index); wake(); } : undefined}

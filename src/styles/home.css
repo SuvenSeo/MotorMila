@@ -116,6 +116,8 @@
   gap: 0.3em;
   padding-inline: 0.75rem;
   overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
   font-size: var(--text-callout);

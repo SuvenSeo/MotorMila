@@ -77,7 +77,13 @@ html[data-route-vt]::view-transition-new(root) {
 @media (pointer: coarse) {
   .tap-44::after,
   .nav-control::after,
-  .mm-header__brand::after {
+  .mm-header__brand::after,
+  .mm-nav-link::after,
+  .mm-nav-link--button::after,
+  .mm-icon-btn::after,
+  .mm-search::after,
+  .mm-signin::after,
+  .mm-account::after {
     content: "";
     position: absolute;
     top: min(0px, calc((100% - 44px) / 2));
