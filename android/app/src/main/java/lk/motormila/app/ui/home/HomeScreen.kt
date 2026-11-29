@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import lk.motormila.app.ui.theme.glassBackdrop as glassBackdropOfImpl
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -295,7 +297,7 @@ fun HomeContent(
                     }
                 }
 
-                item(key = "tail") { androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(24.dp)) }
+                item(key = "tail") { Spacer(Modifier.height(24.dp)) }
             }
         }
         // Strip under the status bar once the hero scrolls beneath it.

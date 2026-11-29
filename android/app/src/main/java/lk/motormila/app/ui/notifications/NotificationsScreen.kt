@@ -55,6 +55,7 @@ import lk.motormila.app.ui.theme.MmMotion
 import lk.motormila.app.ui.theme.MmSpacing
 import lk.motormila.app.ui.theme.MmType
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationsScreen(
     onOpenNotification: (id: String) -> Unit,

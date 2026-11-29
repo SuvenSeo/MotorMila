@@ -17,6 +17,7 @@ import lk.motormila.app.R
 import lk.motormila.app.core.format.LkrFormat
 import lk.motormila.app.domain.model.TrendPoint
 import lk.motormila.app.ui.common.mn
+import lk.motormila.app.ui.kit.MmTable
 import lk.motormila.app.ui.kit.MmChartCard
 import lk.motormila.app.ui.kit.MmSection
 import lk.motormila.app.ui.kit.MmStat
