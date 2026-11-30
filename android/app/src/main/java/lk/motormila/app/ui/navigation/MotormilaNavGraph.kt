@@ -53,6 +53,8 @@ import lk.motormila.app.ui.alerts.AlertsScreen
 import lk.motormila.app.ui.auth.LoginScreen
 import lk.motormila.app.ui.bestpicks.BestPicksScreen
 import lk.motormila.app.ui.account.AccountDeletionScreen
+import lk.motormila.app.ui.auth.PasswordResetMode
+import lk.motormila.app.ui.auth.PasswordResetScreen
 import lk.motormila.app.ui.afford.AffordScreen
 import lk.motormila.app.ui.docs.CookieNoticeScreen
 import lk.motormila.app.ui.docs.HowWePriceScreen
@@ -299,6 +301,7 @@ fun MotormilaNavGraph(
                                     popUpTo<Login> { inclusive = true }
                                 }
                             },
+                            onForgotPassword = { navController.navigate(ForgotPassword) },
                             onBiometricAuth = biometricLogin,
                         )
                     }
@@ -787,6 +790,31 @@ fun MotormilaNavGraph(
                                     popUpTo(navController.graph.id) { inclusive = true }
                                 }
                             },
+                        )
+                    }
+                    motormilaComposable<ForgotPassword>(
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "motormila://forgot-password" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/forgot-password" },
+                        ),
+                    ) {
+                        PasswordResetScreen(
+                            mode = PasswordResetMode.REQUEST,
+                            onBack = { navController.popBackStack() },
+                            onDone = { navController.popBackStack() },
+                        )
+                    }
+                    motormilaComposable<ResetPassword>(
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "motormila://reset-password?token={token}" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/reset-password?token={token}" },
+                        ),
+                    ) { entry ->
+                        PasswordResetScreen(
+                            mode = PasswordResetMode.RESET,
+                            token = entry.toRoute<ResetPassword>().token,
+                            onBack = { navController.popBackStack() },
+                            onDone = { navController.popBackStack() },
                         )
                     }
                     motormilaComposable<LeadRequest>(

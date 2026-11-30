@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Showroom v3 copy: hero, evidence blocks, seller contact, tools. -->
+<resources>
+    <string name="kit_chart">வரைபடம்</string>
+    <string name="kit_hero_photo">சுற்றுப்புற புகைப்படம்</string>
+    <string name="kit_method_eyebrow">முறை</string>
+    <string name="kit_see_breakdown">பிரிவைப் பார்</string>
+    <string name="kit_sources_title">இருப்பு எங்கிருந்து வருகிறது</string>
+    <string name="kit_table">அட்டவணை</string>
+    <string name="mm_detail_call">விற்பவரை அழை</string>
+    <string name="mm_detail_view_ad">விளம்பரத்தைப் பார்</string>
+    <string name="mm_detail_whatsapp">WhatsApp இல் விற்பவருக்கு செய்தி அனுப்பு</string>
+    <string name="mm_district_eyebrow">மாவட்டம்</string>
+    <string name="mm_eyebrow_below_typical">வழக்கமான விலையை விடக் குறைவு</string>
+    <string name="mm_eyebrow_by_place">இடத்தின்படி</string>
+    <string name="mm_eyebrow_most_listed">சந்தையில் இருப்பது</string>
+    <string name="mm_eyebrow_price_cuts">விற்பவர்கள் விலையைக் குறைத்தனர்</string>
+    <string name="mm_hero_accent">கேட்கும் விலைகள், ஒவ்வொரு மணி நேரமும் புதுப்பிக்கப்படும்</string>
+    <string name="mm_hero_caption_fallback">%1$s விளம்பரங்கள் · %2$d சந்தைகள் · இன்று புதியவை %3$s</string>
+    <string name="mm_hero_eyebrow_fallback">இலங்கை வாகனச் சந்தை</string>
+    <string name="mm_hero_live_district">நேரடி மாவட்டம்</string>
+    <string name="mm_ledger_districts_title">இருப்பு எங்கே உள்ளது</string>
+    <string name="mm_ledger_note">எண்ணிக்கைகள் மாவட்ட வாரியான நேரடி விளம்பரங்கள்; விலைகள் அம்மாவட்ட விளம்பரங்களின் இடைநிலை கேட்கும் விலை.</string>
+    <string name="mm_ledger_total">மொத்த விளம்பரங்கள்</string>
+    <string name="mm_method_footnote">மதிப்பீடுகள் கேட்கும் விலைகளை கேட்கும் விலைகளுடன் ஒப்பிடுகின்றன. பணம் செலுத்தும் முன் வாகனத்தைச் சரிபார்க்கவும்.</string>
+    <string name="mm_method_step_1">ஒவ்வொரு நாளும் %1$d இலங்கைச் சந்தைகளில் இருந்து கேட்கும் விலைகளைப் படிக்கிறோம்.</string>
+    <string name="mm_method_step_2">ஒரே தயாரிப்பு, மாடல், ஆண்டு மற்றும் கி.மீ. வரம்பு கொண்ட விளம்பரங்களை %2$d மாவட்டங்களிலும் தொகுக்கிறோம்.</string>
+    <string name="mm_method_step_3">நியாயமான விலை என்பது ஒத்த வாகனங்கள் கேட்பதே — வாகனத்தின் மதிப்புக்கான உறுதிமொழி அல்ல.</string>
+    <string name="mm_method_title">நாங்கள் விலையிடும் முறை</string>
+    <string name="mm_stat_avg_hint">அனைத்து விளம்பரங்களின் வழக்கமான கேட்பு</string>
+    <string name="mm_stat_new_hint">கடந்த 24 மணி நேரத்தில் முதலில் கண்டவை</string>
+    <string name="mm_stat_sources_hint">%1$d சந்தைகள் · %2$d மாவட்டங்கள்</string>
+    <string name="mm_tools_afford">என்னால் எவ்வளவு முடியும்?</string>
+    <string name="mm_tools_afford_sub">பட்ஜெட்டை இடு, நேர்மையான விலை வரம்பைப் பெறு</string>
+    <string name="mm_tools_eyebrow">கருவிகள்</string>
+    <string name="mm_tools_how_we_price">நாங்கள் விலையிடும் முறை</string>
+    <string name="mm_tools_how_we_price_sub">எண்கள் எங்கிருந்து வருகின்றன</string>
+    <string name="mm_tools_title_accent">முழு வாகனத்திற்கும்</string>
+    <string name="mm_tools_transfer">பாதுகாப்பான பெயர்மாற்றம்</string>
+    <string name="mm_tools_transfer_sub">பெயர்மாற்றச் செலவு, சரிபார்ப்புப் பட்டியல் மற்றும் விற்பனை ஒப்பந்தம்</string>
+</resources>

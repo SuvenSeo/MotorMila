@@ -154,6 +154,13 @@ data object RemovalRequest
 @Serializable
 data object AccountDeletion
 
+@Serializable
+data object ForgotPassword
+
+/** Reset arrives from the emailed link: motormila://reset-password?token=… */
+@Serializable
+data class ResetPassword(val token: String = "")
+
 /** Partner lead request: kind is "finance", "inspection" or "insurance". */
 @Serializable
 data class LeadRequest(val kind: String)

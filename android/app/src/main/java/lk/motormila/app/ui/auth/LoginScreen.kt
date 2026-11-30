@@ -60,6 +60,7 @@ fun LoginScreen(
     onLoggedIn: () -> Unit,
     onBrowse: () -> Unit = {},
     onBiometricAuth: (onSuccess: () -> Unit, onError: (String) -> Unit) -> Unit,
+    onForgotPassword: (() -> Unit)? = null,
     viewModel: AuthViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -212,7 +213,13 @@ fun LoginScreen(
                         )
                         MmButton(
                             text = stringResource(R.string.login_forgot_password),
-                            onClick = { scope.launch { snacks.showSnackbar(forgotPasswordMessage) } },
+                            onClick = {
+                                if (onForgotPassword != null) {
+                                    onForgotPassword()
+                                } else {
+                                    scope.launch { snacks.showSnackbar(forgotPasswordMessage) }
+                                }
+                            },
                             style = MmButtonStyle.Ghost,
                             modifier = Modifier.fillMaxWidth(),
                         )

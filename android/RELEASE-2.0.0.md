@@ -41,6 +41,14 @@ tables), price index, official pulse, EV hub, permits, calculators,
 valuation, auth, profile, settings, Pro and pricing, docs and legal, sell and
 notifications.
 
+**Website parity.** The eight pages the app was missing now exist natively,
+reachable from the tools tab and by the site's deep links: what can I afford,
+safe transfer (cost, checklist, sale agreement), how we price, cookies, the
+Telegram bot page, listing removal, in-app account deletion, and the finance /
+inspection / insurance lead forms. Password recovery is real too — request the
+emailed link or set a new password from `motormila://reset-password?token=…` —
+where the app previously showed a toast.
+
 **Localisation:** every new string ships in English, Sinhala and Tamil with
 placeholder parity.
 

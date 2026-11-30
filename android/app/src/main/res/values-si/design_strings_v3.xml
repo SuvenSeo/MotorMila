@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Showroom v3 copy: hero, evidence blocks, seller contact, tools. -->
+<resources>
+    <string name="kit_chart">ප්‍රස්තාරය</string>
+    <string name="kit_hero_photo">අවට ප්‍රදේශයේ ඡායාරූපය</string>
+    <string name="kit_method_eyebrow">ක්‍රමය</string>
+    <string name="kit_see_breakdown">බෙදීම බලන්න</string>
+    <string name="kit_sources_title">තොග පැමිණෙන්නේ කොහෙන්ද</string>
+    <string name="kit_table">වගුව</string>
+    <string name="mm_detail_call">විකුණුම්කරුට අමතන්න</string>
+    <string name="mm_detail_view_ad">දැන්වීම බලන්න</string>
+    <string name="mm_detail_whatsapp">WhatsApp හරහා විකුණුම්කරුට පණිවිඩයක් යවන්න</string>
+    <string name="mm_district_eyebrow">දිස්ත්‍රික්කය</string>
+    <string name="mm_eyebrow_below_typical">සාමාන්‍ය මිලට වඩා අඩුවෙන්</string>
+    <string name="mm_eyebrow_by_place">ස්ථානය අනුව</string>
+    <string name="mm_eyebrow_most_listed">වෙළඳපොලේ ඇති දේ</string>
+    <string name="mm_eyebrow_price_cuts">විකුණුම්කරුවන් මිල අඩු කළහ</string>
+    <string name="mm_hero_accent">ඉල්ලුම් මිල, පැයකට වරක් යාවත්කාලීන වේ</string>
+    <string name="mm_hero_caption_fallback">දැන්වීම් %1$s · වෙළඳපොල %2$d · අද අලුත් %3$s</string>
+    <string name="mm_hero_eyebrow_fallback">ශ්‍රී ලංකා වාහන වෙළඳපොල</string>
+    <string name="mm_hero_live_district">සජීවී දිස්ත්‍රික්කය</string>
+    <string name="mm_ledger_districts_title">තොග ඇත්තේ කොහේද</string>
+    <string name="mm_ledger_note">ගණන් දිස්ත්‍රික්කය අනුව සජීවී දැන්වීම් වේ; මිල යනු එම දිස්ත්‍රික්කයේ දැන්වීම්වල මධ්‍ය ඉල්ලුම් මිලයි.</string>
+    <string name="mm_ledger_total">මුළු දැන්වීම්</string>
+    <string name="mm_method_footnote">ඇස්තමේන්තු ඉල්ලුම් මිල ඉල්ලුම් මිල සමඟ සසඳයි. ගෙවීමට පෙර මෝටර් රථය පරීක්ෂා කරන්න.</string>
+    <string name="mm_method_step_1">අපි දිනපතා ශ්‍රී ලංකා වෙළඳපොල %1$dකින් ඉල්ලුම් මිල කියවමු.</string>
+    <string name="mm_method_step_2">එකම සන්නාමය, මාදිලිය, වර්ෂය සහ කි.මී. පරාසය සහිත දැන්වීම් දිස්ත්‍රික්ක %2$dක් තුළ කාණ්ඩ කරමු.</string>
+    <string name="mm_method_step_3">සාධාරණ මිලක් යනු සමාන මෝටර් රථ ඉල්ලන මිලයි — මෝටර් රථයක වටිනාකම පිළිබඳ පොරොන්දුවක් නොවේ.</string>
+    <string name="mm_method_title">අපි මිල නිර්ණය කරන ආකාරය</string>
+    <string name="mm_stat_avg_hint">සියලු දැන්වීම්වල සාමාන්‍ය ඉල්ලුම</string>
+    <string name="mm_stat_new_hint">පසුගිය පැය 24 තුළ පළමුව දුටු</string>
+    <string name="mm_stat_sources_hint">වෙළඳපොල %1$d · දිස්ත්‍රික්ක %2$d</string>
+    <string name="mm_tools_afford">මට ගෙවිය හැක්කේ කීයද?</string>
+    <string name="mm_tools_afford_sub">අයවැයක් ඇතුළු කරන්න, අවංක මිල පරාසයක් ලබාගන්න</string>
+    <string name="mm_tools_eyebrow">මෙවලම්</string>
+    <string name="mm_tools_how_we_price">අපි මිල නිර්ණය කරන ආකාරය</string>
+    <string name="mm_tools_how_we_price_sub">සංඛ්‍යා පැමිණෙන්නේ කොහෙන්ද</string>
+    <string name="mm_tools_title_accent">මුළු මෝටර් රථය සඳහා</string>
+    <string name="mm_tools_transfer">ආරක්ෂිත පැවරුම</string>
+    <string name="mm_tools_transfer_sub">පැවරුම් වියදම, ලැයිස්තුව සහ විකුණුම් ගිවිසුම</string>
+</resources>

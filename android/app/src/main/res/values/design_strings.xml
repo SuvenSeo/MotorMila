@@ -109,4 +109,26 @@
     <string name="mm_tools_how_we_price_sub">Where the numbers come from</string>
     <string name="mm_tools_title_accent">for the whole car</string>
     <string name="mm_tools_eyebrow">Tools</string>
+    <string name="reset_title_request">Forgot your password?</string>
+    <string name="reset_accent_request">We can email you a way back in.</string>
+    <string name="reset_title_reset">Set a new password</string>
+    <string name="reset_accent_reset">One link, one use, one hour.</string>
+    <string name="reset_eyebrow">Account recovery</string>
+    <string name="reset_body_request">Enter the address you signed up with. If it is on the account, a single-use link arrives with instructions.</string>
+    <string name="reset_body_reset">Choose a new password of at least eight characters. Signing in anywhere else will need it.</string>
+    <string name="reset_sent_body">If %1$s belongs to a MotorMila account, the reset link is on its way. It works once, within the hour.</string>
+    <string name="reset_back_to_sign_in">Back to sign in</string>
+    <string name="reset_email_label">Email address</string>
+    <string name="reset_send_link">Email me a reset link</string>
+    <string name="reset_cancel">Cancel</string>
+    <string name="reset_new_password_label">New password</string>
+    <string name="reset_confirm_label">Repeat the new password</string>
+    <string name="reset_password_short">At least eight characters.</string>
+    <string name="reset_no_match">These two do not match yet.</string>
+    <string name="reset_save_password">Save the new password</string>
+    <string name="reset_missing_token">This screen needs the link from your email. Open it from the message we sent.</string>
+    <string name="reset_how_title">How this works</string>
+    <string name="reset_how_step_1">We email a single-use link to the address on the account; nobody else can see it.</string>
+    <string name="reset_how_step_2">The link expires after one hour and stops working once it has been used.</string>
+    <string name="reset_how_step_3">Saving a new password signs out every other device.</string>
 </resources>

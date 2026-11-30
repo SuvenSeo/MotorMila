@@ -111,6 +111,9 @@ import lk.motormila.app.data.remote.dto.AdminUsersResponseDto
 import lk.motormila.app.data.remote.dto.AlertChannelsUpdateDto
 import lk.motormila.app.data.remote.dto.SelfSignupRequestDto
 import lk.motormila.app.data.remote.dto.SelfSignupStatusDto
+import lk.motormila.app.data.remote.dto.EmailOnlyRequestDto
+import lk.motormila.app.data.remote.dto.MessageResponse
+import lk.motormila.app.data.remote.dto.ResetPasswordRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -146,6 +149,14 @@ interface MotormilaApiService {
     // ------------------------------------------------------------------ auth
     @POST("auth/login")
     suspend fun login(@Body body: LoginRequest): TokenResponse
+
+    /** Emails a single-use reset link. Always 200, whatever the address. */
+    @POST("auth/forgot-password")
+    suspend fun forgotPassword(@Body body: EmailOnlyRequestDto): MessageResponse
+
+    /** Redeems the emailed token and sets a new password (all sessions revoked). */
+    @POST("auth/reset-password")
+    suspend fun resetPassword(@Body body: ResetPasswordRequestDto): MessageResponse
 
     @POST("auth/signup")
     suspend fun signup(@Body body: SignupRequest): TokenResponse

@@ -89,3 +89,23 @@ data class OkResponse(
 data class DeleteAccountRequestDto(
     val password: String? = null,
 )
+
+/** POST auth/forgot-password: the address to send the reset link to. */
+@Serializable
+data class EmailOnlyRequestDto(
+    val email: String,
+)
+
+/** POST auth/reset-password: the emailed single-use token and the new password. */
+@Serializable
+data class ResetPasswordRequestDto(
+    val token: String,
+    val password: String,
+)
+
+/** Both endpoints answer 200 with a human message (no account enumeration). */
+@Serializable
+data class MessageResponse(
+    val message: String? = null,
+    val ok: Boolean? = null,
+)
