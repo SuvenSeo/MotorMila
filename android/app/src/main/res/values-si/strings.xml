@@ -185,4 +185,6 @@
     <string name="home_empty_body">නැවුම් කිරීමට පහළට අදින්න — නව දැන්වීම් මෙහි දිස්වේ.</string>
     <string name="home_empty_cta">සියලු වාහන බලන්න</string>
     <string name="calculating_cd">ගණනය කරමින්</string>
+    <string name="detail_call_seller">විකුණුම්කරුට අමතන්න</string>
+    <string name="detail_whatsapp_seller">විකුණුම්කරුට WhatsApp කරන්න</string>
 </resources>

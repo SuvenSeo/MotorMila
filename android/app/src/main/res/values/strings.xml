@@ -179,4 +179,6 @@
     <string name="home_empty_body">Pull to refresh — new listings appear here as scrapers run.</string>
     <string name="home_empty_cta">Browse all vehicles</string>
     <string name="calculating_cd">Calculating</string>
+    <string name="detail_call_seller">Call seller</string>
+    <string name="detail_whatsapp_seller">WhatsApp seller</string>
 </resources>
