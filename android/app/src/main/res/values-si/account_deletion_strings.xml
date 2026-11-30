@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acctdel_screen_title">මගේ ගිණුම මකන්න</string>
+    <string name="acctdel_eyebrow">ගිණුම</string>
+    <string name="acctdel_title">මගේ ගිණුම</string>
+    <string name="acctdel_accent">මකන්න.</string>
+    <string name="acctdel_body">ඔබේ Motormila ගිණුම වසා දමා එයට සම්බන්ධ පුද්ගලික දත්ත මකා දමන්න.</string>
+
+    <string name="acctdel_deleted_title">මකා දමන දේ</string>
+    <string name="acctdel_deleted_1">ඔබේ ගිණුම (ඊමේල්, නම, මුරපද හෑෂ්), සුරකින ලද සෙවුම්, ඇඟවීම්, නැරඹුම් ලැයිස්තුව සහ දැනුම් සැකසුම්.</string>
+    <string name="acctdel_deleted_2">ඔබ Motormila හි පළ කළ දැන්වීම්, සහ ඔබේ ලීසිං, පරීක්ෂණ හෝ රක්ෂණ ඉල්ලීම්.</string>
+    <string name="acctdel_deleted_3">Push, Telegram සහ WhatsApp ඇඟවීම් දායකත්ව.</string>
+
+    <string name="acctdel_retention_title">අපි තබා ගන්නා දේ</string>
+    <string name="acctdel_retention">බදු නීතිය අවශ්‍ය කරන නිසා ගෙවීම් වාර්තා අවුරුදු 6ක් තබා ගනිමු. එසේම ඔබේ ගිණුම මකා දැමූ බවට කෙටි සටහනක්. ඔබේ ඉල්ලීම අනුව දැනටමත් හවුල්කරුවෙකුට යවා ඇති දේ එම හවුල්කරුගේ රහස්‍යතා ප්‍රතිපත්තියට යටත් වේ. ඒවාද මකා දමන ලෙස අපි ඔවුන්ගෙන් ඉල්ලා සිටිමු.</string>
+
+    <string name="acctdel_instant_note">ඔබ පිවිසී සිටින නිසා පහතින් ගිණුම දැන්ම මකා දැමිය හැක.</string>
+    <string name="acctdel_email_note">ඉල්ලීම ඔබගේ බව ඊමේල් මගින් තහවුරු කර, දින 14ක් තුළ අවසන් කරමු. පිවිසී සිටින පරිශීලකයින්ට ක්ෂණිකව මකා දැමිය හැක.</string>
+
+    <string name="acctdel_signed_in_as">පිවිසී ඇත්තේ %1$s ලෙසයි.</string>
+    <string name="acctdel_start">මගේ ගිණුම දැන් මකන්න</string>
+    <string name="acctdel_warn">මෙය ආපසු හැරවිය නොහැක. ගෙවන ලද සැලසුමක් භාවිත නොකළ කාලයට මුදල් ආපසු නොගෙවා අවසන් වේ.</string>
+    <string name="acctdel_type_label">තහවුරු කිරීමට %1$s ලියන්න</string>
+    <string name="acctdel_password">මුරපදය</string>
+    <string name="acctdel_password_optional">(අමතර තහවුරු කිරීමක්, අත්‍යවශ්‍ය නොවේ)</string>
+    <string name="acctdel_confirm">ස්ථිරවම මකන්න</string>
+    <string name="acctdel_cancel">අවලංගු කරන්න</string>
+
+    <string name="acctdel_err_auth">ඔබේ සැසිය කල් ඉකුත් විය. නැවත පිවිස නැවතත් ගිණුම මකන්න.</string>
+    <string name="acctdel_err_password">එම මුරපදය වැරදිය. කිසිවක් මකා නැත.</string>
+    <string name="acctdel_err_managed">මෙම ගිණුම Motormila කාර්ය මණ්ඩලය විසින් කළමනාකරණය වේ; මෙතැන් සිට මකන්න නොහැක. අපට ඊමේල් කරන්න, අපි එය කරමු.</string>
+    <string name="acctdel_err_notfound">මෙම ගිණුම සොයා ගත නොහැකි විය. එය දැනටමත් මකා ඇති විය හැක.</string>
+    <string name="acctdel_err_rate">උත්සාහ ඉතා වැඩිය. මිනිත්තු කිහිපයක් රැඳී නැවත උත්සාහ කරන්න.</string>
+    <string name="acctdel_err_unavailable">සේවාදායකයට සම්බන්ධ විය නොහැකි විය, එබැවින් කිසිවක් මකා නැත. ඔබේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+    <string name="acctdel_err_unknown">ගිණුම මැකීම අසාර්ථක විය, කිසිවක් මකා නැත. නැවත උත්සාහ කරන්න හෝ අපට ඊමේල් කරන්න.</string>
+
+    <string name="acctdel_done_title">ඔබේ ගිණුම මකා දමා ඇත</string>
+    <string name="acctdel_done_body_email">%1$s සහ එහි සුරකින ලද සෙවුම්, ඇඟවීම් සහ නැරඹුම් ලැයිස්තුව ඉවත් වී ඇත. ඔබ නික්මවා ඇත.</string>
+    <string name="acctdel_done_body">ඔබේ සුරකින ලද සෙවුම්, ඇඟවීම් සහ නැරඹුම් ලැයිස්තුව ඉවත් වී ඇත. ඔබ නික්මවා ඇත.</string>
+    <string name="acctdel_home">Motormila වෙත ආපසු</string>
+
+    <string name="acctdel_email_section">ඊමේල් මගින් මැකීම ඉල්ලන්න</string>
+    <string name="acctdel_email_description">පිවිසී නැද්ද, නැත්නම් පිවිසිය නොහැකිද? ගිණුම මකා දමන ලෙස අපෙන් ඉල්ලන්න, අපි ඊමේල් මගින් තහවුරු කරමු.</string>
+    <string name="acctdel_account_email">ගිණුමේ ඊමේල්</string>
+    <string name="acctdel_email_hint">ඔබ පිවිසීමට භාවිත කරන ඊමේල් ඇතුළත් කරන්න.</string>
+    <string name="acctdel_details">අපි දැනගත යුතු යමක්ද?</string>
+    <string name="acctdel_email_confirm">මගේ Motormila ගිණුම මැකීමට මට අවශ්‍යයි. මෙය ආපසු හැරවිය නොහැකි බවත්, ගෙවන ලද සැලසුමක් මුදල් ආපසු නොගෙවා අවසන් වන බවත් මම තේරුම් ගනිමි.</string>
+    <string name="acctdel_request">ගිණුම මැකීම ඉල්ලන්න</string>
+    <string name="acctdel_mail_note">ඔබේ ගිණුමේ ඊමේල් එකෙන් අපටද ඊමේල් කළ හැක:</string>
+
+    <string name="acctdel_received_title">ඉල්ලීම ලැබුණි</string>
+    <string name="acctdel_received_ref">යොමු අංකය %1$s</string>
+    <string name="acctdel_received_body">ඉල්ලීම ඔබගේ බව තහවුරු කිරීමට අපගේ රහස්‍යතා ඊමේල් ලිපිනයෙන් ඔබට ඊමේල් කර, දින 14ක් තුළ ඔබේ ගිණුම සහ දත්ත මකා දමමු.</string>
+
+    <string name="acctdel_err_email">ඔබ පිවිසීමට භාවිත කරන ඊමේල් ඇතුළත් කරන්න.</string>
+    <string name="acctdel_err_confirm">ඔබේ ගිණුම මැකීමට අවශ්‍ය බව තහවුරු කරන්න.</string>
+    <string name="acctdel_err_send">ඔබේ ඉල්ලීම යැවීමට නොහැකි විය. සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+    <string name="acctdel_details_optional">%1$s (අත්‍යවශ්‍ය නොවේ)</string>
+</resources>

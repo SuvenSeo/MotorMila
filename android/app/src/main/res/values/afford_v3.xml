@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Affordability tool (/afford) -->
+    <string name="afford_title">Budget search</string>
+    <string name="afford_lead">What can</string>
+    <string name="afford_accent">I afford?</string>
+    <string name="afford_body">Enter the cash you have and what you can pay each month. We apply the CBSL loan-to-value caps, a lease rate and transfer costs, then show you the cars that fit.</string>
+    <string name="afford_budget_title">Your budget</string>
+    <string name="afford_cash">Cash available today</string>
+    <string name="afford_cash_hint">%1$s available</string>
+    <string name="afford_monthly_budget">Monthly instalment you can pay</string>
+    <string name="afford_monthly_hint">Enter 0 to buy with cash only.</string>
+    <string name="afford_assumptions_title">Assumptions</string>
+    <string name="afford_assumptions_body">Edit these to match your lender.</string>
+    <string name="afford_reset">Reset to defaults</string>
+    <string name="afford_ltv_reg">Max financing, registered (%)</string>
+    <string name="afford_ltv_unreg">Max financing, unregistered (%)</string>
+    <string name="afford_rate">Interest rate (yearly, reducing)</string>
+    <string name="afford_term">Term</string>
+    <string name="afford_years">years</string>
+    <string name="afford_stamp">Stamp duty + lender fees (% of loan)</string>
+    <string name="afford_transfer">Ownership transfer fee</string>
+    <string name="afford_insurance">Include first-year comprehensive insurance in cash needed (about 1.2% of price, Rs 80k–250k)</string>
+    <string name="afford_disclaimer" formatted="false">Indicative planning figures only, not a loan offer. Financing caps follow CBSL Directions No. 01 of 2026 (effective 25 May 2026): 40% for unregistered or under-1-year cars, 60% for cars registered over a year and for commercial vehicles. Lenders set their own rates, fees and eligibility. Check with your bank or leasing company before you commit.</string>
+    <string name="afford_results">Results</string>
+    <string name="afford_registered">Registered used car</string>
+    <string name="afford_registered_sub">First registered over a year ago: up to %1$d%% financing</string>
+    <string name="afford_unregistered">Unregistered / reconditioned</string>
+    <string name="afford_unregistered_sub">New, recon or under a year old: up to %1$d%% financing</string>
+    <string name="afford_limit_monthly">Your monthly budget is the limit here.</string>
+    <string name="afford_limit_ltv">The loan cap (LTV) and your cash are the limit here.</string>
+    <string name="afford_limit_cash">Your cash is the limit here.</string>
+    <string name="afford_max_price">Highest asking price that fits</string>
+    <string name="afford_nothing_fits">Nothing fits yet. Add cash or a monthly budget.</string>
+    <string name="afford_no_answer">—</string>
+    <string name="afford_down">Down payment</string>
+    <string name="afford_upfront">Upfront costs</string>
+    <string name="afford_loan_line">Loan / lease</string>
+    <string name="afford_monthly_line">Monthly</string>
+    <string name="afford_rail_eyebrow">Cars that fit</string>
+    <string name="afford_rail_loading">Finding cars up to %1$s…</string>
+    <string name="afford_rail_title">%1$d cars up to %2$s</string>
+    <string name="afford_rail_none">No ads at or under this price right now.</string>
+    <string name="afford_rail_label">Cars within your budget</string>
+    <string name="afford_cd">%1$s, %2$s</string>
+    <string name="afford_method_title">How we worked out the ceiling</string>
+    <string name="afford_method_1">Start with the cash you have today and the instalment you can pay each month.</string>
+    <string name="afford_method_2">Invert the lease formula at your rate and term to find the largest loan that instalment covers.</string>
+    <string name="afford_method_3" formatted="false">Cap that loan at the CBSL loan-to-value limit: 60% for a registered car, 40% for an unregistered one.</string>
+    <string name="afford_method_4">Add stamp duty on the loan, the ownership transfer fee and, if you chose it, first-year insurance to the cash needed on day one.</string>
+    <string name="afford_method_5">Take the highest price where the loan plus day-one costs still fit your cash, then round down to the nearest Rs 10,000.</string>
+    <string name="afford_method_note">Rates, fees and caps are editable planning assumptions; a lender\'s quote decides the real instalment.</string>
+</resources>

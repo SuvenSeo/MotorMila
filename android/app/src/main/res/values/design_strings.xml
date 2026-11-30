@@ -101,4 +101,12 @@
     <string name="mm_detail_call">Call the seller</string>
     <string name="mm_detail_whatsapp">Message the seller on WhatsApp</string>
     <string name="mm_detail_view_ad">View the ad</string>
+    <string name="mm_tools_afford">What can I afford?</string>
+    <string name="mm_tools_afford_sub">A budget in, an honest price band out</string>
+    <string name="mm_tools_transfer">Safe transfer</string>
+    <string name="mm_tools_transfer_sub">Transfer cost, checklist and sale agreement</string>
+    <string name="mm_tools_how_we_price">How we price</string>
+    <string name="mm_tools_how_we_price_sub">Where the numbers come from</string>
+    <string name="mm_tools_title_accent">for the whole car</string>
+    <string name="mm_tools_eyebrow">Tools</string>
 </resources>

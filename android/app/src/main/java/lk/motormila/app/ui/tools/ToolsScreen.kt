@@ -23,6 +23,9 @@ import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ElectricCar
+import androidx.compose.material.icons.outlined.Handshake
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PriceCheck
@@ -43,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import lk.motormila.app.R
 import lk.motormila.app.ui.components.MmCard
+import lk.motormila.app.ui.kit.MmCompactHero
 import lk.motormila.app.ui.components.MmTopBar
 import lk.motormila.app.ui.components.rememberMmTopBarScrollBehavior
 import lk.motormila.app.ui.theme.MmColors
@@ -77,6 +81,9 @@ fun ToolsScreen(
     onAlerts: () -> Unit,
     onAccount: () -> Unit,
     modifier: Modifier = Modifier,
+    onAfford: () -> Unit = {},
+    onSafeTransfer: () -> Unit = {},
+    onHowWePrice: () -> Unit = {},
 ) {
     val c = MmColors.current
     val groups = listOf(
@@ -87,9 +94,12 @@ fun ToolsScreen(
             ToolEntry(Icons.Outlined.NotificationsActive, stringResource(R.string.mm_tools_alerts), stringResource(R.string.mm_tools_alerts_sub), onAlerts),
         ),
         stringResource(R.string.mm_tools_section_cost) to listOf(
+            ToolEntry(Icons.Outlined.Savings, stringResource(R.string.mm_tools_afford), stringResource(R.string.mm_tools_afford_sub), onAfford),
             ToolEntry(Icons.Outlined.Calculate, stringResource(R.string.mm_tools_calculator), stringResource(R.string.mm_tools_calculator_sub), onCalculator),
+            ToolEntry(Icons.Outlined.Handshake, stringResource(R.string.mm_tools_transfer), stringResource(R.string.mm_tools_transfer_sub), onSafeTransfer),
             ToolEntry(Icons.Outlined.VerifiedUser, stringResource(R.string.mm_tools_permits), stringResource(R.string.mm_tools_permits_sub), onPermits),
             ToolEntry(Icons.Outlined.Description, stringResource(R.string.mm_tools_docs), stringResource(R.string.mm_tools_docs_sub), onDocs),
+            ToolEntry(Icons.Outlined.Insights, stringResource(R.string.mm_tools_how_we_price), stringResource(R.string.mm_tools_how_we_price_sub), onHowWePrice),
         ),
         stringResource(R.string.mm_tools_section_more) to listOf(
             ToolEntry(Icons.Outlined.ElectricCar, stringResource(R.string.mm_tools_ev), stringResource(R.string.mm_tools_ev_sub), onEvHub),
@@ -97,7 +107,7 @@ fun ToolsScreen(
         ),
     )
     lk.motormila.app.ui.common.MmScreen(
-        title = stringResource(R.string.mm_tools_title),
+        title = "",
         showBack = false,
         edgeToEdge = true,
         modifier = modifier,
@@ -108,10 +118,11 @@ fun ToolsScreen(
             verticalArrangement = Arrangement.spacedBy(MmSpacing.xxl),
         ) {
             item {
-                Text(
-                    stringResource(R.string.mm_tools_subtitle),
-                    style = MmType.current.bodyM,
-                    color = c.textSecondary,
+                MmCompactHero(
+                    title = stringResource(R.string.mm_tools_title),
+                    accent = stringResource(R.string.mm_tools_title_accent),
+                    eyebrow = stringResource(R.string.mm_tools_eyebrow),
+                    body = stringResource(R.string.mm_tools_subtitle),
                 )
             }
             groups.forEach { (header, entries) ->

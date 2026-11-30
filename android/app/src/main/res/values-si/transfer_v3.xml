@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Safe-Transfer Kit (/safe-transfer) -->
+    <string name="transfer_title">ආරක්ෂිත හිමිකම් පැවරුම් කට්ටලය</string>
+    <string name="transfer_lead">හිමිකම පවරන්න</string>
+    <string name="transfer_accent">ආරක්ෂිතව.</string>
+    <string name="transfer_body">පියවරෙන් පියවර ලැයිස්තුවක්, ඔබේ දින 14 සීමාව, වියදම් ඇස්තමේන්තුවක් සහ මුද්‍රණය කළ හැකි විකුණුම් ගිවිසුමක්. ශ්‍රී ලංකාවේ භාවිත වාහන ගැනුම්කරුවන්ට සහ විකුණුම්කරුවන්ට.</string>
+    <string name="transfer_toc">මෙම පිටුවේ</string>
+    <string name="transfer_notice">2026 දෙසැම්බර් 1 සිට, විකිණීමෙන් දින 14ක් ඇතුළත හිමිකම් පැවරීම් ඉදිරිපත් කළ යුතු රීතිය දැඩිව බලාත්මක කරන බව මෝටර් වාහන දෙපාර්තමේන්තුව පවසයි. පැවරුම ලියාපදිංචි වන තෙක් වාහනය සම්බන්ධයෙන් විකුණුම්කරුට වගකීම පැවරිය හැක. රීති සහ ගාස්තු වෙනස් විය හැකි බැවින්, මෙහි ඇති කිසිදු අගයක් මත රඳා පැවතීමට පෙර DMT සමඟ තහවුරු කරගන්න.</string>
+
+    <string name="transfer_checklist">පැවරුම් ලැයිස්තුව</string>
+    <string name="transfer_progress">%2$d කින් %1$d පරීක්ෂා කර ඇත</string>
+    <string name="transfer_progress_title">ලැයිස්තු ප්‍රගතිය</string>
+    <string name="transfer_phase_before">මුදල් හුවමාරු වීමට පෙර</string>
+    <string name="transfer_phase_day">විකුණුම් දිනයේ</string>
+    <string name="transfer_phase_after">දින %1$dක් ඇතුළත</string>
+
+    <string name="transfer_item_cr_name">ලියාපදිංචි සහතිකයේ (CR) ඇති නම විකුණුම්කරුගේ ජා.හැ. අංකයට ගැළපේ.</string>
+    <string name="transfer_item_dmt_record">DMT මාර්ගගත වාර්තාව පරීක්ෂා කර ඇත: ලියාපදිංචි හිමිකරු, නිරපේක්ෂ හිමිකරු (ලීසිං හෝ ණය) සහ එන්ජින් අංකය CR සමඟ ගැළපේ.</string>
+    <string name="transfer_item_numbers">වාහනයේ චැසි සහ එන්ජින් අංක CR සමඟ ගැළපේ (මුද්‍රිත තහඩු ඔබම පරීක්ෂා කරන්න).</string>
+    <string name="transfer_item_finance_release">ලීසිං සමාගමක් හෝ බැංකුවක් නිරපේක්ෂ හිමිකරු නම්: ඔවුන්ගේ ලිඛිත නිදහස් කිරීමේ හෝ බේරුම්කරණ ලිපිය ඔබ සතුව ඇත.</string>
+    <string name="transfer_item_customs">ආනයනික වාහනයක් නම්: රේගු වාහන පරීක්ෂාවෙන් එය නීත්‍යානුකූලව නිදහස් කර ඇති බව පෙනේ.</string>
+    <string name="transfer_item_licence">ආදායම් බලපත්‍රය සහ වායු විමෝචන පරීක්ෂණ සහතිකය වලංගුය.</string>
+    <string name="transfer_item_inspection">ස්වාධීන කාර්මික පරීක්ෂාවක් හෝ ධාවන පරීක්ෂණයක් සිදු කර ඇත. ධාවන දුර සේවා වාර්තා සමඟ ගැළපේ.</string>
+    <string name="transfer_item_mta6">පැවරුම් අයදුම්පත (MTA-6) පුරවා විකුණුම්කරු සහ ගැනුම්කරු දෙදෙනාම අත්සන් කර දින දමා ඇත.</string>
+    <string name="transfer_item_nic_copies">දෙදෙනාගේ ජා.හැ. පිටපත් සහ මුල් CR පවරා දී ඇත.</string>
+    <string name="transfer_item_agreement">විකුණුම් ගිවිසුම දෙපාර්ශ්වය සහ සාක්ෂිකරුවන් දෙදෙනා අත්සන් කර ඇත. එක් එක් අය පිටපතක් තබා ගනී.</string>
+    <string name="transfer_item_payment">බැංකු මාරුවකින් හෝ බැංකු කෙටුම්පතකින් ගෙවා රිසිට්පතක් ලබා ගන්න. විශාල මුදල් ගෙවීම් වළක්වන්න.</string>
+    <string name="transfer_item_handover">සියලුම යතුරු, සේවා පොත සහ භාරදීමේ වේලාව ලිඛිතව සටහන් කර ඇත.</string>
+    <string name="transfer_item_no_open">“විවෘත ලියකියවිලි” එපා: දින නොදැමූ හෝ හිස් පැවරුම් පෝරම කිසිවිටෙක අත්සන් නොකරන්න.</string>
+    <string name="transfer_item_submit">පැවරුම මෝටර් වාහන දෙපාර්තමේන්තුවට (ප්‍රධාන කාර්යාලය හෝ දිස්ත්‍රික් කාර්යාලයක්) ඉදිරිපත් කර ඇත. ඉදිරිපත් කිරීමේ රිසිට්පත තබා ගනී.</string>
+    <string name="transfer_item_insurance">රක්ෂණය නව හිමිකරුගේ නමට මාරු කර ඇත.</string>
+    <string name="transfer_item_seller_copy">විකුණුම්කරු MTA-6, ගිවිසුම සහ DMT රිසිට්පතේ පිටපත් තබා ගනී. විකිණීමෙන් පසු දඩ හෝ අනතුරුවලින් ඔබව ආරක්ෂා කරන්නේ මේවාය.</string>
+
+    <string name="transfer_cost">පැවරුම් වියදම් ඇස්තමේන්තුව</string>
+    <string name="transfer_class">වාහන වර්ගය</string>
+    <string name="transfer_class_car">මෝටර් රථය / SUV</string>
+    <string name="transfer_class_dual">ද්විත්ව භාවිත (වෑන්, පිකප්, කැබ්)</string>
+    <string name="transfer_class_bike">යතුරුපැදිය</string>
+    <string name="transfer_class_tuk">ත්‍රිරෝද රථය</string>
+    <string name="transfer_price">විකුණුම් මිල (රු.)</string>
+    <string name="transfer_stamp">විකුණුම් වටිනාකම මත තීරු බදු, අය කරන්නේ නම් (%)</string>
+    <string name="transfer_extras">වෙනත් වියදම්: DMT වාර්තාව, නීතිඥයා, පරීක්ෂාව (රු.)</string>
+    <string name="transfer_fee">DMT පැවරුම් ගාස්තුව (ආසන්න)</string>
+    <string name="transfer_stamp_line">තීරු බදු</string>
+    <string name="transfer_extras_line">වෙනත්</string>
+    <string name="transfer_cost_note">ආසන්න අගයක් පමණි. වත්මන් ගාස්තු DMT සමඟ තහවුරු කරන්න. ප්‍රමාද පැවරුම් දඩ ඇතුළත් නැත.</string>
+
+    <string name="transfer_deadline">ඔබේ පැවරුම් අවසන් දිනය</string>
+    <string name="transfer_submit_by">පැවරුම DMT වෙත ඉදිරිපත් කරන්න</string>
+    <string name="transfer_strict_yes">මෙය දැඩි බලාත්මක කිරීම (%1$s සිට) තුළ වැටේ.</string>
+    <string name="transfer_strict_no">දින 14 රීතිය දැනටමත් බලපායි. දැඩි බලාත්මක කිරීම %1$s සිට ආරම්භ වේ.</string>
+    <string name="transfer_sale_date">විකුණුම් දිනය</string>
+    <string name="transfer_date_hint">YYYY-MM-DD</string>
+    <string name="transfer_date_invalid">දිනය YYYY-MM-DD ලෙස ඇතුළත් කරන්න.</string>
+    <string name="transfer_days_left">දින %1$dක් ඉතිරියි</string>
+    <string name="transfer_due_today">අද අවසන්</string>
+    <string name="transfer_overdue">දින %1$dක් ප්‍රමාදයි</string>
+
+    <string name="transfer_agreement">විකුණුම් ගිවිසුම</string>
+    <string name="transfer_agreement_body">ඔබ දන්න දේ පුරවන්න. හිස් තැන් අතින් පිරවීමට ඉරි ලෙස පෙන්වයි. ඔබ ලියන කිසිවක් ඔබේ උපාංගයෙන් පිට නොයයි.</string>
+    <string name="transfer_copy">ගිවිසුම පිටපත් කරන්න</string>
+    <string name="transfer_copied">ගිවිසුම පිටපත් විය</string>
+    <string name="transfer_share">ගිවිසුම බෙදාගන්න</string>
+    <string name="transfer_share_chooser">විකුණුම් ගිවිසුම බෙදාගන්න</string>
+    <string name="transfer_legal">මෙය සාමාන්‍ය ආකෘතියක් මිස නීති උපදෙස් නොවේ. ණය සහිත හෝ ඉහළ වටිනාකමක් ඇති වාහන සඳහා නීතිඥයෙකුගෙන් සමාලෝචනය කරගන්න.</string>
+
+    <string name="transfer_f_seller_name">විකුණුම්කරුගේ සම්පූර්ණ නම</string>
+    <string name="transfer_f_seller_nic">විකුණුම්කරුගේ ජා.හැ. අංකය</string>
+    <string name="transfer_f_seller_address">විකුණුම්කරුගේ ලිපිනය</string>
+    <string name="transfer_f_buyer_name">ගැනුම්කරුගේ සම්පූර්ණ නම</string>
+    <string name="transfer_f_buyer_nic">ගැනුම්කරුගේ ජා.හැ. අංකය</string>
+    <string name="transfer_f_buyer_address">ගැනුම්කරුගේ ලිපිනය</string>
+    <string name="transfer_f_reg_no">ලියාපදිංචි අංකය</string>
+    <string name="transfer_f_make_model">වෙළඳ නාමය සහ මාදිලිය</string>
+    <string name="transfer_f_year">නිෂ්පාදිත වර්ෂය</string>
+    <string name="transfer_f_mileage">ධාවන මීටරය (කි.මී.)</string>
+    <string name="transfer_f_chassis">චැසි අංකය</string>
+    <string name="transfer_f_engine">එන්ජින් අංකය</string>
+    <string name="transfer_f_price">මුළු මිල (රු.)</string>
+    <string name="transfer_f_paid">අද ගෙවූ මුදල (රු.)</string>
+    <string name="transfer_f_place">ස්ථානය</string>
+
+    <string name="transfer_method_title">ඇස්තමේන්තුව ගණනය කරන ආකාරය</string>
+    <string name="transfer_method_1">වාහන වර්ගයට අදාළ DMT සැකසුම් ගාස්තුවෙන් ආරම්භ කරන්න.</string>
+    <string name="transfer_method_2">ඔබේ නීතිඥයා හෝ ණය දෙන්නා අය කරන්නේ නම්, විකුණුම් වටිනාකම මත තීරු බදු එකතු කරන්න.</string>
+    <string name="transfer_method_3">ඔබ ඇතුළත් කරන අමතර වියදම් එකතු කරන්න: DMT වාර්තාව, ඇගයීම, නීතිඥයා, පරීක්ෂාව.</string>
+    <string name="transfer_method_note">ආසන්න අගයක් පමණි. ප්‍රමාද පැවරුම් දඩ සහ ණය දෙන්නාගේ ගාස්තු ඇතුළත් නැත.</string>
+
+    <string name="transfer_faq">නිතර අසන ප්‍රශ්න</string>
+    <string name="transfer_faq_q1">හිමිකම පැවරීමට මට කොපමණ කාලයක් තිබේද?</string>
+    <string name="transfer_faq_a1">DMT රීතිය විකුණුම් දිනයේ සිට දින 14කි. ඉහත අවසන් දිනය ඔබේ විකුණුම් දිනයට දින 14ක් එකතු කරයි, සහ 2026 දෙසැම්බර් 1 සිට DMT මෙම රීතිය දැඩිව බලාත්මක කරන බව පවසයි.</string>
+    <string name="transfer_faq_q2">පැවරීමට කොපමණ වැය වේද?</string>
+    <string name="transfer_faq_a2">මෝටර් රථයකට හෝ ද්විත්ව භාවිත වාහනයකට DMT සැකසුම් ගාස්තුව රු. 6,500ක් පමණ වේ; යතුරුපැදියකට රු. 1,500ක් සහ ත්‍රිරෝද රථයකට රු. 2,000ක් වේ. තීරු බදු, ඇගයීම, නීතිඥ ගාස්තු හෝ පරීක්ෂාව අමතර වන අතර ඒවා ඔබේ ගනුදෙනුවට රඳා පවතී.</string>
+    <string name="transfer_faq_q3">“විවෘත ලියකියවිලි” යනු කුමක්ද, ඒවා වළක්වන්නේ ඇයි?</string>
+    <string name="transfer_faq_a3">අත්සන් කර දින නොදැමූ පැවරුම් පෝරම “විවෘත ලියකියවිලි” ලෙස හැඳින්වේ. හිස් හෝ දින නොදැමූ ලියකියවිලි කිසිවිටෙක අත්සන් නොකරන්න හෝ පිළිගන්න එපා: පැවරුම ලියාපදිංචි වන තෙක් විකුණුම්කරු ලියාපදිංචි හිමිකරු ලෙසම සිටින අතර දඩ සහ අනතුරු සඳහා වගකීමට ලක් විය හැක.</string>
+    <string name="transfer_faq_q4">විකුණුම් දිනයේ වාහනය සම්බන්ධයෙන් වගකීම කාටද?</string>
+    <string name="transfer_faq_a4">විකුණුම් ගිවිසුමේ සටහන් කර ඇති භාරදීමේ වේලාවේ සිට දඩ, අනතුරු සහ බදු ඇතුළු සියල්ල සඳහා ගැනුම්කරු වගකිව යුතුය. එම වේලාවට පෙර වගකීම විකුණුම්කරු සතුය.</string>
+    <string name="transfer_faq_q5">විකුණුම්කරු නොමැතිව පැවරීම කළ හැකිද?</string>
+    <string name="transfer_faq_a5">නැත. දෙපාර්ශ්වයම MTA-6 සහ විකුණුම් ගිවිසුම අත්සන් කළ යුතු අතර මුල් CR සහ විකුණුම්කරුගේ ජා.හැ. පිටපත ගැනුම්කරුට ලැබේ. ලීසිං සමාගමක් හෝ බැංකුවක් නිරපේක්ෂ හිමිකරු නම්, පළමුව ඔවුන්ගේ ලිඛිත නිදහස් කිරීම ලබා ගත යුතුය.</string>
+
+    <string name="transfer_p_intro">මෙම ගිවිසුම %1$s හිදී %2$s දින පහත පාර්ශ්වකරුවන් අතර සම්පාදිත වේ:</string>
+    <string name="transfer_p_seller">විකුණුම්කරු: %1$s, ජා.හැ. %2$s, %3$s හි පදිංචි; සහ</string>
+    <string name="transfer_p_buyer">ගැනුම්කරු: %1$s, ජා.හැ. %2$s, %3$s හි පදිංචි.</string>
+    <string name="transfer_p_vehicle">1. වාහනය. ලියාපදිංචි අංකය %1$s වන, %2$s, නිෂ්පාදිත වර්ෂය %3$s, චැසි අංකය %4$s, එන්ජින් අංකය %5$s වන අතර භාරදීමේ අවස්ථාවේ ධාවන මීටරය %6$s කි.මී. වන මෝටර් වාහනය (“වාහනය”) විකුණුම්කරු විකුණා, ගැනුම්කරු මිලදී ගනී.</string>
+    <string name="transfer_p_price">2. මිල. මුළු මිල රු. %1$s කි. ගැනුම්කරු අද රු. %2$s ගෙවා ඇති අතර විකුණුම්කරු එය ලැබුණු බව තහවුරු කරයි. ඉතිරි මුදල පහත ආකාරයට ගෙවිය යුතුය: %3$s.</string>
+    <string name="transfer_p_title">3. අයිතිය. තමා ලියාපදිංචි හිමිකරු බවත්, පහත සඳහන් දෑ හැර වාහනය මත ලීසිං, කුලී මිලදී ගැනීම්, උකස් හෝ වෙනත් ඉල්ලීම් නොමැති බවත්: %1$s, චැසි සහ එන්ජින් අංක ලියාපදිංචි සහතිකයට (CR) ගැළපෙන බවත් විකුණුම්කරු තහවුරු කරයි.</string>
+    <string name="transfer_p_documents">4. ලියකියවිලි. ගෙවීම සමඟ විකුණුම්කරු මුල් CR පිටපත, නිසි ලෙස අත්සන් කළ පැවරුම් අයදුම්පත (MTA-6), විකුණුම්කරුගේ ජා.හැ. පිටපතක්, වලංගු ආදායම් බලපත්‍රය, වායු විමෝචන පරීක්ෂණ සහතිකය, සියලුම යතුරු සහ ඇති සේවා වාර්තා භාර දෙයි.</string>
+    <string name="transfer_p_transfer">5. පැවරීම. ගිවිසුමේ දින සිට දින %1$dක් ඇතුළත පාර්ශ්වකරුවන් හිමිකම් පැවරීම මෝටර් වාහන දෙපාර්තමේන්තුවට ඉදිරිපත් කරනු ඇත%2$s. විකුණුම්කරු අත්සන් කර දින නොදැමූ පැවරුම් ලේඛන (“විවෘත ලියකියවිලි”) භාර නොදෙනු ඇත.</string>
+    <string name="transfer_p_liability">6. වගකීම. භාරදීමේ දිනයේ සහ වේලාවේ (%1$s ට) සිට දඩ, අනතුරු සහ බදු ඇතුළු වාහනය සම්බන්ධ සියල්ල සඳහා ගැනුම්කරු වගකිව යුතුය. එම වේලාවට පෙර සිදුවන කිසිවක් සඳහා විකුණුම්කරු වගකිව යුතුව ඇත.</string>
+    <string name="transfer_p_condition">7. තත්ත්වය. ගැනුම්කරු වාහනය පරීක්ෂා කර ඇති අතර, පහත දැක්වෙන හෙළිදරව් කළ දෝෂ හැර, එය වර්තමාන තත්ත්වයෙන් පිළිගනී: %1$s.</string>
+    <string name="transfer_p_on_or_before">, එනම් %1$s හෝ ඊට පෙර</string>
+</resources>

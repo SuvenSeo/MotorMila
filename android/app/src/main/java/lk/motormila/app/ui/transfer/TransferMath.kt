@@ -56,13 +56,15 @@ fun estimateTransferCost(input: TransferCostInput): TransferCostBreakdown {
 
 /** YYYY-MM-DD + days -> YYYY-MM-DD, calendar arithmetic (no timezone drift). */
 fun addDaysIso(isoDate: String, days: Int): String? {
-    val m = Regex("^(\\d{4})-(\\d{2})-(\\d{2})\$").find(isoDate) ?: return null
-    val year = m.groupValues[1].toIntOrNull() ?: return null
-    val month = m.groupValues[2].toIntOrNull() ?: return null
-    val day = m.groupValues[3].toIntOrNull() ?: return null
+    if (isoDate.length != 10) return null
+    val parts = isoDate.split('-')
+    if (parts.size != 3) return null
+    val year = parts[0].takeIf { it.length == 4 }?.toIntOrNull() ?: return null
+    val month = parts[1].takeIf { it.length == 2 }?.toIntOrNull() ?: return null
+    val day = parts[2].takeIf { it.length == 2 }?.toIntOrNull() ?: return null
     return runCatching {
         LocalDate.of(year, 1, 1)
-            .plusMonths((month - 1L).coerceAtLeast(0L))
+            .plusMonths((month - 1L).toLong())
             .plusDays(day - 1L + days)
             .toString()
     }.getOrNull()

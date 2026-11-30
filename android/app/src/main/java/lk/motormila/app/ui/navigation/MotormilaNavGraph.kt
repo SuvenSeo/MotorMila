@@ -52,6 +52,14 @@ import lk.motormila.app.ui.admin.AdminScreen
 import lk.motormila.app.ui.alerts.AlertsScreen
 import lk.motormila.app.ui.auth.LoginScreen
 import lk.motormila.app.ui.bestpicks.BestPicksScreen
+import lk.motormila.app.ui.account.AccountDeletionScreen
+import lk.motormila.app.ui.afford.AffordScreen
+import lk.motormila.app.ui.docs.CookieNoticeScreen
+import lk.motormila.app.ui.docs.HowWePriceScreen
+import lk.motormila.app.ui.leads.LeadRequestScreen
+import lk.motormila.app.ui.transfer.SafeTransferScreen
+import lk.motormila.app.ui.trust.BotInfoScreen
+import lk.motormila.app.ui.trust.RemovalRequestScreen
 import lk.motormila.app.ui.calc.CalculatorScreen
 import lk.motormila.app.ui.district.DistrictHubScreen
 import lk.motormila.app.ui.biometric.rememberBiometricAuth
@@ -689,6 +697,109 @@ fun MotormilaNavGraph(
                             onEvHub = { navController.navigate(EvHub) },
                             onAlerts = { navController.navigate(Alerts()) },
                             onAccount = { navController.navigate(Profile) },
+                            onAfford = { navController.navigate(Afford) },
+                            onSafeTransfer = { navController.navigate(SafeTransfer) },
+                            onHowWePrice = { navController.navigate(HowWePrice) },
+                        )
+                    }
+                    motormilaComposable<Afford>(
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "motormila://afford" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/afford" },
+                        ),
+                    ) {
+                        AffordScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenListing = { id -> navController.navigate(ListingDetail(id)) },
+                        )
+                    }
+                    motormilaComposable<SafeTransfer>(
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "motormila://safe-transfer" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/safe-transfer" },
+                        ),
+                    ) {
+                        SafeTransferScreen(onBack = { navController.popBackStack() })
+                    }
+                    motormilaComposable<HowWePrice>(
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "motormila://how-we-price" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/how-we-price" },
+                        ),
+                    ) {
+                        HowWePriceScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenSafeTransfer = { navController.navigate(SafeTransfer) },
+                            onOpenRemoval = { navController.navigate(RemovalRequest) },
+                            onOpenEstimate = { navController.navigate(Valuation()) },
+                            onOpenBrowse = { navController.navigate(Search()) },
+                        )
+                    }
+                    motormilaComposable<CookieNotice>(
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "motormila://cookies" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/cookies" },
+                        ),
+                    ) {
+                        CookieNoticeScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenPrivacy = { navController.navigate(Privacy) },
+                        )
+                    }
+                    motormilaComposable<BotInfo>(
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "motormila://bot" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/bot" },
+                        ),
+                    ) {
+                        BotInfoScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenRemoval = { navController.navigate(RemovalRequest) },
+                        )
+                    }
+                    motormilaComposable<RemovalRequest>(
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "motormila://removal" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/removal" },
+                        ),
+                    ) {
+                        RemovalRequestScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenLegalPage = { page ->
+                                when (page) {
+                                    "terms" -> navController.navigate(Terms)
+                                    "cookies" -> navController.navigate(CookieNotice)
+                                    else -> navController.navigate(Privacy)
+                                }
+                            },
+                        )
+                    }
+                    motormilaComposable<AccountDeletion>(
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "motormila://delete-account" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/delete-account" },
+                        ),
+                    ) {
+                        AccountDeletionScreen(
+                            onBack = { navController.popBackStack() },
+                            onDeleted = {
+                                navController.navigate(Home) {
+                                    popUpTo(navController.graph.id) { inclusive = true }
+                                }
+                            },
+                        )
+                    }
+                    motormilaComposable<LeadRequest>(
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "motormila://finance" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/finance" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/inspection" },
+                            navDeepLink { uriPattern = "https://motormila.pages.dev/insurance" },
+                        ),
+                    ) { entry ->
+                        LeadRequestScreen(
+                            kind = entry.toRoute<LeadRequest>().kind,
+                            onBack = { navController.popBackStack() },
                         )
                     }
                     motormilaComposable<Sell>(

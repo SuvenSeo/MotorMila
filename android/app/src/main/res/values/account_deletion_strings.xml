@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- /delete-account -->
+    <string name="acctdel_screen_title">Delete my account</string>
+    <string name="acctdel_eyebrow">Account</string>
+    <string name="acctdel_title">Delete my</string>
+    <string name="acctdel_accent">account.</string>
+    <string name="acctdel_body">Close your MotorMila account and delete the personal data linked to it.</string>
+
+    <string name="acctdel_deleted_title">What gets deleted</string>
+    <string name="acctdel_deleted_1">Your account (email, name, password hash), saved searches, alerts, watchlist and notification settings.</string>
+    <string name="acctdel_deleted_2">Ads you posted on MotorMila, and your leasing, inspection or insurance requests.</string>
+    <string name="acctdel_deleted_3">Push, Telegram and WhatsApp alert subscriptions.</string>
+
+    <string name="acctdel_retention_title">What we keep</string>
+    <string name="acctdel_retention">We keep payment records for 6 years because tax law requires it, and a short note that we deleted your account. Anything already sent to a partner at your request is covered by that partner\'s privacy policy. We\'ll ask them to delete it too.</string>
+
+    <string name="acctdel_instant_note">Because you\'re signed in, you can delete your account right now below.</string>
+    <string name="acctdel_email_note">We confirm by email that the request is yours, then finish within 14 days. Signed-in users can delete instantly.</string>
+
+    <string name="acctdel_signed_in_as">Signed in as %1$s.</string>
+    <string name="acctdel_start">Delete my account now</string>
+    <string name="acctdel_warn">This can\'t be undone. Any paid plan ends without a refund for unused time.</string>
+    <string name="acctdel_type_label">Type %1$s to confirm</string>
+    <string name="acctdel_password">Password</string>
+    <string name="acctdel_password_optional">(optional extra check)</string>
+    <string name="acctdel_confirm">Permanently delete</string>
+    <string name="acctdel_cancel">Cancel</string>
+
+    <string name="acctdel_err_auth">Your session has expired. Sign in again, then delete your account.</string>
+    <string name="acctdel_err_password">That password is incorrect. Nothing was deleted.</string>
+    <string name="acctdel_err_managed">This account is managed by MotorMila staff and can\'t be deleted here. Email us and we\'ll handle it.</string>
+    <string name="acctdel_err_notfound">We couldn\'t find this account. It may already be deleted.</string>
+    <string name="acctdel_err_rate">Too many attempts. Please wait a few minutes and try again.</string>
+    <string name="acctdel_err_unavailable">We couldn\'t reach the server, so nothing was deleted. Check your connection and try again.</string>
+    <string name="acctdel_err_unknown">Account deletion failed and nothing was deleted. Please try again or email us.</string>
+
+    <string name="acctdel_done_title">Your account has been deleted</string>
+    <string name="acctdel_done_body_email">%1$s and its saved searches, alerts and watchlist are gone. You\'ve been signed out.</string>
+    <string name="acctdel_done_body">Your saved searches, alerts and watchlist are gone. You\'ve been signed out.</string>
+    <string name="acctdel_home">Back to MotorMila</string>
+
+    <string name="acctdel_email_section">Request deletion by email</string>
+    <string name="acctdel_email_description">Not signed in, or can\'t sign in? Ask us to delete the account and we\'ll confirm by email.</string>
+    <string name="acctdel_account_email">Account email</string>
+    <string name="acctdel_email_hint">Enter the email you use to sign in.</string>
+    <string name="acctdel_details">Anything we should know?</string>
+    <string name="acctdel_email_confirm">I want to delete my MotorMila account. I understand this can\'t be undone and any paid plan ends without a refund for unused time.</string>
+    <string name="acctdel_request">Request account deletion</string>
+    <string name="acctdel_mail_note">You can also email us from your account email:</string>
+
+    <string name="acctdel_received_title">Request received</string>
+    <string name="acctdel_received_ref">Reference %1$s</string>
+    <string name="acctdel_received_body">We\'ll email you from our privacy address to confirm the request comes from you, then delete your account and data within 14 days.</string>
+
+    <string name="acctdel_err_email">Enter the email you use to sign in.</string>
+    <string name="acctdel_err_confirm">Please confirm you want your account deleted.</string>
+    <string name="acctdel_err_send">Couldn\'t send your request. Check your connection and try again.</string>
+    <string name="acctdel_details_optional">%1$s (optional)</string>
+</resources>

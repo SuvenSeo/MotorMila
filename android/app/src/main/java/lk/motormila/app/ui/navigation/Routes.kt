@@ -133,6 +133,31 @@ data object PriceIndex
 @Serializable
 data object Sell
 
+@Serializable
+data object Afford
+
+@Serializable
+data object SafeTransfer
+
+@Serializable
+data object HowWePrice
+
+@Serializable
+data object CookieNotice
+
+@Serializable
+data object BotInfo
+
+@Serializable
+data object RemovalRequest
+
+@Serializable
+data object AccountDeletion
+
+/** Partner lead request: kind is "finance", "inspection" or "insurance". */
+@Serializable
+data class LeadRequest(val kind: String)
+
 /** Tools tab (design v2): index of utilities — valuation, scan, calculators, permits, account. */
 @Serializable
 data object Tools

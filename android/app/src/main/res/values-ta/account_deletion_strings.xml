@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acctdel_screen_title">என் கணக்கை நீக்கு</string>
+    <string name="acctdel_eyebrow">கணக்கு</string>
+    <string name="acctdel_title">என் கணக்கை</string>
+    <string name="acctdel_accent">நீக்குங்கள்.</string>
+    <string name="acctdel_body">உங்கள் MotorMila கணக்கை மூடி, அதனுடன் இணைந்த தனிப்பட்ட தரவை நீக்குங்கள்.</string>
+
+    <string name="acctdel_deleted_title">என்ன நீக்கப்படும்</string>
+    <string name="acctdel_deleted_1">உங்கள் கணக்கு (மின்னஞ்சல், பெயர், கடவுச்சொல் ஹாஷ்), சேமித்த தேடல்கள், எச்சரிக்கைகள், பார்வைப்பட்டியல் மற்றும் அறிவிப்பு அமைப்புகள்.</string>
+    <string name="acctdel_deleted_2">MotorMila-வில் நீங்கள் இட்ட விளம்பரங்கள், மற்றும் உங்கள் லீசிங், பரிசோதனை அல்லது காப்பீட்டுக் கோரிக்கைகள்.</string>
+    <string name="acctdel_deleted_3">Push, Telegram மற்றும் WhatsApp எச்சரிக்கை சந்தாக்கள்.</string>
+
+    <string name="acctdel_retention_title">நாங்கள் வைத்திருப்பவை</string>
+    <string name="acctdel_retention">வரிச் சட்டம் கோருவதால் பணம் செலுத்திய பதிவுகளை 6 ஆண்டுகள் வைத்திருக்கிறோம்; உங்கள் கணக்கை நீக்கியதற்கான சிறு குறிப்பையும் வைத்திருக்கிறோம். உங்கள் கோரிக்கையின்படி ஏற்கனவே கூட்டாளருக்கு அனுப்பப்பட்ட தகவல் அந்தக் கூட்டாளரின் தனியுரிமைக் கொள்கைக்கு உட்பட்டது. அவர்களையும் அதை நீக்கக் கோருவோம்.</string>
+
+    <string name="acctdel_instant_note">நீங்கள் உள்நுழைந்திருப்பதால், கீழே இப்போதே கணக்கை நீக்கலாம்.</string>
+    <string name="acctdel_email_note">கோரிக்கை உங்களுடையது என்பதை மின்னஞ்சல் மூலம் உறுதிப்படுத்தி, 14 நாட்களுக்குள் முடிப்போம். உள்நுழைந்தவர்கள் உடனடியாக நீக்கலாம்.</string>
+
+    <string name="acctdel_signed_in_as">%1$s ஆக உள்நுழைந்துள்ளீர்கள்.</string>
+    <string name="acctdel_start">என் கணக்கை இப்போது நீக்கு</string>
+    <string name="acctdel_warn">இதை மீட்க முடியாது. கட்டணத் திட்டம் எஞ்சிய காலத்திற்குப் பணம் திரும்பப் பெறாமல் முடிவடையும்.</string>
+    <string name="acctdel_type_label">உறுதிப்படுத்த %1$s எனத் தட்டச்சு செய்யுங்கள்</string>
+    <string name="acctdel_password">கடவுச்சொல்</string>
+    <string name="acctdel_password_optional">(கூடுதல் சரிபார்ப்பு, விருப்பம்)</string>
+    <string name="acctdel_confirm">நிரந்தரமாக நீக்கு</string>
+    <string name="acctdel_cancel">ரத்து செய்</string>
+
+    <string name="acctdel_err_auth">உங்கள் அமர்வு காலாவதியானது. மீண்டும் உள்நுழைந்து கணக்கை நீக்குங்கள்.</string>
+    <string name="acctdel_err_password">அந்தக் கடவுச்சொல் தவறானது. எதுவும் நீக்கப்படவில்லை.</string>
+    <string name="acctdel_err_managed">இந்தக் கணக்கை MotorMila ஊழியர்கள் நிர்வகிக்கிறார்கள்; இங்கே நீக்க முடியாது. எங்களுக்கு மின்னஞ்சல் செய்யுங்கள், நாங்கள் கவனித்துக்கொள்வோம்.</string>
+    <string name="acctdel_err_notfound">இந்தக் கணக்கைக் கண்டுபிடிக்க முடியவில்லை. ஏற்கனவே நீக்கப்பட்டிருக்கலாம்.</string>
+    <string name="acctdel_err_rate">அதிக முயற்சிகள். சில நிமிடங்கள் கழித்து மீண்டும் முயலவும்.</string>
+    <string name="acctdel_err_unavailable">சேவையகத்தை அணுக முடியவில்லை, எனவே எதுவும் நீக்கப்படவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
+    <string name="acctdel_err_unknown">கணக்கு நீக்குதல் தோல்வியடைந்தது, எதுவும் நீக்கப்படவில்லை. மீண்டும் முயலவும் அல்லது எங்களுக்கு மின்னஞ்சல் செய்யவும்.</string>
+
+    <string name="acctdel_done_title">உங்கள் கணக்கு நீக்கப்பட்டது</string>
+    <string name="acctdel_done_body_email">%1$s மற்றும் அதன் சேமித்த தேடல்கள், எச்சரிக்கைகள், பார்வைப்பட்டியல் நீக்கப்பட்டன. நீங்கள் வெளியேற்றப்பட்டீர்கள்.</string>
+    <string name="acctdel_done_body">உங்கள் சேமித்த தேடல்கள், எச்சரிக்கைகள் மற்றும் பார்வைப்பட்டியல் நீக்கப்பட்டன. நீங்கள் வெளியேற்றப்பட்டீர்கள்.</string>
+    <string name="acctdel_home">MotorMila-வுக்குத் திரும்பு</string>
+
+    <string name="acctdel_email_section">மின்னஞ்சல் மூலம் நீக்கக் கோருங்கள்</string>
+    <string name="acctdel_email_description">உள்நுழையவில்லையா, அல்லது உள்நுழைய முடியவில்லையா? கணக்கை நீக்கக் கோருங்கள், மின்னஞ்சல் மூலம் உறுதிப்படுத்துவோம்.</string>
+    <string name="acctdel_account_email">கணக்கின் மின்னஞ்சல்</string>
+    <string name="acctdel_email_hint">உள்நுழையப் பயன்படுத்தும் மின்னஞ்சலை உள்ளிடவும்.</string>
+    <string name="acctdel_details">நாங்கள் தெரிந்து கொள்ள வேண்டியது ஏதாவது?</string>
+    <string name="acctdel_email_confirm">என் MotorMila கணக்கை நீக்க விரும்புகிறேன். இதை மீட்க முடியாது என்பதையும், கட்டணத் திட்டம் பணம் திரும்பப் பெறாமல் முடிவடையும் என்பதையும் புரிந்துகொள்கிறேன்.</string>
+    <string name="acctdel_request">கணக்கு நீக்கத்தைக் கோருங்கள்</string>
+    <string name="acctdel_mail_note">உங்கள் கணக்கின் மின்னஞ்சலிலிருந்து எங்களுக்கும் மின்னஞ்சல் செய்யலாம்:</string>
+
+    <string name="acctdel_received_title">கோரிக்கை பெறப்பட்டது</string>
+    <string name="acctdel_received_ref">குறிப்பு எண் %1$s</string>
+    <string name="acctdel_received_body">கோரிக்கை உங்களுடையது என்பதை உறுதிப்படுத்த எங்கள் தனியுரிமை மின்னஞ்சலிலிருந்து உங்களுக்கு எழுதுவோம்; பின்னர் 14 நாட்களுக்குள் உங்கள் கணக்கையும் தரவையும் நீக்குவோம்.</string>
+
+    <string name="acctdel_err_email">உள்நுழையப் பயன்படுத்தும் மின்னஞ்சலை உள்ளிடவும்.</string>
+    <string name="acctdel_err_confirm">உங்கள் கணக்கை நீக்க விரும்புவதை உறுதிப்படுத்தவும்.</string>
+    <string name="acctdel_err_send">உங்கள் கோரிக்கையை அனுப்ப முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
+    <string name="acctdel_details_optional">%1$s (விருப்பம்)</string>
+</resources>

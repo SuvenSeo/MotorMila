@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lead_eyebrow">கோரிக்கை</string>
+
+    <string name="lead_finance_title">லீசிங் விலை</string>
+    <string name="lead_finance_accent">கேளுங்கள்.</string>
+    <string name="lead_finance_blurb">நீங்கள் நிதி பெற விரும்பும் வாகனத்தை எங்களிடம் சொல்லுங்கள். லீசிங் கூட்டாளர் வழக்கமாக ஒரு வேலை நாளுக்குள் விலையுடன் உங்களை அழைப்பார்.</string>
+    <string name="lead_finance_partner">லீசிங் / நிதிக் கூட்டாளர்</string>
+    <string name="lead_finance_cta">லீசிங் விலை கேளுங்கள்</string>
+
+    <string name="lead_inspection_title">வாங்குவதற்கு முன் பரிசோதனை</string>
+    <string name="lead_inspection_accent">பதிவு செய்யுங்கள்.</string>
+    <string name="lead_inspection_blurb">நீங்கள் பணம் செலுத்தும் முன் சுயாதீன பரிசோதகர் வாகனத்தைச் சோதிப்பார். வழக்கமான செலவு ரூ. 7,000–9,500, பரிசோதகருக்கே செலுத்தப்படும்.</string>
+    <string name="lead_inspection_partner">பரிசோதனைக் கூட்டாளர்</string>
+    <string name="lead_inspection_cta">பரிசோதனையைக் கோருங்கள்</string>
+
+    <string name="lead_insurance_title">காப்பீட்டு விலை</string>
+    <string name="lead_insurance_accent">கேளுங்கள்.</string>
+    <string name="lead_insurance_blurb">உங்கள் கோரிக்கை IRCSL-இல் பதிவு பெற்ற உரிமம் பெற்ற காப்பீட்டு தரகருக்குச் செல்லும்; விலைகளுடன் அவர் உங்களைத் தொடர்புகொள்வார்.</string>
+    <string name="lead_insurance_partner">உரிமம் பெற்ற காப்பீட்டுத் தரகர்</string>
+    <string name="lead_insurance_cta">காப்பீட்டு விலை கேளுங்கள்</string>
+
+    <string name="lead_form_eyebrow">படிவம்</string>
+    <string name="lead_form_title">உங்கள் கோரிக்கை</string>
+    <string name="lead_form_description">கூட்டாளருக்குத் தேவையானவற்றை மட்டுமே கேட்கிறோம்.</string>
+    <string name="lead_name">உங்கள் பெயர்</string>
+    <string name="lead_phone">தொலைபேசி</string>
+    <string name="lead_phone_hint">077 123 4567</string>
+    <string name="lead_email">மின்னஞ்சல்</string>
+    <string name="lead_district">மாவட்டம்</string>
+    <string name="lead_district_hint">கொழும்பு</string>
+    <string name="lead_vehicle">வாகனம்</string>
+    <string name="lead_vehicle_hint">எ.கா. Toyota Aqua 2015</string>
+    <string name="lead_budget">வாகன விலை / நிதி (LKR)</string>
+    <string name="lead_value">வாகன மதிப்பு (LKR)</string>
+    <string name="lead_down">முன்பணம் (LKR)</string>
+    <string name="lead_date">விரும்பிய தேதி</string>
+    <string name="lead_date_hint">தேதியைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="lead_notes">வேறு ஏதாவது?</string>
+    <string name="lead_with_optional">%1$s (விருப்பம்)</string>
+
+    <string name="lead_partners_loading">ஏற்றப்படுகிறது…</string>
+    <string name="lead_partners_none">நாங்கள் கூட்டாளரைப் பொருத்தி, அவர் அழைப்பதற்கு முன் யார் என்று சொல்வோம்</string>
+    <string name="lead_partners_failed">கூட்டாளர் பட்டியலை ஏற்ற முடியவில்லை.</string>
+    <string name="lead_partners_retry">மீண்டும் முயலவும்</string>
+    <string name="lead_consent_summary">உங்கள் பெயர், தொலைபேசி எண் மற்றும் மேலே உள்ள விவரங்களை நாங்கள் வைத்துக்கொண்டு, இங்கு பெயர் குறிப்பிடப்பட்ட கூட்டாளருக்கு மட்டும் வழங்குவோம்.</string>
+    <string name="lead_consent_record">நீங்கள் ஒப்புக்கொள்ளும் ஒப்புதல் உரை (ஆங்கிலத்தில் சேமிக்கப்படும்):</string>
+    <string name="lead_privacy">தனியுரிமைக் கொள்கை</string>
+
+    <string name="lead_err_name">உங்கள் பெயரை உள்ளிடவும்.</string>
+    <string name="lead_err_phone">சரியான இலங்கை தொலைபேசி எண்ணை உள்ளிடவும், எ.கா. 077 123 4567.</string>
+    <string name="lead_err_consent">உங்கள் கோரிக்கையை அனுப்ப ஒப்புதல் பெட்டியைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="lead_err_offline">சேவையகத்தை அணுக முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
+    <string name="lead_err_rate">அதிக கோரிக்கைகள். சில நிமிடங்கள் கழித்து மீண்டும் முயலவும்.</string>
+    <string name="lead_err_unavailable">இந்தச் சேவை இப்போது கோரிக்கைகளை ஏற்கவில்லை. பின்னர் மீண்டும் முயலவும்.</string>
+    <string name="lead_err_partners_changed">கிடைக்கும் கூட்டாளர்கள் மாறிவிட்டனர். யார் காண்கிறார்கள் என்பதைப் பார்த்து மீண்டும் அனுப்பவும்.</string>
+    <string name="lead_err_invalid">சேவையகம் சில விவரங்களை ஏற்கவில்லை. தொலைபேசி எண், மின்னஞ்சலைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
+    <string name="lead_err_send">உங்கள் கோரிக்கையை அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.</string>
+
+    <string name="lead_sent_title">கோரிக்கை அனுப்பப்பட்டது</string>
+    <string name="lead_reference">குறிப்பு எண்</string>
+    <string name="lead_receipt_to">அனுப்பப்பட்டது</string>
+    <string name="lead_receipt_to_none">இந்தப் படிவத்தில் குறிப்பிடப்பட்ட கூட்டாளர்</string>
+    <string name="lead_receipt_body">கூட்டாளர் உங்களை நேரடியாகத் தொடர்புகொள்வார். பின்னர் தேவைப்பட்டால் இந்தக் குறிப்பு எண்ணை வைத்திருக்கவும்.</string>
+    <string name="lead_again">மற்றொரு கோரிக்கையை அனுப்புங்கள்</string>
+
+    <string name="lead_next_title">அடுத்து என்ன நடக்கும்</string>
+    <string name="lead_next_1">நீங்கள் சிறு படிவத்தை அனுப்புகிறீர்கள். கூட்டாளருக்குத் தேவையானவற்றை மட்டுமே அது கேட்கிறது.</string>
+    <string name="lead_next_2">இந்தப் படிவத்தில் பெயர் குறிப்பிடப்பட்ட கூட்டாளருக்கு மட்டும் அதை அனுப்புகிறோம்.</string>
+    <string name="lead_next_3">கூட்டாளர் விலையுடன் உங்களை நேரடியாகத் தொடர்புகொள்வார். தொடரலாமா என்பதை நீங்கள் முடிவு செய்வீர்கள்.</string>
+
+    <string name="lead_faq_title">தெரிந்து கொள்ள</string>
+    <string name="lead_faq_finance_q1">Motormila பணம் கடன் தருமா?</string>
+    <string name="lead_faq_finance_a1">இல்லை. உங்கள் கோரிக்கையை லீசிங் அல்லது நிதி நிறுவனத்திற்கு அனுப்புகிறோம்; கடன் முடிவும் வட்டி விகிதமும் அவர்களுடையது.</string>
+    <string name="lead_faq_finance_q2">என் விவரங்களை யார் பார்ப்பார்கள்?</string>
+    <string name="lead_faq_finance_a2">படிவத்தில் பெயர் குறிப்பிடப்பட்ட கூட்டாளர் மட்டுமே. உங்கள் விவரங்களை விற்கவோ தொடர்பில்லாத விளம்பரத்திற்குப் பயன்படுத்தவோ மாட்டோம்.</string>
+    <string name="lead_faq_finance_q3">எனக்குச் செலவு உண்டா?</string>
+    <string name="lead_faq_finance_a3">இல்லை. கூட்டாளர்கள் Motormila-வுக்குப் பரிந்துரைக் கட்டணம் செலுத்தலாம். அது உங்கள் விகிதத்தை மாற்றாது.</string>
+
+    <string name="lead_faq_inspection_q1">பரிசோதனையை யார் செய்கிறார்கள்?</string>
+    <string name="lead_faq_inspection_a1">சுயாதீன பரிசோதனை நிறுவனம். நேரம், விலை, இடத்தை உங்களுடன் நேரடியாக ஒப்புக்கொள்வார்கள்.</string>
+    <string name="lead_faq_inspection_q2">என்ன சோதிக்கப்படுகிறது?</string>
+    <string name="lead_faq_inspection_a2">தொகுப்பைப் பொறுத்தது; வழக்கமாக உடல் மற்றும் வண்ணப்பூச்சு, இன்ஜின் கண்டறிதல், ஹைப்ரிட் பேட்டரி நிலை, அடிப்பகுதி மற்றும் சோதனை ஓட்டம்.</string>
+    <string name="lead_faq_inspection_q3">Motormila-வுக்குப் பணம் கிடைக்குமா?</string>
+    <string name="lead_faq_inspection_a3">பரிசோதகர் எங்களுக்குச் சிறு முன்பதிவுக் கமிஷன் தரலாம். நீங்கள் பரிசோதகரின் வழக்கமான விலையைச் செலுத்துவீர்கள்.</string>
+
+    <string name="lead_faq_insurance_q1">Motormila காப்பீட்டு நிறுவனமா அல்லது தரகரா?</string>
+    <string name="lead_faq_insurance_a1">இல்லை. உங்கள் கோரிக்கையை இலங்கை காப்பீட்டு ஒழுங்குமுறை ஆணையத்தில் (IRCSL) பதிவு பெற்ற தரகருக்கு அனுப்புகிறோம்; விலைகளையும் ஆலோசனையையும் அவர் தருவார்.</string>
+    <string name="lead_faq_insurance_q2">என் விவரங்களை யார் பார்ப்பார்கள்?</string>
+    <string name="lead_faq_insurance_a2">படிவத்தில் பெயர் குறிப்பிடப்பட்ட தரகர் மட்டுமே.</string>
+    <string name="lead_faq_insurance_q3">எனக்கு ஏதேனும் செலவு உண்டா?</string>
+    <string name="lead_faq_insurance_a3">இல்லை. அறிமுகத்திற்காகத் தரகர் Motormila-வுக்குச் சந்தைப்படுத்தல் கட்டணம் செலுத்தலாம்.</string>
+
+    <string name="lead_changed_mind">மனம் மாறிவிட்டதா? உங்கள் தொலைபேசி எண்ணை எங்களுக்கு மின்னஞ்சல் செய்யுங்கள், உங்கள் கோரிக்கையை நீக்குவோம்:</string>
+</resources>

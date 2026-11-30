@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Safe-Transfer Kit (/safe-transfer) -->
+    <string name="transfer_title">பாதுகாப்பான உரிமை மாற்றத் தொகுப்பு</string>
+    <string name="transfer_lead">உரிமையை மாற்றுங்கள்</string>
+    <string name="transfer_accent">பாதுகாப்பாக.</string>
+    <string name="transfer_body">படிப்படியான சரிபார்ப்புப் பட்டியல், உங்கள் 14 நாள் காலக்கெடு, செலவு மதிப்பீடு, அச்சிடக்கூடிய விற்பனை ஒப்பந்தம். இலங்கையில் பயன்படுத்திய வாகனங்களை வாங்குபவர்களுக்கும் விற்பவர்களுக்கும்.</string>
+    <string name="transfer_toc">இந்தப் பக்கத்தில்</string>
+    <string name="transfer_notice">2026 டிசம்பர் 1 முதல், விற்பனையிலிருந்து 14 நாட்களுக்குள் உரிமை மாற்றங்களைச் சமர்ப்பிக்க வேண்டும் என்ற விதியை கடுமையாக அமல்படுத்துவோம் என மோட்டார் வாகனத் திணைக்களம் கூறுகிறது. மாற்றம் பதிவாகும் வரை வாகனத்துக்கான பொறுப்பு விற்பவரையே சார்ந்திருக்கலாம். விதிகளும் கட்டணங்களும் மாறக்கூடும், எனவே இங்குள்ள எந்த எண்ணையும் நம்பும் முன் DMT-யிடம் சரிபார்க்கவும்.</string>
+
+    <string name="transfer_checklist">உரிமை மாற்றச் சரிபார்ப்புப் பட்டியல்</string>
+    <string name="transfer_progress">%2$d இல் %1$d சரிபார்க்கப்பட்டது</string>
+    <string name="transfer_progress_title">பட்டியல் முன்னேற்றம்</string>
+    <string name="transfer_phase_before">பணம் கைமாறும் முன்</string>
+    <string name="transfer_phase_day">விற்பனை நாளில்</string>
+    <string name="transfer_phase_after">%1$d நாட்களுக்குள்</string>
+
+    <string name="transfer_item_cr_name">வாகனப் பதிவுச் சான்றிதழில் (CR) உள்ள பெயர் விற்பவரின் தேசிய அடையாள அட்டை எண்ணுடன் பொருந்துகிறது.</string>
+    <string name="transfer_item_dmt_record">DMT இணையப் பதிவு சரிபார்க்கப்பட்டது: பதிவு உரிமையாளர், முழு உரிமையாளர் (லீசிங் அல்லது கடன்), இன்ஜின் எண் ஆகியவை CR உடன் பொருந்துகின்றன.</string>
+    <string name="transfer_item_numbers">காரின் சேசி மற்றும் இன்ஜின் எண்கள் CR உடன் பொருந்துகின்றன (முத்திரையிடப்பட்ட தட்டுகளை நீங்களே சரிபார்க்கவும்).</string>
+    <string name="transfer_item_finance_release">லீசிங் நிறுவனமோ வங்கியோ முழு உரிமையாளராக இருந்தால்: அவர்களின் எழுத்துப்பூர்வ விடுதலை அல்லது தீர்வு கடிதம் உங்களிடம் உள்ளது.</string>
+    <string name="transfer_item_customs">இறக்குமதி செய்யப்பட்ட கார்: சுங்க வாகன சரிபார்ப்பில் அது சட்டப்படி விடுவிக்கப்பட்டது தெரிகிறது.</string>
+    <string name="transfer_item_licence">வரி உரிமம் மற்றும் புகை உமிழ்வு சோதனைச் சான்றிதழ் செல்லுபடியாக உள்ளன.</string>
+    <string name="transfer_item_inspection">சுயாதீன மெக்கானிக் பரிசோதனை அல்லது ஓட்டுநர் சோதனை செய்யப்பட்டது. ஓடிய தூரம் சேவைப் பதிவுகளுடன் ஒத்துப்போகிறது.</string>
+    <string name="transfer_item_mta6">உரிமை மாற்ற விண்ணப்பம் (MTA-6) நிரப்பப்பட்டு விற்பவர், வாங்குபவர் இருவரும் கையொப்பமிட்டு தேதியிட்டுள்ளனர்.</string>
+    <string name="transfer_item_nic_copies">இருவரின் தேசிய அடையாள அட்டை நகல்களும் அசல் CR-உம் ஒப்படைக்கப்பட்டுள்ளன.</string>
+    <string name="transfer_item_agreement">விற்பனை ஒப்பந்தம் இரு தரப்பினராலும் இரு சாட்சிகளாலும் கையொப்பமிடப்பட்டது. ஒவ்வொருவரும் ஒரு நகலை வைத்திருக்கிறார்கள்.</string>
+    <string name="transfer_item_payment">வங்கிப் பணப்பரிமாற்றம் அல்லது வங்கி வரைவோலையில் பணம் செலுத்தி ரசீது பெறுங்கள். பெரிய அளவு பணப் பரிவர்த்தனைகளைத் தவிர்க்கவும்.</string>
+    <string name="transfer_item_handover">அனைத்து சாவிகளும், சேவைப் புத்தகமும், ஒப்படைப்பு நேரமும் எழுத்தில் பதிவு செய்யப்பட்டுள்ளன.</string>
+    <string name="transfer_item_no_open">“திறந்த ஆவணங்கள்” வேண்டாம்: தேதியிடப்படாத அல்லது காலியான மாற்றப் படிவங்களில் ஒருபோதும் கையொப்பமிட வேண்டாம்.</string>
+    <string name="transfer_item_submit">மாற்றம் மோட்டார் வாகனத் திணைக்களத்தில் (தலைமை அலுவலகம் அல்லது மாவட்ட அலுவலகம்) சமர்ப்பிக்கப்பட்டது. சமர்ப்பிப்பு ரசீது வைக்கப்படுகிறது.</string>
+    <string name="transfer_item_insurance">காப்பீடு புதிய உரிமையாளரின் பெயருக்கு மாற்றப்பட்டது.</string>
+    <string name="transfer_item_seller_copy">விற்பவர் MTA-6, ஒப்பந்தம், DMT ரசீது ஆகியவற்றின் நகல்களை வைத்திருக்கிறார். விற்பனைக்குப் பின் அபராதங்கள் அல்லது விபத்துகளிலிருந்து உங்களைப் பாதுகாப்பவை இவை.</string>
+
+    <string name="transfer_cost">உரிமை மாற்றச் செலவு மதிப்பீடு</string>
+    <string name="transfer_class">வாகன வகை</string>
+    <string name="transfer_class_car">கார் / SUV</string>
+    <string name="transfer_class_dual">இருபயன் (வான், பிக்கப், கேப்)</string>
+    <string name="transfer_class_bike">மோட்டார் சைக்கிள்</string>
+    <string name="transfer_class_tuk">மூன்று சக்கர வாகனம்</string>
+    <string name="transfer_price">விற்பனை விலை (ரூ.)</string>
+    <string name="transfer_stamp">விற்பனை மதிப்பின் முத்திரைத் தீர்வை, வசூலிக்கப்பட்டால் (%)</string>
+    <string name="transfer_extras">பிற செலவுகள்: DMT பதிவு, வழக்கறிஞர், பரிசோதனை (ரூ.)</string>
+    <string name="transfer_fee">DMT மாற்றக் கட்டணம் (தோராயம்)</string>
+    <string name="transfer_stamp_line">முத்திரைத் தீர்வை</string>
+    <string name="transfer_extras_line">பிற</string>
+    <string name="transfer_cost_note">தோராயமானது மட்டுமே. தற்போதைய கட்டணங்களை DMT-யிடம் சரிபார்க்கவும். தாமத மாற்ற அபராதங்கள் சேர்க்கப்படவில்லை.</string>
+
+    <string name="transfer_deadline">உங்கள் மாற்றக் காலக்கெடு</string>
+    <string name="transfer_submit_by">மாற்றத்தை DMT-யிடம் சமர்ப்பிக்க வேண்டிய தேதி</string>
+    <string name="transfer_strict_yes">இது கடுமையான அமலாக்கத்திற்குள் (%1$s முதல்) வரும்.</string>
+    <string name="transfer_strict_no">14 நாள் விதி ஏற்கனவே பொருந்தும். கடுமையான அமலாக்கம் %1$s முதல் தொடங்கும்.</string>
+    <string name="transfer_sale_date">விற்பனை தேதி</string>
+    <string name="transfer_date_hint">YYYY-MM-DD</string>
+    <string name="transfer_date_invalid">தேதியை YYYY-MM-DD வடிவில் உள்ளிடவும்.</string>
+    <string name="transfer_days_left">%1$d நாட்கள் உள்ளன</string>
+    <string name="transfer_due_today">இன்று முடிவடைகிறது</string>
+    <string name="transfer_overdue">%1$d நாட்கள் தாமதம்</string>
+
+    <string name="transfer_agreement">விற்பனை ஒப்பந்தம்</string>
+    <string name="transfer_agreement_body">உங்களுக்குத் தெரிந்ததை நிரப்புங்கள். காலியான புலங்கள் கையால் நிரப்பக் கோடுகளாகக் காட்டப்படும். நீங்கள் உள்ளிடுவது உங்கள் சாதனத்தை விட்டு வெளியேறாது.</string>
+    <string name="transfer_copy">ஒப்பந்தத்தை நகலெடு</string>
+    <string name="transfer_copied">ஒப்பந்தம் நகலெடுக்கப்பட்டது</string>
+    <string name="transfer_share">ஒப்பந்தத்தைப் பகிர்</string>
+    <string name="transfer_share_chooser">விற்பனை ஒப்பந்தத்தைப் பகிர்</string>
+    <string name="transfer_legal">இது ஒரு பொதுவான வார்ப்புரு, சட்ட ஆலோசனை அல்ல. கடனுடன் அல்லது அதிக மதிப்புள்ள வாகனங்களுக்கு வழக்கறிஞரிடம் சரிபார்க்கவும்.</string>
+
+    <string name="transfer_f_seller_name">விற்பவரின் முழுப் பெயர்</string>
+    <string name="transfer_f_seller_nic">விற்பவரின் தேசிய அடையாள அட்டை எண்</string>
+    <string name="transfer_f_seller_address">விற்பவரின் முகவரி</string>
+    <string name="transfer_f_buyer_name">வாங்குபவரின் முழுப் பெயர்</string>
+    <string name="transfer_f_buyer_nic">வாங்குபவரின் தேசிய அடையாள அட்டை எண்</string>
+    <string name="transfer_f_buyer_address">வாங்குபவரின் முகவரி</string>
+    <string name="transfer_f_reg_no">பதிவு எண்</string>
+    <string name="transfer_f_make_model">மாடல் மற்றும் வகை</string>
+    <string name="transfer_f_year">உற்பத்தி ஆண்டு</string>
+    <string name="transfer_f_mileage">ஓடிய தூரம் (கி.மீ.)</string>
+    <string name="transfer_f_chassis">சேசி எண்</string>
+    <string name="transfer_f_engine">இன்ஜின் எண்</string>
+    <string name="transfer_f_price">மொத்த விலை (ரூ.)</string>
+    <string name="transfer_f_paid">இன்று செலுத்திய தொகை (ரூ.)</string>
+    <string name="transfer_f_place">இடம்</string>
+
+    <string name="transfer_method_title">மதிப்பீடு எப்படிக் கணக்கிடப்படுகிறது</string>
+    <string name="transfer_method_1">வாகன வகைக்கான DMT செயலாக்கக் கட்டணத்தில் தொடங்குங்கள்.</string>
+    <string name="transfer_method_2">உங்கள் வழக்கறிஞரோ கடன் வழங்குநரோ வசூலித்தால், விற்பனை மதிப்பின் முத்திரைத் தீர்வையைச் சேர்க்கவும்.</string>
+    <string name="transfer_method_3">நீங்கள் உள்ளிடும் கூடுதல் செலவுகளைச் சேர்க்கவும்: DMT பதிவு, மதிப்பீடு, வழக்கறிஞர், பரிசோதனை.</string>
+    <string name="transfer_method_note">தோராயமானது மட்டுமே. தாமத மாற்ற அபராதங்களும் கடன் வழங்குநர் கட்டணங்களும் சேர்க்கப்படவில்லை.</string>
+
+    <string name="transfer_faq">அடிக்கடி கேட்கப்படும் கேள்விகள்</string>
+    <string name="transfer_faq_q1">உரிமையை மாற்ற எவ்வளவு காலம் உள்ளது?</string>
+    <string name="transfer_faq_a1">DMT விதி விற்பனை தேதியிலிருந்து 14 நாட்கள். மேலே உள்ள காலக்கெடு உங்கள் விற்பனை தேதியுடன் 14 நாட்களைச் சேர்க்கிறது; 2026 டிசம்பர் 1 முதல் இந்த விதி கடுமையாக அமல்படுத்தப்படும் என DMT கூறுகிறது.</string>
+    <string name="transfer_faq_q2">மாற்றத்திற்கு எவ்வளவு செலவாகும்?</string>
+    <string name="transfer_faq_a2">கார் அல்லது இருபயன் வாகனத்திற்கு DMT செயலாக்கக் கட்டணம் சுமார் ரூ. 6,500; மோட்டார் சைக்கிளுக்கு ரூ. 1,500; மூன்று சக்கர வாகனத்திற்கு ரூ. 2,000. முத்திரைத் தீர்வை, மதிப்பீடு, வழக்கறிஞர் அல்லது பரிசோதனை ஆகியவை கூடுதல்; அவை உங்கள் ஒப்பந்தத்தைப் பொறுத்தது.</string>
+    <string name="transfer_faq_q3">“திறந்த ஆவணங்கள்” என்றால் என்ன, அவற்றை ஏன் தவிர்க்க வேண்டும்?</string>
+    <string name="transfer_faq_a3">கையொப்பமிட்டு தேதியிடப்படாத மாற்றப் படிவங்களே திறந்த ஆவணங்கள். காலியான அல்லது தேதியிடப்படாத ஆவணங்களில் ஒருபோதும் கையொப்பமிடவோ ஏற்கவோ வேண்டாம்: மாற்றம் பதிவாகும் வரை விற்பவரே பதிவு உரிமையாளராக இருப்பார், அபராதங்கள் மற்றும் விபத்துகளுக்குப் பொறுப்பாகவும் இருக்கலாம்.</string>
+    <string name="transfer_faq_q4">விற்பனை நாளில் வாகனத்துக்கான பொறுப்பு யாருக்கு?</string>
+    <string name="transfer_faq_a4">விற்பனை ஒப்பந்தத்தில் எழுதப்பட்ட ஒப்படைப்பு நேரத்திலிருந்து அபராதங்கள், விபத்துகள், வரிகள் உட்பட அனைத்துக்கும் வாங்குபவரே பொறுப்பு. அதற்கு முந்தைய காலத்திற்கு விற்பவரே பொறுப்பு.</string>
+    <string name="transfer_faq_q5">விற்பவர் இல்லாமல் மாற்றம் செய்ய முடியுமா?</string>
+    <string name="transfer_faq_a5">முடியாது. இரு தரப்பினரும் MTA-6 மற்றும் விற்பனை ஒப்பந்தத்தில் கையொப்பமிட வேண்டும்; அசல் CR-உம் விற்பவரின் தேசிய அடையாள அட்டை நகலும் வாங்குபவருக்குச் செல்லும். லீசிங் நிறுவனமோ வங்கியோ முழு உரிமையாளராக இருந்தால், முதலில் அவர்களின் எழுத்துப்பூர்வ விடுதலை தேவை.</string>
+
+    <string name="transfer_p_intro">இந்த ஒப்பந்தம் %1$s இல் %2$s அன்று பின்வரும் தரப்பினருக்கு இடையே செய்யப்பட்டது:</string>
+    <string name="transfer_p_seller">விற்பவர்: %1$s, தே.அ.அ. %2$s, %3$s இல் வசிப்பவர்; மற்றும்</string>
+    <string name="transfer_p_buyer">வாங்குபவர்: %1$s, தே.அ.அ. %2$s, %3$s இல் வசிப்பவர்.</string>
+    <string name="transfer_p_vehicle">1. வாகனம். பதிவு எண் %1$s, %2$s, உற்பத்தி ஆண்டு %3$s, சேசி எண் %4$s, இன்ஜின் எண் %5$s, ஒப்படைப்பின் போது ஓடிய தூரம் %6$s கி.மீ. கொண்ட மோட்டார் வாகனத்தை (“வாகனம்”) விற்பவர் விற்கிறார், வாங்குபவர் வாங்குகிறார்.</string>
+    <string name="transfer_p_price">2. விலை. மொத்த விலை ரூ. %1$s. வாங்குபவர் இன்று ரூ. %2$s செலுத்தியுள்ளார்; அதைப் பெற்றதை விற்பவர் உறுதி செய்கிறார். மீதத் தொகை பின்வருமாறு செலுத்தப்பட வேண்டும்: %3$s.</string>
+    <string name="transfer_p_title">3. உரிமை. தாம் பதிவு உரிமையாளர் என்றும், பின்வருவன தவிர வாகனத்தில் லீசிங், வாடகை வாங்கல், அடகு அல்லது வேறு கோரிக்கை எதுவும் இல்லை என்றும்: %1$s, சேசி மற்றும் இன்ஜின் எண்கள் பதிவுச் சான்றிதழுடன் (CR) பொருந்துகின்றன என்றும் விற்பவர் உறுதி செய்கிறார்.</string>
+    <string name="transfer_p_documents">4. ஆவணங்கள். பணம் செலுத்தியதும் விற்பவர் அசல் CR, முறையாகக் கையொப்பமிடப்பட்ட மாற்று விண்ணப்பம் (MTA-6), விற்பவரின் தேசிய அடையாள அட்டை நகல், செல்லுபடியான வரி உரிமம், புகை உமிழ்வு சோதனைச் சான்றிதழ், அனைத்து சாவிகளும், கிடைக்கும் சேவைப் பதிவுகளையும் ஒப்படைக்கிறார்.</string>
+    <string name="transfer_p_transfer">5. மாற்றம். இந்த ஒப்பந்தத்திலிருந்து %1$d நாட்களுக்குள் தரப்பினர் உரிமை மாற்றத்தை மோட்டார் வாகனத் திணைக்களத்தில் சமர்ப்பிப்பார்கள்%2$s. கையொப்பமிட்டு தேதியிடப்படாத மாற்ற ஆவணங்களை (“திறந்த ஆவணங்கள்”) விற்பவர் ஒப்படைக்க மாட்டார்.</string>
+    <string name="transfer_p_liability">6. பொறுப்பு. ஒப்படைப்பு நாள் மற்றும் நேரத்திலிருந்து (%1$s மணி) அபராதங்கள், விபத்துகள், வரிகள் உட்பட வாகனத்துக்கான பொறுப்பு வாங்குபவருக்கு உரியது. அதற்கு முந்தைய எதற்கும் விற்பவரே பொறுப்பு.</string>
+    <string name="transfer_p_condition">7. நிலை. வாகனத்தைப் பார்வையிட்ட வாங்குபவர், கீழே வெளிப்படுத்தப்பட்ட குறைகளைத் தவிர, அதை தற்போதைய நிலையில் ஏற்கிறார்: %1$s.</string>
+    <string name="transfer_p_on_or_before">, அதாவது %1$s அன்று அல்லது அதற்கு முன்</string>
+</resources>

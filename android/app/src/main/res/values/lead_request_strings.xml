@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Partner lead requests (/finance, /inspection, /insurance) -->
+    <string name="lead_eyebrow">Request</string>
+
+    <string name="lead_finance_title">Get a leasing</string>
+    <string name="lead_finance_accent">quote.</string>
+    <string name="lead_finance_blurb">Tell us what you want to finance. A leasing partner calls you back with a quote, usually within one working day.</string>
+    <string name="lead_finance_partner">Leasing / finance partner</string>
+    <string name="lead_finance_cta">Request leasing quote</string>
+
+    <string name="lead_inspection_title">Book a pre-purchase</string>
+    <string name="lead_inspection_accent">inspection.</string>
+    <string name="lead_inspection_blurb">An independent inspector checks the vehicle before you pay. Typical cost is about LKR 7,000–9,500, paid to the inspector.</string>
+    <string name="lead_inspection_partner">Inspection partner</string>
+    <string name="lead_inspection_cta">Request inspection</string>
+
+    <string name="lead_insurance_title">Get an insurance</string>
+    <string name="lead_insurance_accent">quote.</string>
+    <string name="lead_insurance_blurb">Your request goes to a licensed insurance broker (registered with the IRCSL), who will contact you with quotes.</string>
+    <string name="lead_insurance_partner">Licensed insurance broker</string>
+    <string name="lead_insurance_cta">Request insurance quote</string>
+
+    <string name="lead_form_eyebrow">Form</string>
+    <string name="lead_form_title">Your request</string>
+    <string name="lead_form_description">We only ask for what the partner needs.</string>
+    <string name="lead_name">Your name</string>
+    <string name="lead_phone">Phone</string>
+    <string name="lead_phone_hint">077 123 4567</string>
+    <string name="lead_email">Email</string>
+    <string name="lead_district">District</string>
+    <string name="lead_district_hint">Colombo</string>
+    <string name="lead_vehicle">Vehicle</string>
+    <string name="lead_vehicle_hint">e.g. Toyota Aqua 2015</string>
+    <string name="lead_budget">Vehicle price / budget (LKR)</string>
+    <string name="lead_value">Vehicle value (LKR)</string>
+    <string name="lead_down">Down payment (LKR)</string>
+    <string name="lead_date">Preferred date</string>
+    <string name="lead_date_hint">Choose a date</string>
+    <string name="lead_notes">Anything else?</string>
+    <string name="lead_with_optional">%1$s (optional)</string>
+
+    <string name="lead_partners_loading">loading…</string>
+    <string name="lead_partners_none">we\'ll match you with a partner and tell you who before they call</string>
+    <string name="lead_partners_failed">We couldn\'t load the partner list.</string>
+    <string name="lead_partners_retry">Try again</string>
+    <string name="lead_consent_summary">We store your name, phone number and the details above, and share them only with the partner named here.</string>
+    <string name="lead_consent_record">Consent you are agreeing to (stored in English):</string>
+    <string name="lead_privacy">Privacy Policy</string>
+
+    <string name="lead_err_name">Please enter your name.</string>
+    <string name="lead_err_phone">Please enter a valid Sri Lankan phone number, e.g. 077 123 4567.</string>
+    <string name="lead_err_consent">Please tick the consent box so we can pass your request on.</string>
+    <string name="lead_err_offline">We couldn\'t reach the server. Check your connection and try again.</string>
+    <string name="lead_err_rate">Too many requests. Please wait a few minutes and try again.</string>
+    <string name="lead_err_unavailable">This service isn\'t accepting requests right now. Please try again later.</string>
+    <string name="lead_err_partners_changed">The available partners changed. Check who sees your request and send it again.</string>
+    <string name="lead_err_invalid">The server didn\'t accept some details. Check your phone number and email and try again.</string>
+    <string name="lead_err_send">Couldn\'t send your request. Please try again.</string>
+
+    <string name="lead_sent_title">Request sent</string>
+    <string name="lead_reference">Reference</string>
+    <string name="lead_receipt_to">Sent to</string>
+    <string name="lead_receipt_to_none">The partner named on this form</string>
+    <string name="lead_receipt_body">The partner will contact you directly. Keep this reference if you need to follow up.</string>
+    <string name="lead_again">Send another request</string>
+
+    <string name="lead_next_title">What happens next</string>
+    <string name="lead_next_1">You send the short form. It only asks for what the partner needs.</string>
+    <string name="lead_next_2">We pass it on to the partner named on the form, and nobody else.</string>
+    <string name="lead_next_3">The partner contacts you directly with a quote. You decide whether to go ahead.</string>
+
+    <string name="lead_faq_title">Good to know</string>
+    <string name="lead_faq_finance_q1">Does MotorMila lend money?</string>
+    <string name="lead_faq_finance_a1">No. We pass your request to a leasing or finance company, which makes its own credit decision and sets its own rate.</string>
+    <string name="lead_faq_finance_q2">Who sees my details?</string>
+    <string name="lead_faq_finance_a2">Only the partner named on the form. We never sell your details or use them for unrelated marketing.</string>
+    <string name="lead_faq_finance_q3">What does it cost me?</string>
+    <string name="lead_faq_finance_a3">Nothing. Partners may pay MotorMila a referral fee. That doesn\'t change your rate.</string>
+
+    <string name="lead_faq_inspection_q1">Who does the inspection?</string>
+    <string name="lead_faq_inspection_a1">An independent inspection company. They agree the time, price and location with you directly.</string>
+    <string name="lead_faq_inspection_q2">What\'s checked?</string>
+    <string name="lead_faq_inspection_a2">It depends on the package, but usually body and paint, engine diagnostics, hybrid battery health (for hybrids), underbody and a test drive.</string>
+    <string name="lead_faq_inspection_q3">Does MotorMila get paid?</string>
+    <string name="lead_faq_inspection_a3">The inspector may pay us a small booking commission. You pay the inspector\'s normal price.</string>
+
+    <string name="lead_faq_insurance_q1">Is MotorMila an insurer or broker?</string>
+    <string name="lead_faq_insurance_a1">No. We pass your request to a broker registered with the Insurance Regulatory Commission of Sri Lanka (IRCSL), who gives you quotes and advice.</string>
+    <string name="lead_faq_insurance_q2">Who sees my details?</string>
+    <string name="lead_faq_insurance_a2">Only the broker named on the form.</string>
+    <string name="lead_faq_insurance_q3">Does it cost me anything?</string>
+    <string name="lead_faq_insurance_a3">No. The broker may pay MotorMila a marketing fee for the introduction.</string>
+
+    <string name="lead_changed_mind">Changed your mind? Email your phone number to us and we will delete your request:</string>
+</resources>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Safe-Transfer Kit (/safe-transfer) -->
+    <string name="transfer_title">Safe-Transfer Kit</string>
+    <string name="transfer_lead">Transfer ownership</string>
+    <string name="transfer_accent">safely.</string>
+    <string name="transfer_body">A step-by-step checklist, your 14-day deadline, a cost estimate and a sale agreement you can print. For buyers and sellers of used vehicles in Sri Lanka.</string>
+    <string name="transfer_toc">On this page</string>
+    <string name="transfer_notice">From 1 December 2026 the Department of Motor Traffic says it will strictly enforce the rule that ownership transfers are submitted within 14 days of sale. Until the transfer is registered, the seller can be held liable for the vehicle. Rules and fees can change, so check with the DMT before you rely on any figure here.</string>
+
+    <string name="transfer_checklist">Transfer checklist</string>
+    <string name="transfer_progress">%1$d of %2$d checked</string>
+    <string name="transfer_progress_title">Checklist progress</string>
+    <string name="transfer_phase_before">Before any money changes hands</string>
+    <string name="transfer_phase_day">On the day of sale</string>
+    <string name="transfer_phase_after">Within %1$d days</string>
+
+    <string name="transfer_item_cr_name">The name on the Certificate of Registration (CR) matches the seller\'s NIC.</string>
+    <string name="transfer_item_dmt_record">DMT online record checked: registered owner, absolute owner (lease or loan) and engine number match the CR.</string>
+    <string name="transfer_item_numbers">Chassis and engine numbers on the car match the CR (check the stamped plates yourself).</string>
+    <string name="transfer_item_finance_release">If a leasing company or bank is the absolute owner: you have their written release or settlement letter.</string>
+    <string name="transfer_item_customs">Imported car: Customs vehicle check shows it was cleared legally.</string>
+    <string name="transfer_item_licence">Revenue licence and emission test certificate are current.</string>
+    <string name="transfer_item_inspection">Independent mechanic inspection or test drive done. Mileage looks consistent with service records.</string>
+    <string name="transfer_item_mta6">Transfer application (MTA-6) filled in and signed by both seller and buyer, and dated.</string>
+    <string name="transfer_item_nic_copies">Copies of both NICs, plus the original CR, handed over.</string>
+    <string name="transfer_item_agreement">Sale agreement signed by both parties and two witnesses. Each keeps a copy.</string>
+    <string name="transfer_item_payment">Payment by bank transfer or bank draft, with a receipt. Avoid large cash payments.</string>
+    <string name="transfer_item_handover">All keys, the service book and the handover time are written down.</string>
+    <string name="transfer_item_no_open">No “open papers”: never sign undated or blank transfer forms.</string>
+    <string name="transfer_item_submit">Transfer submitted to the Department of Motor Traffic (head office or a district office). The submission receipt is kept.</string>
+    <string name="transfer_item_insurance">Insurance moved to the new owner\'s name.</string>
+    <string name="transfer_item_seller_copy">Seller keeps copies of the MTA-6, agreement and DMT receipt. These protect you from fines or accidents after the sale.</string>
+
+    <string name="transfer_cost">Transfer cost estimate</string>
+    <string name="transfer_class">Vehicle type</string>
+    <string name="transfer_class_car">Car / SUV</string>
+    <string name="transfer_class_dual">Dual purpose (van, pickup, cab)</string>
+    <string name="transfer_class_bike">Motorcycle</string>
+    <string name="transfer_class_tuk">Three-wheeler</string>
+    <string name="transfer_price">Sale price (LKR)</string>
+    <string name="transfer_stamp">Stamp duty on sale value, if charged (%)</string>
+    <string name="transfer_extras">Other costs: DMT record, lawyer, inspection (LKR)</string>
+    <string name="transfer_fee">DMT transfer fee (indicative)</string>
+    <string name="transfer_stamp_line">Stamp duty</string>
+    <string name="transfer_extras_line">Other</string>
+    <string name="transfer_cost_note">Indicative only. Check current fees with the DMT. Late-transfer penalties aren\'t included.</string>
+
+    <string name="transfer_deadline">Your transfer deadline</string>
+    <string name="transfer_submit_by">Submit the transfer to the DMT by</string>
+    <string name="transfer_strict_yes">This falls within strict enforcement (from %1$s).</string>
+    <string name="transfer_strict_no">The 14-day rule already applies. Strict enforcement starts %1$s.</string>
+    <string name="transfer_sale_date">Date of sale</string>
+    <string name="transfer_date_hint">YYYY-MM-DD</string>
+    <string name="transfer_date_invalid">Enter the date as YYYY-MM-DD.</string>
+    <string name="transfer_days_left">%1$d days left</string>
+    <string name="transfer_due_today">Due today</string>
+    <string name="transfer_overdue">%1$d days overdue</string>
+
+    <string name="transfer_agreement">Sale agreement</string>
+    <string name="transfer_agreement_body">Fill in what you know. Blank fields print as lines to complete by hand. Nothing you type leaves your device.</string>
+    <string name="transfer_copy">Copy agreement</string>
+    <string name="transfer_copied">Agreement copied</string>
+    <string name="transfer_share">Share agreement</string>
+    <string name="transfer_share_chooser">Share sale agreement</string>
+    <string name="transfer_legal">This is a general template, not legal advice. For financed or high-value vehicles, ask a lawyer to review it.</string>
+
+    <string name="transfer_f_seller_name">Seller full name</string>
+    <string name="transfer_f_seller_nic">Seller NIC</string>
+    <string name="transfer_f_seller_address">Seller address</string>
+    <string name="transfer_f_buyer_name">Buyer full name</string>
+    <string name="transfer_f_buyer_nic">Buyer NIC</string>
+    <string name="transfer_f_buyer_address">Buyer address</string>
+    <string name="transfer_f_reg_no">Registration number</string>
+    <string name="transfer_f_make_model">Make and model</string>
+    <string name="transfer_f_year">Year of manufacture</string>
+    <string name="transfer_f_mileage">Odometer (km)</string>
+    <string name="transfer_f_chassis">Chassis number</string>
+    <string name="transfer_f_engine">Engine number</string>
+    <string name="transfer_f_price">Total price (LKR)</string>
+    <string name="transfer_f_paid">Amount paid today (LKR)</string>
+    <string name="transfer_f_place">Place</string>
+
+    <string name="transfer_method_title">How the estimate is built</string>
+    <string name="transfer_method_1">Start from the DMT processing fee for the vehicle class.</string>
+    <string name="transfer_method_2">Add stamp duty on the sale value, if your lawyer or lender applies one.</string>
+    <string name="transfer_method_3">Add the extras you enter: DMT record, valuation, lawyer, inspection.</string>
+    <string name="transfer_method_note">Indicative only. Late-transfer penalties and any lender charges are not included.</string>
+
+    <string name="transfer_faq">Questions people ask</string>
+    <string name="transfer_faq_q1">How long do I have to transfer ownership?</string>
+    <string name="transfer_faq_a1">The DMT rule is 14 days from the date of sale. The deadline above adds 14 days to your sale date, and from 1 December 2026 the DMT says it will strictly enforce the rule.</string>
+    <string name="transfer_faq_q2">What does the transfer cost?</string>
+    <string name="transfer_faq_a2">The DMT processing fee is about Rs 6,500 for a car or dual-purpose vehicle, Rs 1,500 for a motorcycle and Rs 2,000 for a three-wheeler. Stamp duty, a valuation, a lawyer or an inspection are extra and depend on your deal.</string>
+    <string name="transfer_faq_q3">What are open papers, and why avoid them?</string>
+    <string name="transfer_faq_a3">Open papers are transfer forms signed but left undated. Never sign or accept blank or undated papers: the seller stays the registered owner, and can be held liable for fines and accidents until the transfer is registered.</string>
+    <string name="transfer_faq_q4">Who is responsible for the vehicle on the day of sale?</string>
+    <string name="transfer_faq_a4">From the handover time written into the sale agreement the buyer is responsible, including fines, accidents and taxes. Before that time the seller is.</string>
+    <string name="transfer_faq_q5">Can the transfer be done without the seller?</string>
+    <string name="transfer_faq_a5">No. Both parties sign the MTA-6 and the sale agreement, and the original CR with a copy of the seller\'s NIC goes to the buyer. If a lease company or bank is the absolute owner, their written release comes first.</string>
+
+    <string name="transfer_p_intro">This agreement is made at %1$s on %2$s between:</string>
+    <string name="transfer_p_seller">SELLER: %1$s, NIC %2$s, of %3$s; and</string>
+    <string name="transfer_p_buyer">BUYER: %1$s, NIC %2$s, of %3$s.</string>
+    <string name="transfer_p_vehicle">1. VEHICLE. The Seller sells and the Buyer buys the motor vehicle bearing registration number %1$s, %2$s, year of manufacture %3$s, chassis number %4$s, engine number %5$s, odometer reading %6$s km at handover (the “Vehicle”).</string>
+    <string name="transfer_p_price">2. PRICE. The total price is LKR %1$s. The Buyer has paid LKR %2$s today, and the Seller acknowledges receipt. Any balance is payable as follows: %3$s.</string>
+    <string name="transfer_p_title">3. TITLE. The Seller confirms they are the registered owner, that the Vehicle is free of any lease, hire-purchase, mortgage or other claim except: %1$s, and that the chassis and engine numbers match the Certificate of Registration (CR).</string>
+    <string name="transfer_p_documents">4. DOCUMENTS. On payment the Seller hands over the original CR, a duly signed transfer application (MTA-6), a copy of the Seller\'s NIC, the current revenue licence, the emission test certificate, all keys and the service records available.</string>
+    <string name="transfer_p_transfer">5. TRANSFER. The parties will submit the ownership transfer to the Department of Motor Traffic within %1$d days of this agreement%2$s. The Seller will not hand over signed but undated transfer papers (“open papers”).</string>
+    <string name="transfer_p_liability">6. LIABILITY. From the date and time of handover (%1$s hrs) the Buyer is responsible for the Vehicle, including fines, accidents and taxes. The Seller remains responsible for anything before that time.</string>
+    <string name="transfer_p_condition">7. CONDITION. The Buyer has inspected the Vehicle and accepts it in its present condition, except for the following disclosed defects: %1$s.</string>
+    <string name="transfer_p_on_or_before">, that is on or before %1$s</string>
+</resources>

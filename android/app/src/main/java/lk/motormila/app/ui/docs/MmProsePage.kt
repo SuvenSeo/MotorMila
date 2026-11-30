@@ -253,7 +253,7 @@ internal fun mmBoldMarkup(text: String): AnnotatedString {
             append(text.substring(cursor, match.range.first))
             pushStyle(accent)
             append(match.groupValues[1])
-            popStyle()
+            pop()
             cursor = match.range.last + 1
         }
         append(text.substring(cursor))

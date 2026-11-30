@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Affordability tool (/afford) -->
+    <string name="afford_title">අයවැය සෙවුම</string>
+    <string name="afford_lead">මට දරාගත හැක්කේ</string>
+    <string name="afford_accent">කුමන මිලද?</string>
+    <string name="afford_body">ඔබ අතේ ඇති මුදල සහ මාසිකව ගෙවිය හැකි මුදල ඇතුළත් කරන්න. අපි CBSL ණය-වටිනාකම් සීමා, ලීසිං පොලී අනුපාතය සහ හිමිකම් පැවරීමේ වියදම් යොදා, ගැළපෙන වාහන පෙන්වමු.</string>
+    <string name="afford_budget_title">ඔබේ අයවැය</string>
+    <string name="afford_cash">අද අතේ ඇති මුදල</string>
+    <string name="afford_cash_hint">%1$sක් ඇත</string>
+    <string name="afford_monthly_budget">මාසිකව ගෙවිය හැකි වාරිකය</string>
+    <string name="afford_monthly_hint">මුදල් පමණක් ගෙවා මිලදී ගැනීමට 0 ඇතුළත් කරන්න.</string>
+    <string name="afford_assumptions_title">උපකල්පන</string>
+    <string name="afford_assumptions_body">ඔබේ ණය දෙන්නාට ගැළපෙන පරිදි මේවා වෙනස් කරන්න.</string>
+    <string name="afford_reset">පෙරනිමි අගයන්ට යළි සකසන්න</string>
+    <string name="afford_ltv_reg">උපරිම මූල්‍යකරණය, ලියාපදිංචි (%)</string>
+    <string name="afford_ltv_unreg">උපරිම මූල්‍යකරණය, ලියාපදිංචි නොවූ (%)</string>
+    <string name="afford_rate">පොලී අනුපාතය (වාර්ෂික, අඩුවන ශේෂය මත)</string>
+    <string name="afford_term">කාලය</string>
+    <string name="afford_years">වසර</string>
+    <string name="afford_stamp">තීරු බදු + ණය දෙන්නාගේ ගාස්තු (ණයෙන් %)</string>
+    <string name="afford_transfer">හිමිකම් පැවරීමේ ගාස්තුව</string>
+    <string name="afford_insurance">අවශ්‍ය මුදලට පළමු වසරේ සම්පූර්ණ රක්ෂණය ඇතුළත් කරන්න (මිලෙන් 1.2%ක් පමණ, රු. 80,000–250,000)</string>
+    <string name="afford_disclaimer" formatted="false">මේවා ඇස්තමේන්තුගත සැලසුම් අගයන් පමණක් වන අතර ණය යෝජනාවක් නොවේ. මූල්‍යකරණ සීමා CBSL 2026 අංක 01 දරන නියෝග (2026 මැයි 25 සිට බලපෑම) අනුගමනය කරයි: ලියාපදිංචි නොකළ හෝ වසරකට අඩු මෝටර් රථ සඳහා 40%, වසරකට වැඩි කාලයක් ලියාපදිංචි මෝටර් රථ සහ වාණිජ වාහන සඳහා 60%. පොලී අනුපාත, ගාස්තු සහ සුදුසුකම් එක් එක් ණය දෙන්නා තීරණය කරයි. ගිවිස ගැනීමට පෙර ඔබේ බැංකුව හෝ ලීසිං සමාගම සමඟ තහවුරු කරගන්න.</string>
+    <string name="afford_results">ප්‍රතිඵල</string>
+    <string name="afford_registered">ලියාපදිංචි භාවිත මෝටර් රථය</string>
+    <string name="afford_registered_sub">වසරකට වැඩි කාලයකට පෙර පළමුව ලියාපදිංචි: %1$d%% දක්වා මූල්‍යකරණය</string>
+    <string name="afford_unregistered">ලියාපදිංචි නොකළ / ප්‍රතිසංස්කරණය කළ</string>
+    <string name="afford_unregistered_sub">අලුත්, ප්‍රතිසංස්කරණය කළ හෝ වසරකට අඩු: %1$d%% දක්වා මූල්‍යකරණය</string>
+    <string name="afford_limit_monthly">මෙහි සීමාව ඔබේ මාසික අයවැයයි.</string>
+    <string name="afford_limit_ltv">මෙහි සීමාව ණය සීමාව (LTV) සහ ඔබේ මුදලයි.</string>
+    <string name="afford_limit_cash">මෙහි සීමාව ඔබේ මුදලයි.</string>
+    <string name="afford_max_price">ගැළපෙන ඉහළම ඉල්ලන මිල</string>
+    <string name="afford_nothing_fits">තවම කිසිවක් ගැළපෙන්නේ නැත. මුදලක් හෝ මාසික අයවැයක් එකතු කරන්න.</string>
+    <string name="afford_no_answer">—</string>
+    <string name="afford_down">මුල් ගෙවීම</string>
+    <string name="afford_upfront">මුල් වියදම්</string>
+    <string name="afford_loan_line">ණය / ලීසිං</string>
+    <string name="afford_monthly_line">මාසිකව</string>
+    <string name="afford_rail_eyebrow">ගැළපෙන වාහන</string>
+    <string name="afford_rail_loading">%1$s දක්වා වාහන සොයමින්…</string>
+    <string name="afford_rail_title">%2$s දක්වා වාහන %1$dක්</string>
+    <string name="afford_rail_none">මේ මිලට හෝ ඊට අඩුවෙන් දැන් දැන්වීම් නැත.</string>
+    <string name="afford_rail_label">ඔබේ අයවැයට ගැළපෙන වාහන</string>
+    <string name="afford_cd">%1$s, %2$s</string>
+    <string name="afford_method_title">උපරිම මිල ගණනය කළ ආකාරය</string>
+    <string name="afford_method_1">අද ඔබ අතේ ඇති මුදල සහ මාසිකව ගෙවිය හැකි වාරිකයෙන් ආරම්භ කරන්න.</string>
+    <string name="afford_method_2">ඔබේ පොලී අනුපාතය සහ කාලය යොදා ලීසිං සූත්‍රය ප්‍රතිලෝම කර, එම වාරිකයට ගැළපෙන විශාලතම ණය සොයන්න.</string>
+    <string name="afford_method_3" formatted="false">එම ණය CBSL ණය-වටිනාකම් සීමාවට සීමා කරන්න: ලියාපදිංචි මෝටර් රථයකට 60%, ලියාපදිංචි නොකළ එකකට 40%.</string>
+    <string name="afford_method_4">ණය මත තීරු බදු, හිමිකම් පැවරීමේ ගාස්තුව සහ ඔබ තෝරාගත් නම් පළමු වසරේ රක්ෂණය පළමු දිනයේ අවශ්‍ය මුදලට එකතු කරන්න.</string>
+    <string name="afford_method_5">ණය සහ පළමු දිනයේ වියදම් ඔබේ මුදලට ගැළපෙන ඉහළම මිල ගෙන, ළඟම රු. 10,000ට පහළට වටකරන්න.</string>
+    <string name="afford_method_note">පොලී අනුපාත, ගාස්තු සහ සීමා වෙනස් කළ හැකි සැලසුම් උපකල්පනයි; සැබෑ වාරිකය ණය දෙන්නාගේ උපුටනය තීරණය කරයි.</string>
+</resources>

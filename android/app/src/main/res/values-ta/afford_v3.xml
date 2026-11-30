@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Affordability tool (/afford) -->
+    <string name="afford_title">வரவு செலவுத் தேடல்</string>
+    <string name="afford_lead">நான் கொடுக்க முடிகிற</string>
+    <string name="afford_accent">விலை எவ்வளவு?</string>
+    <string name="afford_body">உங்களிடம் இருக்கும் பணத்தையும் மாதம் செலுத்தக்கூடிய தொகையையும் உள்ளிடுங்கள். CBSL கடன்-மதிப்பு வரம்புகள், லீசிங் வட்டி விகிதம், உரிமை மாற்றச் செலவுகள் ஆகியவற்றைப் பயன்படுத்தி, பொருந்தும் கார்களைக் காட்டுகிறோம்.</string>
+    <string name="afford_budget_title">உங்கள் பட்ஜெட்</string>
+    <string name="afford_cash">இன்று கையில் உள்ள பணம்</string>
+    <string name="afford_cash_hint">%1$s உள்ளது</string>
+    <string name="afford_monthly_budget">மாதம் செலுத்தக்கூடிய தவணை</string>
+    <string name="afford_monthly_hint">பணத்தால் மட்டும் வாங்க 0 உள்ளிடுங்கள்.</string>
+    <string name="afford_assumptions_title">அனுமானங்கள்</string>
+    <string name="afford_assumptions_body">உங்கள் கடன் வழங்குநருக்கு ஏற்ப இவற்றை மாற்றுங்கள்.</string>
+    <string name="afford_reset">இயல்புநிலை மதிப்புகளுக்குத் திரும்பு</string>
+    <string name="afford_ltv_reg">அதிகபட்ச கடன், பதிவுசெய்யப்பட்ட (%)</string>
+    <string name="afford_ltv_unreg">அதிகபட்ச கடன், பதிவுசெய்யப்படாத (%)</string>
+    <string name="afford_rate">வட்டி விகிதம் (ஆண்டுத் தவணை, குறையும் இருப்பு)</string>
+    <string name="afford_term">காலம்</string>
+    <string name="afford_years">ஆண்டுகள்</string>
+    <string name="afford_stamp">முத்திரைத் தீர்வை + கடன் வழங்குநர் கட்டணம் (கடனில் %)</string>
+    <string name="afford_transfer">உரிமை மாற்றக் கட்டணம்</string>
+    <string name="afford_insurance">தேவைப்படும் பணத்தில் முதல் ஆண்டு முழு காப்பீட்டைச் சேர் (விலையில் சுமார் 1.2%, ரூ. 80,000–250,000)</string>
+    <string name="afford_disclaimer" formatted="false">இவை திட்டமிடல் மதிப்பீடுகள் மட்டுமே, கடன் வழங்கல் அல்ல. நிதி வரம்புகள் CBSL 2026 இலக்கம் 01 உத்தரவை (2026 மே 25 முதல்) பின்பற்றுகின்றன: பதிவுசெய்யப்படாத அல்லது ஒரு ஆண்டுக்கும் குறைவான கார்களுக்கு 40%, ஒரு ஆண்டுக்கு மேல் பதிவுசெய்யப்பட்ட கார்கள் மற்றும் வணிக வாகனங்களுக்கு 60%. வட்டி விகிதங்கள், கட்டணங்கள், தகுதி ஆகியவற்றை கடன் வழங்குநரே முடிவு செய்கிறார். முன்னேறும் முன் உங்கள் வங்கி அல்லது லீசிங் நிறுவனத்திடம் சரிபார்க்கவும்.</string>
+    <string name="afford_results">முடிவுகள்</string>
+    <string name="afford_registered">பதிவுசெய்யப்பட்ட பயன்படுத்திய கார்</string>
+    <string name="afford_registered_sub">ஒரு ஆண்டுக்கு முன் முதன்முதலில் பதிவு: %1$d%% வரை கடன்</string>
+    <string name="afford_unregistered">பதிவுசெய்யப்படாத / புனரமைக்கப்பட்ட</string>
+    <string name="afford_unregistered_sub">புதியது, புனரமைக்கப்பட்டது அல்லது ஒரு ஆண்டுக்கும் குறைவானது: %1$d%% வரை கடன்</string>
+    <string name="afford_limit_monthly">இங்கு வரம்பு உங்கள் மாதாந்திர பட்ஜெட்.</string>
+    <string name="afford_limit_ltv">இங்கு வரம்பு கடன் வரம்பு (LTV) மற்றும் உங்கள் பணம்.</string>
+    <string name="afford_limit_cash">இங்கு வரம்பு உங்கள் பணம்.</string>
+    <string name="afford_max_price">பொருந்தும் அதிகபட்ச கேட்கும் விலை</string>
+    <string name="afford_nothing_fits">இன்னும் எதுவும் பொருந்தவில்லை. பணத்தையோ மாதாந்திர பட்ஜெட்டையோ சேர்க்கவும்.</string>
+    <string name="afford_no_answer">—</string>
+    <string name="afford_down">முன்பணம்</string>
+    <string name="afford_upfront">ஆரம்பச் செலவுகள்</string>
+    <string name="afford_loan_line">கடன் / லீசிங்</string>
+    <string name="afford_monthly_line">மாதாந்திரம்</string>
+    <string name="afford_rail_eyebrow">பொருந்தும் கார்கள்</string>
+    <string name="afford_rail_loading">%1$s வரை கார்களைத் தேடுகிறது…</string>
+    <string name="afford_rail_title">%2$s வரை %1$d கார்கள்</string>
+    <string name="afford_rail_none">இந்த விலையில் அல்லது இதற்குக் குறைவாக இப்போது விளம்பரங்கள் இல்லை.</string>
+    <string name="afford_rail_label">உங்கள் பட்ஜெட்டுக்குள் இருக்கும் கார்கள்</string>
+    <string name="afford_cd">%1$s, %2$s</string>
+    <string name="afford_method_title">வரம்பை எப்படிக் கணக்கிட்டோம்</string>
+    <string name="afford_method_1">இன்று கையில் உள்ள பணத்திலும் மாதம் செலுத்தக்கூடிய தவணையிலும் தொடங்குங்கள்.</string>
+    <string name="afford_method_2">உங்கள் வட்டி விகிதம், காலம் ஆகியவற்றில் லீசிங் சூத்திரத்தை மாற்றி, அந்தத் தவணைக்குப் போதுமான பெரிய கடனைக் கண்டறியுங்கள்.</string>
+    <string name="afford_method_3" formatted="false">அந்தக் கடனை CBSL கடன்-மதிப்பு வரம்பில் வைக்கவும்: பதிவுசெய்யப்பட்ட காருக்கு 60%, பதிவுசெய்யப்படாததற்கு 40%.</string>
+    <string name="afford_method_4">கடனுக்கான முத்திரைத் தீர்வை, உரிமை மாற்றக் கட்டணம், நீங்கள் தேர்ந்தெடுத்தால் முதல் ஆண்டு காப்பீடு ஆகியவற்றை முதல் நாள் தேவைப்படும் பணத்துடன் சேர்க்கவும்.</string>
+    <string name="afford_method_5">கடனும் முதல் நாள் செலவுகளும் உங்கள் பணத்துக்குள் அடங்கும் அதிகபட்ச விலையை எடுத்து, அருகிலுள்ள ரூ. 10,000க்குக் கீழே முழுமையாக்குங்கள்.</string>
+    <string name="afford_method_note">வட்டி விகிதங்கள், கட்டணங்கள், வரம்புகள் மாற்றக்கூடிய திட்ட அனுமானங்கள்; உண்மையான தவணையை கடன் வழங்குநரின் மேற்கோளே தீர்மானிக்கிறது.</string>
+</resources>

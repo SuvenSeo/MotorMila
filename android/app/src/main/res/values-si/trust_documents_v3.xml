@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sinhala. Keys and placeholders mirror values/trust_documents_v3.xml. -->
+<resources>
+
+    <!-- How we price -->
+    <string name="hwp_screen_title">අපි මිල ගණන් කරන ආකාරය</string>
+    <string name="hwp_title">අපි ලකුණු කරන්නේ</string>
+    <string name="hwp_title_accent">මිල ගණන්.</string>
+    <string name="hwp_eyebrow">ක්‍රමවේදය</string>
+    <string name="hwp_body">Motormila සාධාරණ මිලක් ගණනය කරන ආකාරය, ගනුදෙනු ලාංඡනවල තේරුම සහ සංඛ්‍යා වැරදීමට හැකි තැන් ගැන සරල භාෂාවෙන් ලියූ සටහන්.</string>
+    <string name="hwp_updated">අවසන් යාවත්කාලීනය: නොවැම්බර් 2026 · මෙහි දක්වා ඇති සීමා ජීවමාන ලකුණු කිරීමේ කේතය අනුගමනය කරයි.</string>
+    <string name="hwp_toc_fmv">“FMV” යන්නෙන් අදහස් වන්නේ</string>
+    <string name="hwp_toc_confidence">විශ්වාස මට්ටම්</string>
+    <string name="hwp_toc_asking">ඉල්ලන මිල ≠ විකුණුම් මිල</string>
+    <string name="hwp_toc_verify">“අසාමාන්‍ය ලෙස අඩු — පළමුව සත්‍යාපනය කරන්න”</string>
+    <string name="hwp_toc_sources">දත්ත පැමිණෙන්නේ කොහෙන්ද</string>
+    <string name="hwp_toc_freshness">කොතරම් නිතර යාවත්කාලීන වේද</string>
+    <string name="hwp_toc_limits">සීමා</string>
+
+    <string name="hwp_fmv_title">මෙහි “FMV” යන්නෙන් අදහස් වන්නේ</string>
+    <string name="hwp_fmv_p1">FMV (සාධාරණ වෙළඳපොළ වටිනාකම) යනු දැන් සමාන වාහන සාමාන්‍යයෙන් ප්‍රචාරණය කරන මිල ගැන අපගේ ඇස්තමේන්තුවයි. එය මිල මාර්ගෝපදේශයකින් නොව, සමාන දැන්වීම්වලින් ගණනය කෙරේ.</string>
+    <string name="hwp_fmv_p2">එක් එක් මෝටර් රථය සඳහා අපි පහත ලක්ෂණ බෙදාගන්නා සමාන දැන්වීම් සොයමු:</string>
+    <string name="hwp_fmv_b1">එකම නිෂ්පාදකයා සහ මාදිලිය</string>
+    <string name="hwp_fmv_b2">නිෂ්පාදන වර්ෂය ±%1$d වසර තුළ</string>
+    <string name="hwp_fmv_b3">සමාන ධාවන දුර — වැඩි ධාවනය ඇස්තමේන්තුව අඩු කරයි, අඩු ධාවනය එය ඉහළ නංවයි (±20% දක්වා පමණි)</string>
+    <string name="hwp_fmv_b4">ලියාපදිංචි තත්ත්වය — නව, ලියාපදිංචි නොකළ (reconditioned) සහ ලියාපදිංචි භාවිත වාහන වෙන වෙනම මිල කෙරේ</string>
+    <string name="hwp_fmv_b5">වෙනසක් හඳුනා ගැනීමට ප්‍රමාණවත් දැන්වීම් ඇති විට දිස්ත්‍රික්කය</string>
+    <string name="hwp_fmv_p3">අපි ආසන්නතම ගැළපුම් %1$d දක්වා භාවිත කරමු. ප්‍රමාණවත් නම් සරල සංඛ්‍යාන ආකෘතියක් සකසමු; අඩු නම් සකසන ලද මධ්‍යස්ථය භාවිත කරමු; ඉතා අඩු නම් ආකෘතියේ සාමාන්‍යය පමණක් පෙන්වා එය කියමු.</string>
+
+    <string name="hwp_method_title">සාමාන්‍ය ඉල්ලන මිලක් ගොඩනංවන ආකාරය</string>
+    <string name="hwp_method_s1">එකම නිෂ්පාදකයා සහ මාදිලිය සඳහා ±%1$d වසර තුළ දැන්වීම් එකතු කරන්න.</string>
+    <string name="hwp_method_s2">එක් එක් දැන්වීමේ මිල එහි ධාවන දුර වෙනසට අනුව සකසන්න; කිසි විටෙක %1$d%% ට වඩා වැඩියෙන් නොවේ.</string>
+    <string name="hwp_method_s3">ආසන්නතම ගැළපුම් %1$d දක්වා සරල ආකෘතියක් සකසන්න, නැතහොත් ප්‍රමාණවත් නොවන විට සකසන ලද මධ්‍යය භාවිත කරන්න.</string>
+    <string name="hwp_method_s4">එම කණ්ඩායමේ මධ්‍යය සාමාන්‍ය ඉල්ලන මිල ලෙසත්, නියැදි ප්‍රමාණයෙන් ලබාගත් විශ්වාස මට්ටමක් සමඟත් වාර්තා කරන්න.</string>
+
+    <string name="hwp_bands_title">ගනුදෙනු ලාංඡනයක් කියවන ආකාරය</string>
+    <string name="hwp_bands_below">වෙළඳපොළට අඩුවෙන්</string>
+    <string name="hwp_bands_below_range">FMV ට වඩා %1$d%% හෝ ඊට වැඩි අඩුවක්</string>
+    <string name="hwp_bands_near">FMV ට ආසන්න</string>
+    <string name="hwp_bands_near_range">%1$d%% අඩුවක් සහ %2$d%% වැඩියක් අතර</string>
+    <string name="hwp_bands_above">වෙළඳපොළට වැඩියෙන්</string>
+    <string name="hwp_bands_above_range">FMV ට වඩා %1$d%% හෝ ඊට වැඩි වැඩියක්</string>
+    <string name="hwp_bands_caption">ගනුදෙනු ලාංඡන ඉල්ලන මිල FMV සමඟ සසඳයි: FMV ට වඩා %1$d%% හෝ ඊට වැඩි අඩුවක් “වෙළඳපොළට අඩු” ලෙසත්, %2$d%% හෝ ඊට වැඩි වැඩියක් “වෙළඳපොළට වැඩි” ලෙසත්, අතරමැදි ඕනෑම අගයක් “FMV ට ආසන්න” ලෙසත් කියවේ.</string>
+
+    <string name="hwp_conf_title">විශ්වාස මට්ටම්</string>
+    <string name="hwp_conf_intro">සෑම FMV ක් එකක්ම විශ්වාස මට්ටමක් සමඟ එයි, එවිට එයට කොපමණ බරක් දිය යුතුද යන්න ඔබ දැනගනී.</string>
+    <string name="hwp_conf_high">ඉහළ</string>
+    <string name="hwp_conf_high_desc">සමීප ගැළපුම් %1$d+. ඇස්තමේන්තුව සාමාන්‍යයෙන් ස්ථාවරයි.</string>
+    <string name="hwp_conf_medium">මධ්‍යම</string>
+    <string name="hwp_conf_medium_desc">ගැළපුම් %1$d–%2$d. හොඳ මාර්ගෝපදේශයක්, කුඩා වෙනස්කම් ඉතිරි වේ.</string>
+    <string name="hwp_conf_low">අඩු</string>
+    <string name="hwp_conf_low_desc">ගැළපුම් %1$d ට අඩු, නැතහොත් මාදිලි සාමාන්‍යයක් පමණි. රළු මාර්ගෝපදේශයක් ලෙස සලකන්න.</string>
+    <string name="hwp_conf_none">නැත</string>
+    <string name="hwp_conf_none_desc">දත්ත ඉතා අල්පයි. අනුමාන කරනවාට වඩා ගනුදෙනු නිගමනයක් නොපෙන්වමු.</string>
+
+    <string name="hwp_ask_title">ඉල්ලන මිල විකුණුම් මිල නොවන්නේ ඇයි</string>
+    <string name="hwp_ask_p1">අපි දකින සියල්ල ප්‍රචාරණය කරන ලද ඉල්ලන මිලකි. ශ්‍රී ලාංකික විකුණුම්කරුවන් සාමාන්‍යයෙන් සාකච්ඡා කිරීමට ඉඩ තබා ගනී, අවසන් මිල රහසිගතය — කිසිදු පොදු මූලාශ්‍රයක් එය සටහන් නොකරයි.</string>
+    <string name="hwp_ask_p2">එබැවින් FMV යනු “සමාන මෝටර් රථ ඉල්ලන මිල”, “මෙම මෝටර් රථයේ වටිනාකම” හෝ “එය විකිණෙන මිල” නොවේ. දැන්වීමක් වෙළඳපොළට ගැළපෙන්නේද යන්න බැලීමට එය භාවිත කරන්න, පසුව සාකච්ඡා කර පරීක්ෂා කරන්න.</string>
+
+    <string name="hwp_verify_title">“අසාමාන්‍ය ලෙස අඩු — පළමුව සත්‍යාපනය කරන්න” යන්නෙන් අදහස් වන්නේ</string>
+    <string name="hwp_verify_p1">දැන්වීමක් FMV ට වඩා %1$d%% ට වැඩියෙන් අඩු නම්, නැතහොත් ලාභදායී ලෙස පෙනෙන නමුත් එහි පිටුපස ඇති FMV ට අඩු විශ්වාසයක් නම්, හරිත ගනුදෙනුවක් වෙනුවට අපි මෙම තැඹිලි ලේබලය පෙන්වමු.</string>
+    <string name="hwp_verify_p2">වෙළඳපොළට එතරම් අඩු මිල සමහර විට සැබෑ (හදිසි විකුණුම්, හානි, ලේඛන නැති) සහ සමහර විට ඇමිණුම් වේ: තැන්පතු පළමු වංචා, සම්පූර්ණ මිල ලෙස ලැයිස්තුගත ලීසිං මාරු කිරීම් හෝ අකුරු දෝෂ. කිසිවක් ගෙවීමට පෙර:</string>
+    <string name="hwp_verify_b1">වාහනය සහ එහි ලේඛන පුද්ගලිකව බලන්න</string>
+    <string name="hwp_verify_b2">CR (ලියාපදිංචි) නාමය විකුණුම්කරුට ගැළපෙන බව තහවුරු කරන්න</string>
+    <string name="hwp_verify_b3">කිසි විටෙක අත්තිකාරම් හෝ “රඳවා ගැනීමේ” තැන්පතු යවන්න එපා</string>
+    <string name="hwp_verify_link">ආරක්ෂිත මාරු කිරීමේ කට්ටලය විවෘත කරන්න</string>
+
+    <string name="hwp_sources_title">දත්ත පැමිණෙන්නේ කොහෙන්ද</string>
+    <string name="hwp_sources_p1">අපි මෙම ශ්‍රී ලාංකික වෙබ් අඩවිවලින් පොදු වාහන දැන්වීම් කියවමු, එකම මෝටර් රථය ස්ථාන කිහිපයක පළ කළ විට අනුපිටපත් ඉවත් කරමු, සහ සැමවිටම මුල් දැන්වීමට සබැඳියක් දෙමු:</string>
+    <string name="hwp_sources_p2">දැන්වීම් ඒවායේ විකුණුම්කරුවන්ට සහ මූලාශ්‍ර අඩවිවලට අයත් වේ. Motormila ස්වාධීන වන අතර ඔවුන් සමඟ සම්බන්ධ නොවේ. විකුණුම්කරුවන්ට දැන්වීමක් ඉවත් කරන ලෙස අපෙන් ඉල්ලා සිටිය හැක.</string>
+    <string name="hwp_sources_removal">ඉවත් කිරීම ඉල්ලන්න</string>
+
+    <string name="hwp_fresh_title">කොතරම් නිතර යාවත්කාලීන වේද</string>
+    <string name="hwp_fresh_p1">අපි දිනකට දෙවරක් පමණ නව හා වෙනස් වූ දැන්වීම් එකතු කර, සෑම වරකට පසුව FMV නැවත ගණනය කරමු. එක් එක් පිටුව එහි දත්ත අවසන් වරට යාවත්කාලීන වූ වේලාව පෙන්වයි. සජීවී සේවාව ක්‍රියා විරහිත නම් අපි අවසන් සුරකින ලද ඡායාරූපය පෙන්වා එය ලේබල් කරමු.</string>
+
+    <string name="hwp_limits_title">සීමා</string>
+    <string name="hwp_limits_b1">තත්ත්වය, අනතුරු ඉතිහාසය හෝ සේවා වාර්තා අපට දැකිය නොහැක — එකම පිරිවිතර සහිත මෝටර් රථ දෙකක් බෙහෙවින් වෙනස් වටිනාකම් ගෙන දිය හැක.</string>
+    <string name="hwp_limits_b2">දුර්ලභ මාදිලි, ඉතා පැරණි මෝටර් රථ සහ අලුතින් ආනයනය කළ ඒවාට විශ්වාසදායක අගයක් සඳහා ප්‍රමාණවත් සමාන දැන්වීම් නොමැති වීම සුලභය.</string>
+    <string name="hwp_limits_b3">දැන්වීම්වල වැරදි වර්ෂ, ධාවන දුර හෝ මිල තිබිය හැක. පැහැදිලි දෝෂ අපි පෙරහන් කරමු, නමුත් සියල්ලම හඳුනාගත නොහැක.</string>
+    <string name="hwp_limits_b4">ආනයන රීති සහ බදු වෙනස්කම් දැන්වීම් හඹා යාමට වඩා වේගයෙන් මිල චලනය කළ හැක.</string>
+    <string name="hwp_limits_b5">FMV යනු මාර්ගෝපදේශයක් මිස ණය, රක්ෂණය හෝ නීතිමය භාවිතය සඳහා වටිනාකම් නිර්ණයක් නොවේ. ඒ සඳහා බලපත්‍රලාභී තක්සේරුකරුවෙකු භාවිත කරන්න.</string>
+
+    <string name="hwp_cta_title">සැබෑ මෝටර් රථයක් මත එය බලන්න.</string>
+    <string name="hwp_cta_estimate">මගේ මෝටර් රථය ඇස්තමේන්තු කරන්න</string>
+    <string name="hwp_cta_browse">දැන්වීම් බලන්න</string>
+
+    <!-- Cookie notice -->
+    <string name="cookie_screen_title">Cookie දැනුම්දීම</string>
+    <string name="cookie_title">Cookie දැනුම්දීම</string>
+    <string name="cookie_eyebrow">නීතිමය</string>
+    <string name="cookie_body">Motormila ඔබේ බ්‍රවුසරයේ ගබඩා කරන්නේ කුමක්ද, ඇයි.</string>
+    <string name="cookie_updated">අවසන් යාවත්කාලීනය: නොවැම්බර් 2026.</string>
+    <string name="cookie_what_title">අපි භාවිත කරන දේ</string>
+    <string name="cookie_what_p1">Motormila භාවිත කරන්නේ ස්වල්පයක් වූ cookies සහ බ්‍රවුසර් ගබඩා අයිතමයි. අපි දැන්වීම් cookies භාවිත නොකරමු, දැන්වීම් ජාලවලට අඩවි හරහා ඔබ හඹා යාමට ඉඩ නොදෙමු.</string>
+    <string name="cookie_item_session_name">mm_session</string>
+    <string name="cookie_item_session_kind">Cookie (අත්‍යවශ්‍ය)</string>
+    <string name="cookie_item_session_purpose">ඔබ පිවිසී සිටීම රඳවා තබයි.</string>
+    <string name="cookie_item_session_lasts">ඔබ ඉවත් වන තෙක්, හෝ පැය 24 දක්වා</string>
+    <string name="cookie_item_auth_name">motormila.auth_*</string>
+    <string name="cookie_item_auth_kind">දේශීය ගබඩාව (අත්‍යවශ්‍ය)</string>
+    <string name="cookie_item_auth_purpose">ඔබේ පිවිසුම් සැසිය යෙදුමේ මතක තබා ගනී.</string>
+    <string name="cookie_item_auth_lasts">ඔබ ඉවත් වන තෙක්</string>
+    <string name="cookie_item_prefs_name">තේමාව, භාෂාව, අකුරු</string>
+    <string name="cookie_item_prefs_kind">දේශීය ගබඩාව (මනාපය)</string>
+    <string name="cookie_item_prefs_purpose">ඔබේ දර්ශන මනාප මතක තබා ගනී.</string>
+    <string name="cookie_item_prefs_lasts">ඔබ එය හිස් කරන තෙක්</string>
+    <string name="cookie_item_analytics_name">විශ්ලේෂණ සැසි හැඳුනුම</string>
+    <string name="cookie_item_analytics_kind">සැසි ගබඩාව (විශ්ලේෂණ)</string>
+    <string name="cookie_item_analytics_purpose">එක් බැල්මක පිටු දර්ශන කාණ්ඩ කරයි, එවිට කුමන විශේෂාංග භාවිත වේදැයි අපට දැකිය හැක. එය ඔබේ නමට සම්බන්ධ නොවේ.</string>
+    <string name="cookie_item_analytics_lasts">ඔබ ටැබය වසන තෙක්</string>
+    <string name="cookie_choices_title">ඔබේ තේරීම්</string>
+    <string name="cookie_choices_p1">ඔබට බ්‍රවුසර සැකසුම්වලින් cookies සහ අඩවි දත්ත හිස් කළ හැකි හෝ අවහිර කළ හැක. අත්‍යවශ්‍ය අයිතම අවහිර කළහොත් ඔබට පිවිසී සිටිය නොහැක. PayHere හරහා ගෙවන විට, PayHere හි පිටුවල එහිම cookies අදාළ වේ.</string>
+    <string name="cookie_choices_p2">වැඩි විස්තර අපගේ රහස්‍යතා ප්‍රතිපත්තියේ ඇත. ප්‍රශ්න: පහත ලිපිනය.</string>
+    <string name="cookie_privacy_link">රහස්‍යතා ප්‍රතිපත්තිය</string>
+
+    <!-- MotorMilaBot -->
+    <string name="bot_screen_title">MotorMilaBot</string>
+    <string name="bot_title">MotorMilaBot</string>
+    <string name="bot_eyebrow">ක්‍රෝලරය</string>
+    <string name="bot_body">Motormila හි වෙළඳපොළ දත්ත පිටුපස ඇති ක්‍රෝලරය ගැන — එය කියවන දේ, කොතරම් සුහදව හැසිරෙනවාද, සහ අප හමුවන්නේ කෙසේද.</string>
+    <string name="bot_updated">අවසන් යාවත්කාලීනය: නොවැම්බර් 2026 · ඉවත් කිරීමේ ඉල්ලීම් පැය 72 තුළ ක්‍රියාත්මක කරමු.</string>
+    <string name="bot_what_title">MotorMilaBot යනු කුමක්ද</string>
+    <string name="bot_what_p1">MotorMilaBot යනු ශ්‍රී ලාංකික වර්ගීකෘත වෙබ් අඩවිවල **පොදු** වාහන දැන්වීම් පිටු කියවීමට Motormila භාවිත කරන වෙබ් ක්‍රෝලරයයි. එය සෑම ඉල්ලීමක්ම පහත user agent සමඟ හඳුනාගනී:</string>
+    <string name="bot_what_p2">මෙම පිටුව එම user agent හි නම් කර ඇති සම්බන්ධතා URL එකයි. අප කියවන අඩවියක් ඔබ පවත්වාගෙන යන්නේ නම්, %1$s හරහා මිනිසෙකු සම්බන්ධ කරගත හැක.</string>
+    <string name="bot_collect_title">එය එකතු කරන දේ</string>
+    <string name="bot_collect_p1">පොදු දැන්වීමේම පෙන්වන කරුණු පමණි: නිෂ්පාදකයා, මාදිලිය, නිෂ්පාදන වර්ෂය, ඉල්ලන මිල, ධාවන දුර, ඉන්ධන සහ සම්ප්‍රේෂණ වර්ගය, දිස්ත්‍රික්කය, සහ මුල් දැන්වීමට සබැඳියක්. වෙළඳපොළ සංඛ්‍යාන — මධ්‍යස්ථ, මිල ප්‍රවණතා සහ සාධාරණ අගය සංඥා — ගණනය කිරීමට අපි මේවා භාවිත කරමු.</string>
+    <string name="bot_collect_p2">අපි අවහිර කිරීම් හෝ ප්‍රවේශ පාලන වටකර **නොයමු**, පෞද්ගලික API භාවිත නොකරමු, ඉල්ලීම් සීමා මඟහරවා ගැනීමට අනන්‍යතා මාරු නොකරමු, හෝ විකුණුම්කරුවන්ගේ නම්, දුරකථන අංක හෝ ඡායාරූප අපගේ දත්ත සමුදායට එකතු නොකරමු. සෑම දැන්වීමක්ම මූලාශ්‍ර දැන්වීමට සබැඳෙන අතර, ගැනුම්කරුවන් විකුණුම්කරුවන් හමුවන්නේ එහිදීය.</string>
+    <string name="bot_polite_title">එය කොතරම් සුහදව ක්‍රෝල් කරයිද</string>
+    <string name="bot_polite_b1">ලබා ගැනීමට පෙර සෑම සත්කාරකයකම robots.txt ගරු කරයි.</string>
+    <string name="bot_polite_b2">එකම අඩවියට ඉල්ලීම් අතර තත්පර 2–5 රැඳී සිටී, දෝෂවලදී පසුබසී.</string>
+    <string name="bot_polite_b3">එක් ධාවනයකට ස්වල්ප පිටු ගණනක් ක්‍රෝල් කරයි, හැකි නම් උච්ච වේලාවන්ගෙන් පිටත.</string>
+    <string name="bot_polite_b4">අඩවියක් එය අවහිර කළහොත් වහාම නවතී — එවිට අපි එය වටකර යාමකින් තොරව අඩවිය සම්බන්ධ කරගනිමු.</string>
+    <string name="bot_optout_title">ඉවත් වීම</string>
+    <string name="bot_optout_p">අඩවි හිමිකරුවන්ට robots.txt හි MotorMilaBot බැහැර කළ හැක, නැතහොත් ඉවත් කිරීමේ ඉල්ලීම් පිටුව හරහා හෝ %1$s වෙත ඊමේල් කිරීමෙන් ඕනෑම වේලාවක එකතු කළ දත්ත ඉවත් කරන ලෙස ඉල්ලා සිටිය හැක. ඉවත් කිරීමේ ඉල්ලීම් පැය 72 තුළ ක්‍රියාත්මක කරමු.</string>
+    <string name="bot_optout_link">ඉවත් කිරීමේ ඉල්ලීම් පිටුව</string>
+
+    <!-- Removal request -->
+    <string name="removal_screen_title">දැන්වීමක් ඉවත් කරන්න</string>
+    <string name="removal_title">දැන්වීමක් ඉවත් කරන්න</string>
+    <string name="removal_title_accent">හෝ මගේ දත්ත</string>
+    <string name="removal_eyebrow">ඉවත් කිරීම</string>
+    <string name="removal_body">දැන්වීමක්, ඔබේ පෞද්ගලික විස්තර හෝ ඔබේ ඡායාරූප ඉවත් කරන ලෙස අපෙන් ඉල්ලන්න. අපි පැය 72 තුළ ක්‍රියා කරමු.</string>
+    <string name="removal_form_title">ඔබේ ඉල්ලීම</string>
+    <string name="removal_path_listing">දැන්වීමක්</string>
+    <string name="removal_path_listing_body">ඔබ පළ කළ දැන්වීමක්, නැතහොත් කල් ඉකුත් වූ හෝ වැරදි එකක්.</string>
+    <string name="removal_path_data">මගේ දත්ත</string>
+    <string name="removal_path_data_body">දැන්වීමක පෙන්වන ඔබේ නම, දුරකථන අංකය හෝ ඡායාරූපය.</string>
+    <string name="removal_url">දැන්වීමේ සබැඳිය</string>
+    <string name="removal_url_placeholder">https://motormila.pages.dev/listing/12345</string>
+    <string name="removal_reason">හේතුව</string>
+    <string name="removal_reason_mine">එය මගේ දැන්වීමයි, එය ඉවත් කිරීමට අවශ්‍යයි</string>
+    <string name="removal_reason_personal">එහි මගේ නම, දුරකථන අංකය හෝ මගේ ඡායාරූපයක් පෙන්වයි</string>
+    <string name="removal_reason_copyright">එය මගේ ඡායාරූපය හෝ පෙළ අවසරයකින් තොරව භාවිත කරයි</string>
+    <string name="removal_reason_sold">වාහනය විකුණා ඇත හෝ දැන්වීම කල් ඉකුත් වී ඇත</string>
+    <string name="removal_reason_wrong">තොරතුරු වැරදිය</string>
+    <string name="removal_reason_other">වෙනත් දෙයක්</string>
+    <string name="removal_role">ඔබ කවුද</string>
+    <string name="removal_role_seller">විකුණුම්කරු / වෙළෙන්දා</string>
+    <string name="removal_role_rights">ඡායාරූපයේ හෝ පෙළේ හිමිකරු</string>
+    <string name="removal_role_pictured">දැන්වීමේ පෙන්වන පුද්ගලයා</string>
+    <string name="removal_role_other">වෙනත්</string>
+    <string name="removal_details_optional">විස්තර (අත්‍යවශ්‍ය නොවේ)</string>
+    <string name="removal_details_placeholder">අපි කුමක් ඉවත් කළ යුතුද? උදා: දුරකථන අංකය, 3 වන ඡායාරූපය, මුළු දැන්වීම</string>
+    <string name="removal_name_optional">නම (අත්‍යවශ්‍ය නොවේ)</string>
+    <string name="removal_email">ඊමේල්</string>
+    <string name="removal_phone_optional">දුරකථනය (අත්‍යවශ්‍ය නොවේ)</string>
+    <string name="removal_confirm">මා ලබා දුන් තොරතුරු නිවැරදිය, මා අදාළ පුද්ගලයා හෝ ඔහු/ඇය වෙනුවෙන් ක්‍රියා කිරීමට අවසර ඇත්තෙකු බව මම තහවුරු කරමි.</string>
+    <string name="removal_submit">ඉවත් කිරීමේ ඉල්ලීම යවන්න</string>
+    <string name="removal_prefer_email">ඊමේල් කැමතිද? සබැඳිය සහ හේතුව සමඟ අපට ලියන්න:</string>
+    <string name="removal_err_url">සම්පූර්ණ සබැඳිය https:// සමඟ ඇලවන්න</string>
+    <string name="removal_err_email">අපට පිළිතුරු දිය හැකි පරිදි ඔබේ ඊමේල් ඇතුළත් කරන්න.</string>
+    <string name="removal_err_confirm">තොරතුරු නිවැරදි බව තහවුරු කරන්න.</string>
+    <string name="removal_received_title">ඉල්ලීම ලැබී ඇත · යොමු %1$s</string>
+    <string name="removal_received_note">පසුව අමතන්නට අවශ්‍ය නම් යොමුව තබා ගන්න. අපි ඔබ දුන් ඊමේල් ලිපිනයට පිළිතුරු දෙමු.</string>
+    <string name="removal_how_title">ක්‍රියා කරන ආකාරය</string>
+    <string name="removal_how_1">Motormila සබැඳිය (හෝ මුල් දැන්වීමේ සබැඳිය) ඇලවා හේතුව කියන්න.</string>
+    <string name="removal_how_2">අපි එය සමාලෝචනය කර පැය 72 තුළ ක්‍රියා කරමු: දැන්වීම සඟවමු, විස්තර හෝ ඡායාරූපය ඉවත් කරමු, එම දැන්වීම නැවත එකතු කිරීම නවත්වමු.</string>
+    <string name="removal_how_3">එය අවසන් වූ විට අපි ඔබට ඊමේල් කරමු. දැන්වීම ඔබේ බව තහවුරු කිරීමට අවශ්‍ය නම්, අපි ඊමේල් මගින් අසමු.</string>
+    <string name="removal_legal_nav">නීතිමය පිටු</string>
+    <string name="removal_legal_privacy">රහස්‍යතා ප්‍රතිපත්තිය</string>
+    <string name="removal_legal_terms">භාවිත කොන්දේසි</string>
+    <string name="removal_legal_cookies">Cookie දැනුම්දීම</string>
+
+</resources>

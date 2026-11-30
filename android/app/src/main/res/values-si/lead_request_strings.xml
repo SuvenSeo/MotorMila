@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lead_eyebrow">ඉල්ලීම</string>
+
+    <string name="lead_finance_title">ලීසිං මිලක්</string>
+    <string name="lead_finance_accent">ඉල්ලන්න.</string>
+    <string name="lead_finance_blurb">ඔබට අරමුදල් කරගැනීමට අවශ්‍ය වාහනය අපට කියන්න. ලීසිං හවුල්කරුවෙක් සාමාන්‍යයෙන් වැඩ කරන දිනයක් තුළ මිලක් සමඟ ඔබට කතා කරයි.</string>
+    <string name="lead_finance_partner">ලීසිං / මූල්‍ය හවුල්කරු</string>
+    <string name="lead_finance_cta">ලීසිං මිල ඉල්ලන්න</string>
+
+    <string name="lead_inspection_title">පෙර-මිලදී ගැනීමේ පරීක්ෂාවක්</string>
+    <string name="lead_inspection_accent">වෙන් කරන්න.</string>
+    <string name="lead_inspection_blurb">ඔබ ගෙවීමට පෙර ස්වාධීන පරීක්ෂකයෙක් වාහනය පරීක්ෂා කරයි. සාමාන්‍ය පිරිවැය රු. 7,000–9,500 පමණ වන අතර එය පරීක්ෂකට ගෙවයි.</string>
+    <string name="lead_inspection_partner">පරීක්ෂණ හවුල්කරු</string>
+    <string name="lead_inspection_cta">පරීක්ෂාව ඉල්ලන්න</string>
+
+    <string name="lead_insurance_title">රක්ෂණ මිලක්</string>
+    <string name="lead_insurance_accent">ඉල්ලන්න.</string>
+    <string name="lead_insurance_blurb">ඔබේ ඉල්ලීම IRCSL සමඟ ලියාපදිංචි බලපත්‍රලාභී රක්ෂණ තැරැව්කරුවෙකුට යවනු ලැබේ; ඔහු මිල ගණන් සමඟ ඔබට සම්බන්ධ වේ.</string>
+    <string name="lead_insurance_partner">බලපත්‍රලාභී රක්ෂණ තැරැව්කරු</string>
+    <string name="lead_insurance_cta">රක්ෂණ මිල ඉල්ලන්න</string>
+
+    <string name="lead_form_eyebrow">ෆෝරමය</string>
+    <string name="lead_form_title">ඔබේ ඉල්ලීම</string>
+    <string name="lead_form_description">හවුල්කරුට අවශ්‍ය දේ පමණක් අපි අසමු.</string>
+    <string name="lead_name">ඔබේ නම</string>
+    <string name="lead_phone">දුරකථනය</string>
+    <string name="lead_phone_hint">077 123 4567</string>
+    <string name="lead_email">විද්‍යුත් තැපෑල</string>
+    <string name="lead_district">දිස්ත්‍රික්කය</string>
+    <string name="lead_district_hint">කොළඹ</string>
+    <string name="lead_vehicle">වාහනය</string>
+    <string name="lead_vehicle_hint">උදා: Toyota Aqua 2015</string>
+    <string name="lead_budget">වාහන මිල / අයවැය (LKR)</string>
+    <string name="lead_value">වාහන වටිනාකම (LKR)</string>
+    <string name="lead_down">අත්තිකාරම (LKR)</string>
+    <string name="lead_date">කැමති දිනය</string>
+    <string name="lead_date_hint">දිනයක් තෝරන්න</string>
+    <string name="lead_notes">වෙනත් යමක්ද?</string>
+    <string name="lead_with_optional">%1$s (අත්‍යවශ්‍ය නොවේ)</string>
+
+    <string name="lead_partners_loading">පූරණය වෙමින්…</string>
+    <string name="lead_partners_none">අපි ඔබට හවුල්කරුවෙක් සොයා දී, ඔහු ඔබට කතා කිරීමට පෙර ඔහු කවුරුන්දැයි කියමු</string>
+    <string name="lead_partners_failed">හවුල්කරුවන්ගේ ලැයිස්තුව පූරණය කළ නොහැකි විය.</string>
+    <string name="lead_partners_retry">නැවත උත්සාහ කරන්න</string>
+    <string name="lead_consent_summary">ඔබේ නම, දුරකථන අංකය සහ ඉහත විස්තර අපි තබා ගන්නා අතර, මෙහි සඳහන් හවුල්කරුට පමණක් ඒවා ලබා දෙමු.</string>
+    <string name="lead_consent_record">ඔබ එකඟ වන අවසර පෙළ (ඉංග්‍රීසියෙන් තබා ගැනේ):</string>
+    <string name="lead_privacy">රහස්‍යතා ප්‍රතිපත්තිය</string>
+
+    <string name="lead_err_name">කරුණාකර ඔබේ නම ඇතුළත් කරන්න.</string>
+    <string name="lead_err_phone">කරුණාකර වලංගු ශ්‍රී ලංකා දුරකථන අංකයක් ඇතුළත් කරන්න, උදා: 077 123 4567.</string>
+    <string name="lead_err_consent">ඔබේ ඉල්ලීම යැවීමට අවසර කොටුව සලකුණු කරන්න.</string>
+    <string name="lead_err_offline">සේවාදායකයට සම්බන්ධ විය නොහැකි විය. ඔබේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+    <string name="lead_err_rate">ඉල්ලීම් ඉතා වැඩිය. මිනිත්තු කිහිපයක් රැඳී නැවත උත්සාහ කරන්න.</string>
+    <string name="lead_err_unavailable">මේ සේවාව දැනට ඉල්ලීම් භාර නොගනී. පසුව නැවත උත්සාහ කරන්න.</string>
+    <string name="lead_err_partners_changed">ලබා ගත හැකි හවුල්කරුවන් වෙනස් විය. ඔබේ ඉල්ලීම දකින අය දැනගෙන නැවත යවන්න.</string>
+    <string name="lead_err_invalid">සේවාදායකය සමහර විස්තර පිළිගත්තේ නැත. දුරකථන අංකය සහ විද්‍යුත් තැපෑල පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+    <string name="lead_err_send">ඔබේ ඉල්ලීම යැවීමට නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+
+    <string name="lead_sent_title">ඉල්ලීම යවා ඇත</string>
+    <string name="lead_reference">යොමු අංකය</string>
+    <string name="lead_receipt_to">යවන ලද්දේ</string>
+    <string name="lead_receipt_to_none">මේ ෆෝරමයේ සඳහන් හවුල්කරු</string>
+    <string name="lead_receipt_body">හවුල්කරු ඔබට කෙලින්ම සම්බන්ධ වේ. පසුව අවශ්‍ය වුවහොත් මේ යොමු අංකය තබා ගන්න.</string>
+    <string name="lead_again">තවත් ඉල්ලීමක් යවන්න</string>
+
+    <string name="lead_next_title">ඊළඟට සිදුවන්නේ</string>
+    <string name="lead_next_1">ඔබ කෙටි ෆෝරමය යවයි. එය අසන්නේ හවුල්කරුට අවශ්‍ය දේ පමණි.</string>
+    <string name="lead_next_2">අපි එය මේ ෆෝරමයේ සඳහන් හවුල්කරුට පමණක් යවමු.</string>
+    <string name="lead_next_3">හවුල්කරු මිලක් සමඟ ඔබට කෙලින්ම සම්බන්ධ වේ. ඉදිරියට යා යුතුද නැද්ද යන්න ඔබ තීරණය කරයි.</string>
+
+    <string name="lead_faq_title">දැනගැනීමට</string>
+    <string name="lead_faq_finance_q1">Motormila මුදල් ණයට දෙනවාද?</string>
+    <string name="lead_faq_finance_a1">නැත. අපි ඔබේ ඉල්ලීම ලීසිං හෝ මූල්‍ය සමාගමකට යවමු; ණය තීරණය සහ අනුපාතය ඔවුන්ගේ තීරණයකි.</string>
+    <string name="lead_faq_finance_q2">මගේ විස්තර දකින්නේ කවුද?</string>
+    <string name="lead_faq_finance_a2">ෆෝරමයේ සඳහන් හවුල්කරු පමණි. අපි ඔබේ විස්තර විකුණන්නේ හෝ අදාළ නොවන ප්‍රචාරණයට යොදන්නේ නැත.</string>
+    <string name="lead_faq_finance_q3">මට වියදමක් තිබේද?</string>
+    <string name="lead_faq_finance_a3">නැත. හවුල්කරුවන් Motormila ට යොමු ගාස්තුවක් ගෙවිය හැක. එය ඔබේ අනුපාතයට බලපාන්නේ නැත.</string>
+
+    <string name="lead_faq_inspection_q1">පරීක්ෂාව කරන්නේ කවුද?</string>
+    <string name="lead_faq_inspection_a1">ස්වාධීන පරීක්ෂණ සමාගමක්. වේලාව, මිල සහ ස්ථානය ඔබ සමඟ කෙලින්ම එකඟ වේ.</string>
+    <string name="lead_faq_inspection_q2">පරීක්ෂා කරන්නේ කුමක්ද?</string>
+    <string name="lead_faq_inspection_a2">පැකේජය අනුව වෙනස් වේ; සාමාන්‍යයෙන් බඳ සහ තීන්ත, එන්ජින් රෝග නිර්ණය, හයිබ්‍රිඩ් බැටරි තත්ත්වය, යටි පැත්ත සහ රිය පැදවීමේ පරීක්ෂාව.</string>
+    <string name="lead_faq_inspection_q3">Motormila ට ගෙවීමක් ලැබේද?</string>
+    <string name="lead_faq_inspection_a3">පරීක්ෂකයා අපට කුඩා වෙන්කිරීමේ කොමිෂන් එකක් ගෙවිය හැක. ඔබ ගෙවන්නේ පරීක්ෂකගේ සාමාන්‍ය මිලයි.</string>
+
+    <string name="lead_faq_insurance_q1">Motormila රක්ෂණ සමාගමක්ද නැත්නම් තැරැව්කරුවෙක්ද?</string>
+    <string name="lead_faq_insurance_a1">නැත. අපි ඔබේ ඉල්ලීම ශ්‍රී ලංකා රක්ෂණ නියාමන කොමිෂන් සභාව (IRCSL) සමඟ ලියාපදිංචි තැරැව්කරුවෙකුට යවමු; මිල ගණන් සහ උපදේශ ඔහු දෙයි.</string>
+    <string name="lead_faq_insurance_q2">මගේ විස්තර දකින්නේ කවුද?</string>
+    <string name="lead_faq_insurance_a2">ෆෝරමයේ සඳහන් තැරැව්කරු පමණි.</string>
+    <string name="lead_faq_insurance_q3">මට වියදමක් තිබේද?</string>
+    <string name="lead_faq_insurance_a3">නැත. හඳුන්වාදීම සඳහා තැරැව්කරු Motormila ට අලෙවි ගාස්තුවක් ගෙවිය හැක.</string>
+
+    <string name="lead_changed_mind">අදහස් වෙනස් වුණාද? ඔබේ දුරකථන අංකය අපට ඊමේල් කරන්න, අපි ඔබේ ඉල්ලීම මකා දමමු:</string>
+</resources>

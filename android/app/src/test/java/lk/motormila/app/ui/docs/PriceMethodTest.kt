@@ -71,7 +71,8 @@ class PriceMethodTest {
     @Test
     fun mileageAdjustmentIsCappedAtTwentyPercentEachWay() {
         assertEquals(0.20, PriceMethod.mileageAdjustment(1_000_000, 100_000), 1e-9)
-        assertEquals(-0.20, PriceMethod.mileageAdjustment(0, 100_000), 1e-9)
+        assertEquals(-0.06, PriceMethod.mileageAdjustment(0, 100_000), 1e-9)
+        assertEquals(-0.20, PriceMethod.mileageAdjustment(0, 400_000), 1e-9)
     }
 
     @Test
@@ -89,7 +90,7 @@ class PriceMethodTest {
 
     @Test
     fun typicalAskingIsTheGroupMedian() {
-        assertEquals(1_000_000.0, PriceMethod.typicalAsking(listOf(3_000_000.0, 1_000_000.0, 2_000_000.0))!!, 1e-9)
+        assertEquals(2_000_000.0, PriceMethod.typicalAsking(listOf(3_000_000.0, 1_000_000.0, 2_000_000.0))!!, 1e-9)
         assertEquals(1_500_000.0, PriceMethod.typicalAsking(listOf(1_000_000.0, 2_000_000.0))!!, 1e-9)
     }
 
