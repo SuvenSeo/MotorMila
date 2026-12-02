@@ -2243,7 +2243,7 @@ export const si = {
   "showroom.verdict.position": "ස්ථානය",
   "showroom.verdict.scaleMid": "සැසඳිය හැකි ඉල්ලුම් මිල",
   "showroom.verdict.year": "වර්ෂය",
-  "showroom.atlas.legend": "Median asking price",
+  "showroom.atlas.legend": "මධ්‍ය ඉල්ලුම් මිල",
   "showroom.method.asking": "ඉල්ලුම් මිල",
   "showroom.method.example": "උදාහරණයක්",
   "showroom.method.spec1": "වෙළඳපොලවල් · සෑම දැන්වීමක්ම, දිනපතා නැවත කියවයි",
@@ -2265,7 +2265,7 @@ export const si = {
   "showroom.road.fact3Key": "භාෂාව",
   "showroom.road.line1": "මෙහි මෝටර් රථයක මිල තීරණය වන්නේ",
   "showroom.road.line2": "රථයෙන් නොව රටෙනි.",
-  "showroom.atlas.noDataLegend": "Dashed · no ads yet",
+  "showroom.atlas.noDataLegend": "කෙටි ඉරි · දැන්වීම් නැත",
 } as const;
 
 export type SiKey = keyof typeof si;

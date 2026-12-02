@@ -2243,7 +2243,7 @@ export const ta = {
   "showroom.verdict.position": "நிலை",
   "showroom.verdict.scaleMid": "ஒப்பிடக்கூடிய கேட்பு விலைகள்",
   "showroom.verdict.year": "ஆண்டு",
-  "showroom.atlas.legend": "Median asking price",
+  "showroom.atlas.legend": "சராசரி கேட்பு விலை",
   "showroom.method.asking": "கேட்பு விலை",
   "showroom.method.example": "உதாரணம்",
   "showroom.method.spec1": "சந்தைகள் · ஒவ்வொரு விளம்பரமும் தினமும் மீண்டும் படிக்கப்படுகிறது",
@@ -2265,7 +2265,7 @@ export const ta = {
   "showroom.road.fact3Key": "மொழி",
   "showroom.road.line1": "இங்கே ஒரு வாகனத்தின் விலையை",
   "showroom.road.line2": "வாகனம் அல்ல, நாடு தீர்மானிக்கிறது.",
-  "showroom.atlas.noDataLegend": "Dashed · no ads yet",
+  "showroom.atlas.noDataLegend": "கோடுகள் · விளம்பரங்கள் இல்லை",
 } as const;
 
 export type TaKey = keyof typeof ta;
