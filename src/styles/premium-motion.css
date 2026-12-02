@@ -28,7 +28,7 @@
 @media (prefers-reduced-motion: no-preference) {
   html:not(.low-data) {
     /* ── Touch feedback: spring press on every pill, chip and card ───────── */
-    & :is(.mm-search, .mm-signin, .mm-icon-btn, .mm-account, .mm-nav-link, .mm-nav-caret, .home-chip, .mm-link, .hero-show__place, .hero-show__dot, .mm-panel__feature, .home-tool, .mm-menu__search) {
+    & :is(.mm-search, .mm-signin, .mm-icon-btn, .mm-account, .mm-nav-link, .mm-nav-caret, .home-chip, .mm-link, .mm-panel__feature, .home-tool, .mm-menu__search) {
       transition:
         scale var(--dur-spring) var(--ease-spring),
         background-color 200ms var(--ease-standard),
@@ -39,13 +39,13 @@
         opacity 200ms var(--ease-standard);
     }
 
-    & :is(.mm-search, .mm-signin, .mm-icon-btn, .mm-account, .mm-nav-link, .home-chip, .mm-link, .mm-menu__search, .hero-show__dot):active {
+    & :is(.mm-search, .mm-signin, .mm-icon-btn, .mm-account, .mm-nav-link, .home-chip, .mm-link, .mm-menu__search):active {
       scale: 0.95;
       transition-duration: 120ms, 200ms, 200ms, 200ms, 300ms, 500ms, 200ms;
       transition-timing-function: var(--ease-standard);
     }
 
-    & :is(.mm-panel__feature, .home-tool, .hero-show__place):active {
+    & :is(.mm-panel__feature, .home-tool):active {
       scale: 0.98;
       transition-duration: 140ms;
       transition-timing-function: var(--ease-standard);
@@ -84,110 +84,11 @@
       }
     }
 
-    /* ── Home hero ─────────────────────────────────────────────────────
-       One deliberate intro: the copy rises out of a soft blur in sequence.
-       Then, as the page scrolls, the photo sinks (parallax) and the copy
-       drifts up and dims — both on the scroll timeline. */
-    & .home-photo-hero .home-hero__copy > * {
-      animation: mm-hero-rise 1000ms var(--ease-spring-soft) both;
-    }
-    & .home-photo-hero .home-hero__copy > :nth-child(2) { animation-delay: 70ms; }
-    & .home-photo-hero .home-hero__copy > :nth-child(3) { animation-delay: 140ms; }
-    & .home-photo-hero .home-hero__copy > :nth-child(4) { animation-delay: 210ms; }
-    & .home-photo-hero .home-hero__copy > :nth-child(5) { animation-delay: 280ms; }
-    & .home-photo-hero .hero-show__caption { animation: mm-fade-up 900ms var(--ease-spring-soft) 360ms both; }
-    & .home-photo-hero .home-ledger { animation: mm-fade 900ms var(--ease-standard) 420ms both; }
-
-    @supports (animation-timeline: scroll()) {
-      & .home-photo-hero .hero-show__frames {
-        animation: mm-hero-parallax linear both;
-        animation-timeline: scroll(root block);
-        animation-range: 0 100vh;
-      }
-      & .home-photo-hero__inner {
-        animation: mm-hero-drift linear both;
-        animation-timeline: scroll(root block);
-        animation-range: 0 85vh;
-      }
-    }
-
-    /* ── Header mega panel: springs open from the pill, fades closed ───── */
-    & .mm-panel {
-      transform-origin: 50% 0;
-      transition:
-        opacity 160ms var(--ease-standard),
-        transform 220ms var(--ease-accelerate),
-        scale 220ms var(--ease-accelerate),
-        visibility 0s linear 220ms;
-    }
-    & .mm-panel:not([data-open="true"]) {
-      opacity: 0;
-      transform: translateY(-6px);
-      scale: 0.97;
-    }
-    & .mm-panel[data-open="true"] {
-      transition:
-        opacity 260ms var(--ease-standard),
-        transform 600ms var(--ease-spring-soft),
-        scale 600ms var(--ease-spring-soft),
-        visibility 0s;
-    }
-
-    /* Sliding hover highlight behind the destinations. */
-    & .mm-nav-hover {
-      transition:
-        translate 520ms var(--ease-spring-soft),
-        width 520ms var(--ease-spring-soft),
-        opacity 200ms var(--ease-standard);
-    }
-
-    /* Pill: the bar breathes a little tighter once the page scrolls. */
-    & .mm-header__bar { transition: background-color 300ms var(--ease-standard), border-color 300ms var(--ease-standard), box-shadow 400ms var(--ease-standard), scale 600ms var(--ease-spring-soft); }
-    & .mm-header[data-solid="true"] .mm-header__bar { scale: 0.985; }
-
-    /* Header slide away / back on phones. */
-    & .mm-header { transition: transform 520ms var(--ease-spring-soft); }
-
     /* ── Page-level cards and panels settle into place on arrival ──────── */
     & :is(.cine-panel, .lp-card) {
       animation: mm-settle 700ms var(--ease-spring-soft) both;
     }
   }
-}
-
-/* Closed panel: out of the tab order and hit-testing, after it fades. */
-.mm-panel:not([data-open="true"]) {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-/* Hover highlight (markup in SiteHeader; positioned by JS via CSS vars). */
-.mm-header__list { position: relative; }
-
-.mm-nav-hover {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  z-index: 0;
-  height: 2.25rem;
-  width: var(--mm-hover-w, 0px);
-  translate: var(--mm-hover-x, 0px) -50%;
-  border-radius: 9999px;
-  background: hsl(var(--foreground) / 0.06);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.mm-header__list[data-hovering="true"] .mm-nav-hover { opacity: 1; }
-/* First entry: appear in place, then slide between items. */
-.mm-header__list[data-snap="true"] .mm-nav-hover { transition: opacity 200ms var(--ease-standard) !important; }
-.mm-header__item { position: relative; z-index: 1; }
-/* The sliding highlight is the hover state; links keep only the colour change. */
-.mm-nav-link:hover { background: transparent; }
-.mm-nav-link[data-active="true"]:hover { background: hsl(var(--foreground) / 0.07); }
-
-:is(html:has([data-nav-stage="photo"]), html.theme-dark:has([data-nav-stage])) .mm-header[data-solid="false"]:not([data-panel]) .mm-nav-hover {
-  background: rgb(255 255 255 / 0.12);
 }
 
 /* ── Keyframes ───────────────────────────────────────────────────────── */

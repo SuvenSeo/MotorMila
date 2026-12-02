@@ -66,8 +66,8 @@ function routeEarlyHints(): Plugin {
     { test: 'p.indexOf("/listing/")===0', page: "src/pages/ListingDetail.tsx" },
   ];
   // First slide of the home photo hero (src/components/home/HeroSlideshow.tsx).
-  const HERO_SM = "hero-colombo-sm.webp";
-  const HERO_LG = "hero-colombo.webp";
+  const HERO_SM = "hero-night-sm.avif";
+  const HERO_LG = "hero-night.avif";
 
   function chunkFor(bundle: OutputBundle, page: string): OutputChunk | undefined {
     const chunks = Object.values(bundle).filter((f): f is OutputChunk => f.type === "chunk");
@@ -127,7 +127,7 @@ function routeEarlyHints(): Plugin {
         const lg = assetFile(bundle, HERO_LG);
         const hero =
           sm && lg
-            ? `if(p==="/"){var l=d.createElement("link");l.rel="preload";l.as="image";l.type="image/webp";l.setAttribute("imagesrcset","/${sm} 960w, /${lg} 1600w");l.setAttribute("imagesizes","100vw");l.setAttribute("fetchpriority","high");d.head.appendChild(l);}`
+            ? `if(p==="/"){var l=d.createElement("link");l.rel="preload";l.as="image";l.type="image/avif";l.setAttribute("imagesrcset","/${sm} 960w, /${lg} 1600w");l.setAttribute("imagesizes","100vw");l.setAttribute("fetchpriority","high");d.head.appendChild(l);}`
             : "";
         if (!cases.length && !hero) return html;
         const script =

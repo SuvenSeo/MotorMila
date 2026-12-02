@@ -162,15 +162,15 @@ describe("Dashboard runtime safety", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove saved listing #811" }));
     expect(await screen.findByText("Nothing saved yet")).toBeInTheDocument();
   });
-  it("renders the evidence hero headline, accent line and search", () => {
+  it("renders the showroom hero headline and search", () => {
     renderDashboard();
 
     const heading = screen.getByRole("heading", {
       level: 1,
-      name: /know the fair price/i,
+      name: /asking price/i,
     });
-    expect(heading).toHaveClass("home-hero__title");
-    expect(heading.querySelector(".home-hero__title-accent")).not.toBeNull();
+    expect(heading).toHaveClass("sr-hero__title");
+    expect(heading.textContent).toMatch(/isn.t the price/i);
     expect(document.getElementById("hero-search")).toHaveAttribute("role", "combobox");
   });
 
@@ -344,7 +344,7 @@ describe("Home page order and honesty (ui/shell)", () => {
     expect(screen.queryByText(/verified signals/i)).not.toBeInTheDocument();
   });
 
-  it("renders the photo hero over the transparent header, captioned with live district data", async () => {
+  it("renders the night plate over the transparent header with the live readout", async () => {
     vi.mocked(api.getDistrictPrices).mockResolvedValue([
       { district: "Colombo", avg_price: 10_300_000, median_price: 7_475_000, listing_count: 41661, lat: 6.9, lng: 79.8, top_make: "Toyota", top_model: "Raize" },
     ] as never);
@@ -355,18 +355,13 @@ describe("Home page order and honesty (ui/shell)", () => {
     expect(hero).not.toBeNull();
     // The header reads this to run transparent with white type over the photo.
     expect(hero).toHaveAttribute("data-nav-stage", "photo");
-    // No old showroom plate, no floating AI Value HUD, no stat row.
+    // One photographic plate, the search, and the live figures along the floor.
+    expect(hero!.querySelector(".sr-hero__img")).not.toBeNull();
+    expect(hero!.querySelector(".home-search")).not.toBeNull();
+    expect(hero!.querySelector(".sr-readout")?.textContent).toMatch(/ads tracked/i);
+    // No legacy showroom plate and no floating HUD competing with the copy.
     expect(hero!.querySelector(".cine-hud")).toBeNull();
     expect(hero!.querySelector(".cine-strip")).toBeNull();
     expect(Array.from(hero!.querySelectorAll("img")).some((img) => /page_home_hero_(studio|showroom)/.test(img.getAttribute("src") ?? ""))).toBe(false);
-    // First slide is the district photo, loaded eagerly as the LCP image.
-    const first = hero!.querySelector<HTMLImageElement>("img.hero-show__img");
-    expect(first?.getAttribute("src")).toMatch(/hero-colombo/);
-    expect(hero!.querySelector(".home-search")).not.toBeNull();
-
-    // The caption carries that district's live numbers and filters the market.
-    const place = await screen.findByRole("button", { name: /colombo.*41,661 vehicles.*see vehicles in colombo/i });
-    fireEvent.click(place);
-    await waitFor(() => expect(api.getListings).toHaveBeenLastCalledWith(expect.objectContaining({ district: "Colombo", page: 1 })));
   });
 });
