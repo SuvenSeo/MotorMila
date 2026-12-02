@@ -71,6 +71,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  animation: sr-plate-in 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
   object-position: 74% 56%;
   transform: translateZ(0);
 }
@@ -85,28 +86,9 @@
     linear-gradient(90deg, rgb(4 6 9 / 0.95) 0%, rgb(4 6 9 / 0.86) 26%, rgb(4 6 9 / 0.46) 46%, rgb(4 6 9 / 0.04) 66%, rgb(4 6 9 / 0.2) 100%);
 }
 
-/* A single slow pass of light, like a lamp being swung past the car. */
-.sr-hero__sweep {
-  position: absolute;
-  inset: -20% -30%;
-  background: linear-gradient(
-    102deg,
-    transparent 34%,
-    rgb(120 178 255 / 0.07) 46%,
-    rgb(180 214 255 / 0.13) 50%,
-    rgb(120 178 255 / 0.06) 54%,
-    transparent 66%
-  );
-  transform: translate3d(-26%, 0, 0);
-  animation: sr-sweep 11s cubic-bezier(0.4, 0, 0.2, 1) 1.1s 1 both;
-  mix-blend-mode: screen;
-}
-
-@keyframes sr-sweep {
-  0% { transform: translate3d(-30%, 0, 0); opacity: 0; }
-  12% { opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: translate3d(30%, 0, 0); opacity: 0; }
+@keyframes sr-plate-in {
+  from { transform: scale(1.03); opacity: 0.55; }
+  to { transform: scale(1); opacity: 1; }
 }
 
 /* Film grain: one fixed pattern, drifting a few pixels so it never looks
@@ -420,7 +402,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sr-hero__line-inner,
-  .sr-hero__sweep,
   .sr-hero__grain,
   .sr-hero__cue-line::after,
   .sr-pulse {
@@ -429,7 +410,6 @@
   .sr-hero__line-inner { transform: none; }
 }
 
-.low-data .sr-hero__sweep,
 .low-data .sr-hero__grain {
   animation: none !important;
   display: none;
@@ -503,6 +483,7 @@ html.theme-light .sr-section {
 }
 
 .sr-section-head__title {
+  display: block;
   margin-top: 0.9rem;
   font-family: var(--font-display);
   font-weight: 600;
@@ -514,7 +495,7 @@ html.theme-light .sr-section {
   text-wrap: balance;
 }
 
-.sr-section-head__muted { color: hsl(var(--sr-faint)); }
+.sr-section-head__muted { display: block; color: hsl(var(--sr-faint)); }
 
 .sr-section-head__body {
   margin-top: 1.1rem;
@@ -605,6 +586,7 @@ html.theme-light .sr-section {
   display: flex;
   width: max-content;
   animation: sr-tape 64s linear infinite;
+  animation-duration: calc(64s * var(--tape-speed, 1));
 }
 
 .sr-ticker:hover .sr-ticker__track { animation-play-state: paused; }
@@ -665,8 +647,10 @@ html.theme-light .sr-section {
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: hsl(var(--sr-map-void));
   border: 1px solid var(--sr-rule);
+  background:
+    linear-gradient(180deg, hsl(var(--sr-fg) / 0.06), transparent 40%),
+    hsl(var(--sr-map-void));
 }
 
 .sr-verdict__frame::after {
@@ -882,7 +866,21 @@ html.theme-light .sr-section {
 }
 
 .sr-gauge__axis-label--min { left: 0; }
-.sr-gauge__axis-label--median { transform: translateX(-50%); color: hsl(var(--sr-dim)); }
+.sr-gauge__axis-label--median {
+  top: 34px;
+  transform: translateX(-50%);
+  color: hsl(var(--sr-dim));
+}
+
+.sr-gauge__axis-label--median::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 15px;
+  width: 1px;
+  height: 6px;
+  background: hsl(var(--sr-fg) / 0.5);
+}
 .sr-gauge__axis-label--max { right: 0; }
 
 .sr-verdict__read {
@@ -1607,4 +1605,151 @@ html.theme-light .sr-signals {
     background: linear-gradient(180deg, rgb(4 6 9 / 0.35) 0%, rgb(4 6 9 / 0) 38%, rgb(4 6 9 / 0.78) 84%, #05070a 100%);
   }
   .sr-road__inner { padding-block: 2rem 3rem; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Type motion — word masks, used by SplitWords and the section heads
+   ════════════════════════════════════════════════════════════════════════ */
+
+.sr-split { display: inline; }
+
+.sr-split__word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.sr-split__in {
+  display: inline-block;
+  transform: translate3d(0, 118%, 0);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.sr-split[data-shown="true"] .sr-split__in {
+  animation: sr-word-rise 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sr-word-rise {
+  from { transform: translate3d(0, 118%, 0); opacity: 0; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-split__in { transform: none; opacity: 1; }
+  .sr-split[data-shown="true"] .sr-split__in { animation: none; }
+}
+
+html.low-data .sr-split__in { transform: none; filter: none; opacity: 1; }
+html.low-data .sr-split[data-shown="true"] .sr-split__in { animation: none; }
+
+/* ── Custom cursor (desktop, pointer: fine, motion allowed) ─────────────── */
+
+.sr-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1), height 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    margin 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 220ms ease, border-color 220ms ease;
+  will-change: transform;
+}
+
+.sr-cursor::after {
+  content: "";
+  position: absolute;
+  inset: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+}
+
+.sr-cursor[data-hover="true"] {
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.8);
+}
+
+.sr-cursor[data-hover="true"]::after { opacity: 0; }
+
+@media (hover: none), (pointer: coarse) {
+  .sr-cursor { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-cursor { display: none; }
+}
+
+/* ── Price check as a pinned scene ───────────────────────────────────────
+   Desktop only: the section is taller than the viewport and the panel holds
+   while the comparison draws itself. Phones get the plain, immediate version. */
+
+@media (min-width: 1024px) {
+  .sr-verdict--scene {
+    min-height: 158vh;
+    padding-block: 0;
+  }
+  .sr-verdict__sticky {
+    position: sticky;
+    top: calc(var(--nav-offset) + 1.25rem);
+    padding-block: clamp(2.5rem, 6vh, 5rem);
+  }
+  .sr-verdict__frame { will-change: clip-path; }
+  .sr-gauge__band { transform-origin: left center; }
+}
+
+.sr-gauge__samples { position: absolute; inset: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-verdict--scene { min-height: auto; }
+  .sr-verdict__sticky { position: static; }
+}
+
+/* ── Scroll-driven entrances (compositor only, no JS) ───────────────────── */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sr-atlas__map,
+    .sr-road__title,
+    .sr-tools__title {
+      animation: sr-scene-in linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 34%;
+    }
+  }
+}
+
+@keyframes sr-scene-in {
+  from {
+    opacity: 0.15;
+    clip-path: inset(0 0 92% 0);
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0);
+    transform: none;
+  }
+}
+
+html.low-data .sr-atlas__map,
+html.low-data .sr-road__title,
+html.low-data .sr-tools__title {
+  animation: none !important;
+  clip-path: none !important;
+  opacity: 1 !important;
+  transform: none !important;
 }

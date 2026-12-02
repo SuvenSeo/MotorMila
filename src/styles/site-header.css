@@ -551,3 +551,37 @@ html.theme-light .mm-panel__inner { background: #f4f0e9; }
   .mm-panel, .mm-panel__inner, .mm-header__bg, .mm-nav-hover { transition-duration: 0ms; }
   .mm-panel__img { transition: none; }
 }
+
+/* ── Panel reveal: the plate unrolls from the rail, links follow ────────── */
+
+.mm-panel {
+  clip-path: inset(0 0 100% 0);
+  transition: opacity 200ms var(--ease-standard), transform 380ms var(--ease-standard),
+    visibility 0s linear 380ms, clip-path 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mm-header[data-panel="open"] .mm-panel {
+  clip-path: inset(0 0 0% 0);
+  transition: opacity 160ms var(--ease-standard), transform 420ms var(--ease-standard),
+    visibility 0s, clip-path 620ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mm-header[data-panel="open"] .mm-link {
+  animation: mm-link-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.mm-header[data-panel="open"] .mm-link:nth-child(1) { animation-delay: 90ms; }
+.mm-header[data-panel="open"] .mm-link:nth-child(2) { animation-delay: 130ms; }
+.mm-header[data-panel="open"] .mm-link:nth-child(3) { animation-delay: 170ms; }
+.mm-header[data-panel="open"] .mm-link:nth-child(4) { animation-delay: 210ms; }
+.mm-header[data-panel="open"] .mm-link:nth-child(5) { animation-delay: 250ms; }
+.mm-header[data-panel="open"] .mm-link:nth-child(6) { animation-delay: 290ms; }
+
+@keyframes mm-link-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-panel, .mm-header[data-panel="open"] .mm-panel { clip-path: none; }
+  .mm-header[data-panel="open"] .mm-link { animation: none; }
+}

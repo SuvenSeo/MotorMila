@@ -5,6 +5,7 @@ import heroAvifSm from "../../../../assets/showroom/hero-night-sm.avif";
 import heroWebp from "../../../../assets/showroom/hero-night.webp";
 import heroWebpSm from "../../../../assets/showroom/hero-night-sm.webp";
 import { cn } from "@/lib/utils";
+import { SplitWords } from "@/components/motion/SplitWords";
 
 export type HeroReadoutItem = { label: string; value: ReactNode; unit?: string };
 
@@ -26,8 +27,8 @@ export function ShowroomHero({
   className,
 }: {
   eyebrow: ReactNode;
-  /** Headline lines; the last one may carry an accent span. */
-  lines: ReactNode[];
+  /** Headline lines; `muted` sets the second half in the softer tone. */
+  lines: { text: string; muted?: boolean }[];
   lede: ReactNode;
   readout: HeroReadoutItem[];
   caption?: ReactNode;
@@ -69,7 +70,6 @@ export function ShowroomHero({
           </picture>
         </m.div>
         <div className="sr-hero__veil" />
-        <div className="sr-hero__sweep" />
         <div className="sr-hero__grain" />
       </div>
 
@@ -90,10 +90,14 @@ export function ShowroomHero({
 
             <h1 className="sr-hero__title">
               {lines.map((line, i) => (
-                <span key={i} className="sr-hero__line">
-                  <span className="sr-hero__line-inner" style={{ animationDelay: `${120 + i * 110}ms` }}>
-                    {line}
-                  </span>
+                <span key={line.text} className={cn("sr-hero__line", line.muted && "sr-hero__line--muted")}>
+                  <SplitWords
+                    text={line.text}
+                    play="mount"
+                    delay={0.18 + i * 0.16}
+                    stagger={0.055}
+                    className="sr-hero__line-split"
+                  />
                 </span>
               ))}
             </h1>

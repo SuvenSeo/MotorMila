@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { formatPrice } from "@/services/api";
 import type { CarListing } from "@/types/car";
 
@@ -22,6 +22,37 @@ export function MarketTicker({ listings, districts }: { listings: CarListing[]; 
         })),
     [listings],
   );
+
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let last = window.scrollY;
+    let frame = 0;
+    let settle = 0;
+    const paint = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const velocity = Math.min(6, Math.abs(y - last));
+      last = y;
+      if (velocity > 0.5) {
+        el.style.setProperty("--tape-speed", `${velocity > 2 ? 0.55 : 1.4}`);
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => el.style.setProperty("--tape-speed", "1"), 220);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(paint);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(settle);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [rows.length]);
 
   if (!rows.length) return null;
 
@@ -49,7 +80,7 @@ export function MarketTicker({ listings, districts }: { listings: CarListing[]; 
         Tape
       </span>
       <div className="sr-ticker__window">
-        <div className="sr-ticker__track">
+        <div className="sr-ticker__track" ref={trackRef}>
           <span className="sr-ticker__group">{tape}</span>
           <span className="sr-ticker__group" aria-hidden>{tape}</span>
         </div>

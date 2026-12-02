@@ -669,8 +669,8 @@ export default function Dashboard() {
           </>
         }
         lines={[
-          <span key="a">{t("showroom.hero.line1", "The asking price")}</span>,
-          <span key="b" className="sr-hero__line--muted">{t("showroom.hero.line2", "isn't the price.")}</span>,
+          { text: t("showroom.hero.line1", "The asking price") },
+          { text: t("showroom.hero.line2", "isn't the price."), muted: true },
         ]}
         lede={heroSourceLine}
         caption={listingFreshnessAt ? <DataFreshnessIndicator latestListingAt={liveMarketSnapshot?.latest_listing_at} lastUpdated={stats?.last_updated} variant="subline" className="normal-case tracking-normal" /> : null}

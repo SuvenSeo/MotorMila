@@ -317,9 +317,13 @@ describe("Home page order and honesty (ui/shell)", () => {
     await screen.findByText("FilterSidebar");
     const market = document.getElementById("market");
     const hero = document.getElementById("overview");
-    expect(hero && market).toBeTruthy();
-    // Listings section directly follows the hero.
-    expect(hero!.nextElementSibling).toBe(market);
+    const verdict = document.querySelector(".sr-verdict");
+    expect(hero && market && verdict).toBeTruthy();
+    const follows = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    // Hero, then the worked price check, then the listings.
+    expect(follows(hero!, verdict!)).toBe(true);
+    expect(follows(verdict!, market!)).toBe(true);
     // The method (trust) section sits below the listings.
     const method = await screen.findByRole("heading", { level: 2, name: /a price check you can audit/i });
     expect(market!.compareDocumentPosition(method) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

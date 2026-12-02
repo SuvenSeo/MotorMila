@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { m, useReducedMotion } from "motion/react";
+import { m, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { getListings, formatPrice } from "@/services/api";
@@ -35,6 +35,17 @@ export function VerdictStage({ seed, enabled }: { seed: CarListing | null; enabl
   const { t } = useAppPreferences();
   const reduced = useReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLElement>(null);
+  /* The section is taller than the viewport on desktop, so the price check is
+     pinned while you scroll and the comparison draws itself as you go: the
+     photograph unmasks, the band grows, the sample asks fade in, then the
+     asking price lands on the axis. */
+  const { scrollYProgress } = useScroll({ target: sceneRef, offset: ["start start", "end end"] });
+  const draw = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.4 });
+  const photoClip = useTransform(draw, [0.0, 0.3], ["inset(0 0 58% 0)", "inset(0 0 0% 0)"]);
+  const bandScale = useTransform(draw, [0.12, 0.5], [0, 1]);
+  const dotsOpacity = useTransform(draw, [0.3, 0.62], [0, 1]);
+  const readOpacity = useTransform(draw, [0.52, 0.7], [0, 1]);
 
   const comparablesQuery = useQuery({
     queryKey: ["verdict-comparables", seed?.make, seed?.model],
@@ -68,14 +79,21 @@ export function VerdictStage({ seed, enabled }: { seed: CarListing | null; enabl
     };
   }, [comparablesQuery.data]);
 
-  if (!enabled || !seed) return null;
-
-  const price = Number(seed.price_lkr);
-  if (!Number.isFinite(price) || price <= 0) return null;
-
-  const photo = getListingImageList(seed)[0];
+  const price = Number(seed?.price_lkr ?? 0);
   const pct = (value: number) => Math.min(100, Math.max(0, value));
   const pos = band ? pct(((price - band.min) / Math.max(1, band.max - band.min)) * 100) : 50;
+
+  // Hooks stay above the early return; `pos` is safe because it falls back to
+  // the middle of the axis when there is nothing to plot yet.
+  // The asking price never travels across the axis (that would show a false
+  // price); it arrives where it belongs and settles 8px into place.
+  const markerOpacity = useTransform(draw, [0.44, 0.6], [0, 1]);
+  const markerY = useTransform(draw, [0.44, 0.62], [10, 0]);
+
+  // The section itself always renders, so the scroll target is attached from
+  // the first mount; only the panel waits for a listing to plot.
+  const ready = Boolean(enabled && seed && Number.isFinite(price) && price > 0);
+  const photo = seed && ready ? getListingImageList(seed)[0] : undefined;
   const medianPos = band ? pct(((band.median - band.min) / Math.max(1, band.max - band.min)) * 100) : 50;
   const p10Pos = band ? pct(((band.p10 - band.min) / Math.max(1, band.max - band.min)) * 100) : 25;
   const p90Pos = band ? pct(((band.p90 - band.min) / Math.max(1, band.max - band.min)) * 100) : 75;
@@ -83,12 +101,14 @@ export function VerdictStage({ seed, enabled }: { seed: CarListing | null; enabl
   const stance = deltaPct <= -4 ? "below" : deltaPct >= 4 ? "above" : "within";
 
   return (
-    <section className="sr-section sr-verdict" aria-labelledby="sr-verdict-title">
+    <section ref={sceneRef} className="sr-section sr-verdict sr-verdict--scene" aria-labelledby="sr-verdict-title">
+      <div className="sr-verdict__sticky">
       <div className="sr-shell">
+        {ready && seed ? (
         <div className="sr-verdict__grid">
           <div className="sr-verdict__media">
             {photo ? (
-            <div className="sr-verdict__frame">
+            <m.div className="sr-verdict__frame" style={reduced ? undefined : { clipPath: photoClip }}>
               <VehicleThumbnail
                 src={photo ?? null}
                 listingId={seed.id}
@@ -105,7 +125,7 @@ export function VerdictStage({ seed, enabled }: { seed: CarListing | null; enabl
               <span className="sr-verdict__source">
                 {formatSourceName(seed.source)} · {seed.district || "Sri Lanka"}
               </span>
-            </div>
+            </m.div>
             ) : (
               /* No photo in our copy of the ad: say where the photos live
                  instead of dressing a stand-in silhouette as this car. */
@@ -172,10 +192,15 @@ export function VerdictStage({ seed, enabled }: { seed: CarListing | null; enabl
 
             <div className="sr-gauge" ref={trackRef} data-stance={stance}>
               <div className="sr-gauge__row">
-                <span
+                <m.span
                   className="sr-gauge__band"
-                  style={{ left: `${p10Pos}%`, width: `${Math.max(2, p90Pos - p10Pos)}%` }}
+                  style={{
+                    left: `${p10Pos}%`,
+                    width: `${Math.max(2, p90Pos - p10Pos)}%`,
+                    ...(reduced ? {} : { scaleX: bandScale }),
+                  }}
                 />
+                <m.span style={reduced ? undefined : { opacity: dotsOpacity }} className="sr-gauge__samples">
                 {(comparablesQuery.data ?? [])
                   .filter((l) => Number(l.price_lkr) > 0 && band)
                   .slice(0, 60)
@@ -186,14 +211,15 @@ export function VerdictStage({ seed, enabled }: { seed: CarListing | null; enabl
                       style={{ left: `${pct(((Number(l.price_lkr) - band!.min) / Math.max(1, band!.max - band!.min)) * 100)}%` }}
                     />
                   ))}
+                </m.span>
                 <span className="sr-gauge__median" style={{ left: `${medianPos}%` }} />
                 <m.span
                   className="sr-gauge__marker"
-                  initial={reduced ? false : { left: "3%", opacity: 0 }}
-                  whileInView={reduced ? undefined : { left: `${pos}%`, opacity: 1 }}
-                  viewport={{ once: true, amount: 0.6 }}
-                  transition={{ type: "spring", stiffness: 80, damping: 20, delay: 0.3 }}
-                  style={reduced ? { left: `${pos}%` } : undefined}
+                  style={
+                    reduced
+                      ? { left: `${pos}%` }
+                      : { left: `${pos}%`, opacity: markerOpacity, y: markerY }
+                  }
                 >
                   <span className="sr-gauge__marker-cap">{formatPrice(price)}</span>
                   <span className="sr-gauge__marker-stem" />
@@ -211,7 +237,7 @@ export function VerdictStage({ seed, enabled }: { seed: CarListing | null; enabl
               </div>
             </div>
 
-            <div className="sr-verdict__read">
+            <m.div className="sr-verdict__read" style={reduced ? undefined : { opacity: readOpacity }}>
               <div className="sr-verdict__read-item">
                 <span className="sr-verdict__read-label">{t("showroom.verdict.position", "Position")} · {t("showroom.verdict.scaleMid", "Comparable asking prices")}</span>
                 <span className={cn("sr-verdict__read-value", `is-${stance}`)}>
@@ -230,9 +256,11 @@ export function VerdictStage({ seed, enabled }: { seed: CarListing | null; enabl
                   <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
                 </Link>
               ) : null}
-            </div>
+            </m.div>
           </div>
         </div>
+        ) : null}
+      </div>
       </div>
     </section>
   );

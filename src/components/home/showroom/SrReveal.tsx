@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { SplitWords } from "@/components/motion/SplitWords";
 
 /** One shared observer for every showroom reveal on the page. */
 let observer: IntersectionObserver | null = null;
@@ -88,8 +89,10 @@ export function SrSectionHead({
           {eyebrow}
         </p>
         <h2 className="sr-section-head__title">
-          <MaskLine>{title}</MaskLine>
-          {muted ? <MaskLine className="sr-section-head__muted" delay={90}>{muted}</MaskLine> : null}
+          <SplitWords as="span" text={title} stagger={0.03} />
+          {muted ? (
+            <SplitWords as="span" className="sr-section-head__muted" text={muted} delay={0.12} stagger={0.03} />
+          ) : null}
         </h2>
         {body ? <div className="sr-section-head__body">{body}</div> : null}
       </div>
