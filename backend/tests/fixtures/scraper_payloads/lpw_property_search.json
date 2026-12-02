@@ -1,0 +1,63 @@
+{
+  "result_count": 57,
+  "ads": [
+    {
+      "ad_id": 41887213,
+      "heading_main": "4 Bedroom House for Sale in Colombo 07",
+      "seo_heading": "House for sale in Colombo 07",
+      "link": "https://www.lankapropertyweb.com/sale/property_details-41887213.html",
+      "property_type": "House",
+      "type": "sales",
+      "rooms": "4",
+      "bathrooms": "3",
+      "lat": 6.9061,
+      "lon": 79.8657,
+      "floor_area": "2,500 sqft",
+      "land_size": "10",
+      "land_units": "perches",
+      "price": "45000000",
+      "price_str": "Rs 45 Mn",
+      "price_type": "total",
+      "price_sqft": "Rs 18,000",
+      "region": "Colombo",
+      "city": "Colombo 07",
+      "main_city": "Colombo",
+      "verified": true,
+      "description": "Ten perch land with a four bedroom house."
+    },
+    {
+      "ad_id": 41887240,
+      "heading_main": "2 Acre Land for Sale in Weligama",
+      "link": "/sale/property_details-41887240.html",
+      "property_type": "Land",
+      "type": "land",
+      "rooms": null,
+      "bathrooms": null,
+      "lat": null,
+      "lon": null,
+      "floor_area": "",
+      "land_size": "2",
+      "land_units": "acres",
+      "price": "28000000",
+      "price_str": "Rs 28 Mn",
+      "region": "Matara",
+      "city": "Weligama",
+      "main_city": "Matara"
+    },
+    {
+      "ad_id": 41887255,
+      "heading_main": "Beachfront villa - daily rate",
+      "link": "https://www.lankapropertyweb.com/sale/property_details-41887255.html",
+      "property_type": "Villa",
+      "type": "rentals",
+      "rooms": "3",
+      "bathrooms": "3",
+      "land_size": "20",
+      "land_units": "perches",
+      "price_str": "Rs 25,000 per night",
+      "region": "Galle",
+      "city": "Unawatuna",
+      "main_city": "Galle"
+    }
+  ]
+}

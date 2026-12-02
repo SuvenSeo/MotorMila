@@ -110,6 +110,25 @@ _INDEX_PATCHES = (
     ("idx_charge_points_town", "charge_points", "town"),
     ("idx_listing_geo_hash", "listing_geo_enrichment", "source_location_hash"),
     ("idx_listing_geo_fetched", "listing_geo_enrichment", "fetched_at"),
+    # Property vertical (app/scrapers/property_*.py). The unique
+    # (source, source_id) index is created by _ensure_property_listings_table;
+    # these are the filters public browse and the district index use.
+    ("idx_property_listings_district", "property_listings", "district"),
+    ("idx_property_listings_listing_type", "property_listings", "listing_type"),
+    ("idx_property_listings_property_type", "property_listings", "property_type"),
+    ("idx_property_listings_price", "property_listings", "price_lkr"),
+    (
+        "idx_property_listings_live_browse",
+        "property_listings",
+        "is_active, is_outlier, is_duplicate, listing_type, district, price_lkr",
+    ),
+    ("idx_property_listings_first_seen_at", "property_listings", "first_seen_at"),
+    ("idx_property_listings_last_seen_at", "property_listings", "last_seen_at"),
+    (
+        "idx_property_listings_content_updated_at",
+        "property_listings",
+        "content_updated_at",
+    ),
 )
 
 _POSTGRES_TRGM_INDEX_PATCHES = (
@@ -664,6 +683,109 @@ def _ensure_provider_sync_runs_table(
         log.warning("schema_provider_sync_runs_table_failed", error=str(exc))
 
 
+def _ensure_property_listings_table(
+    engine: Engine,
+    *,
+    dialect: str,
+    bounded_ddl,
+) -> None:
+    """Idempotent CREATE for the property vertical (no Alembic in production).
+
+    Mirrors the car_listings column set that the property parsers actually
+    populate: land size in perches and floor area in sqft instead of
+    make/model/year, plus the lifecycle columns ``listing_lifecycle`` needs to
+    sweep this table the same way it sweeps vehicles.
+    """
+    inspector = inspect(engine)
+    try:
+        if "property_listings" in inspector.get_table_names():
+            return
+    except Exception as exc:
+        log.warning("schema_property_inspect_failed", error=str(exc))
+
+    pg = dialect == "postgresql"
+    # JSON (not JSONB) to match the ORM column type: a patch-created table and
+    # a create_all-created table must be indistinguishable to queries.
+    json_type = "JSON"
+    ts = "TIMESTAMPTZ NOT NULL DEFAULT NOW()" if pg else "DATETIME DEFAULT CURRENT_TIMESTAMP"
+    ts_nullable = "TIMESTAMPTZ" if pg else "DATETIME"
+    pk_int = "SERIAL PRIMARY KEY" if pg else "INTEGER PRIMARY KEY"
+    bool_true = "BOOLEAN NOT NULL DEFAULT TRUE" if pg else "BOOLEAN NOT NULL DEFAULT 1"
+    bool_false = "BOOLEAN NOT NULL DEFAULT FALSE" if pg else "BOOLEAN NOT NULL DEFAULT 0"
+    duplicate_of_type = "BIGINT" if pg else "INTEGER"
+
+    ddl = f"""
+    CREATE TABLE IF NOT EXISTS property_listings (
+        id {pk_int},
+        source VARCHAR(20) NOT NULL,
+        source_id VARCHAR(120) NOT NULL,
+        url TEXT,
+        title TEXT,
+        property_type VARCHAR(30),
+        listing_type VARCHAR(10),
+        price_lkr NUMERIC(15, 2),
+        price_per_perch NUMERIC(15, 2),
+        land_size_perches NUMERIC(10, 2),
+        floor_area_sqft NUMERIC(10, 2),
+        bedrooms INTEGER,
+        bathrooms INTEGER,
+        raw_location TEXT,
+        district VARCHAR(50),
+        city VARCHAR(100),
+        lat NUMERIC(9, 6),
+        lng NUMERIC(9, 6),
+        geocode_confidence VARCHAR(10),
+        raw_price TEXT,
+        raw_size TEXT,
+        description TEXT,
+        thumbnail_url TEXT,
+        images {json_type},
+        is_short_term {bool_false},
+        is_outlier {bool_false},
+        outlier_reason TEXT,
+        is_duplicate {bool_false},
+        duplicate_of {duplicate_of_type} REFERENCES property_listings(id),
+        is_active {bool_true},
+        scraped_at {ts} NOT NULL,
+        first_seen_at {ts} NOT NULL,
+        last_seen_at {ts} NOT NULL,
+        content_updated_at {ts_nullable},
+        raw_json {json_type}
+    )
+    """
+    indexes = (
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_property_listings_source_source_id "
+        "ON property_listings (source, source_id)",
+        "CREATE INDEX IF NOT EXISTS idx_property_listings_district "
+        "ON property_listings (district)",
+        "CREATE INDEX IF NOT EXISTS idx_property_listings_listing_type "
+        "ON property_listings (listing_type)",
+        "CREATE INDEX IF NOT EXISTS idx_property_listings_property_type "
+        "ON property_listings (property_type)",
+        "CREATE INDEX IF NOT EXISTS idx_property_listings_price "
+        "ON property_listings (price_lkr)",
+        "CREATE INDEX IF NOT EXISTS idx_property_listings_live_browse "
+        "ON property_listings (is_active, is_outlier, is_duplicate, listing_type, district, price_lkr)",
+        "CREATE INDEX IF NOT EXISTS idx_property_listings_first_seen_at "
+        "ON property_listings (first_seen_at)",
+        "CREATE INDEX IF NOT EXISTS idx_property_listings_last_seen_at "
+        "ON property_listings (last_seen_at)",
+        "CREATE INDEX IF NOT EXISTS idx_property_listings_content_updated_at "
+        "ON property_listings (content_updated_at)",
+    )
+
+    try:
+        bounded_ddl(ddl)
+        for index_sql in indexes:
+            try:
+                bounded_ddl(index_sql)
+            except Exception as exc:
+                log.warning("schema_property_index_failed", error=str(exc))
+        log.info("schema_property_listings_table_ensured")
+    except Exception as exc:
+        log.warning("schema_property_listings_table_failed", error=str(exc))
+
+
 def _ensure_enrichment_snapshot_tables(
     engine: Engine,
     *,
@@ -839,6 +961,7 @@ def apply_schema_patches(engine: Engine) -> None:
     _ensure_user_notifications_table(engine, dialect=dialect, bounded_ddl=_bounded_ddl)
     _ensure_provider_sync_runs_table(engine, dialect=dialect, bounded_ddl=_bounded_ddl)
     _ensure_enrichment_snapshot_tables(engine, dialect=dialect, bounded_ddl=_bounded_ddl)
+    _ensure_property_listings_table(engine, dialect=dialect, bounded_ddl=_bounded_ddl)
 
     for index_name, table_name, columns in _INDEX_PATCHES:
         try:
