@@ -24,7 +24,9 @@ it("falls back to the filmstrip when WebGL is unavailable instead of crashing", 
   // engine failure has flipped the gallery back to the filmstrip.
   await waitFor(() => expect(screen.getByRole("button", { name: "Next photo" })).toBeInTheDocument());
   expect(container.querySelector(".morph-slider-canvas")).toBeNull();
-  expect(container.querySelector('[data-photo-index="1"] img')).not.toBeNull();
+  // The filmstrip paints a frame after the arrows return; wait for the slot
+  // rather than assuming both land in the same commit.
+  await waitFor(() => expect(container.querySelector('[data-photo-index="1"] img')).not.toBeNull());
 });
 
 it("reports an engine failure to the parent instead of throwing", async () => {

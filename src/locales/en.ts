@@ -2215,6 +2215,14 @@ export const en = {
   "pro.opps.body": "Every scored listing, measured against the median of its own make and model. The gap is the trade; the percentile tells you whether the score is actually unusual.",
   "pro.src.body": "Every number in this workspace inherits these rates. Fill rate decides how much of the market is visible; freshness decides how current it is; outliers and duplicates decide how much of it lies.",
   "pro.trend.body": "Both series rebased to 100 at the first month of the window. If the lane line is above the market line, this vehicle is getting dearer faster than everything else.",
+  "atlas.ads": "{n} ads",
+  "atlas.description": "Where the market sits, district by district: the median asking price of every ad we hold there today.",
+  "atlas.eyebrow": "The island",
+  "atlas.legend": "Median asking price",
+  "atlas.mapLabel": "Sri Lanka districts by median asking price",
+  "atlas.medianAria": "median {p} across {n} ads",
+  "atlas.noAds": "No ads yet",
+  "atlas.title": "Price is a postcode.",
 } as const;
 
 export type EnKey = keyof typeof en;

@@ -16,7 +16,7 @@ test.describe("listing detail", () => {
     // Price check block (sticky tabs + range bar), backed by the seeded comps.
     await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Price check" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Price check", level: 2 })).toBeVisible();
-    await expect(page.getByText("Compared with")).toBeVisible();
+    await expect(page.getByText("Compared with", { exact: true })).toBeVisible();
     await expect(page.getByText(/not enough comparable listings/i)).toHaveCount(0);
 
     await page.waitForLoadState("networkidle");

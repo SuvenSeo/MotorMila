@@ -35,6 +35,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { HomeBrowse } from "@/components/home/HomeBrowse";
+import { DistrictAtlas } from "@/components/home/DistrictAtlas";
 import { TrendingDown,
   BellOff,
   BellRing,
@@ -1285,6 +1286,9 @@ export default function Dashboard() {
               </div>
             </div>
           </RevealSection>
+
+          {/* ── The island: median asking price by district, from real ads ── */}
+          <DistrictAtlas districts={heroDistricts} />
 
           {/* ── Browse bands: shop by type, then the most listed models (real ad photos) ── */}
           <HomeBrowse
