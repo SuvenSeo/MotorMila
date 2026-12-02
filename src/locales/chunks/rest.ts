@@ -37,7 +37,7 @@ export const EN_REST = {
   "atlas.legend": "Median asking price",
   "atlas.mapLabel": "Sri Lanka districts by median asking price",
   "atlas.medianAria": "median {p} across {n} ads",
-  "atlas.noAds": "Dashed · no ads yet",
+  "atlas.noAds": "No ads yet",
   "atlas.title": "Price is a postcode.",
   "chart.mnNote": "Mn = million rupees (Rs 1,000,000)",
   "dealer.benchmark": "Inventory Benchmark",

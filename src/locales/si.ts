@@ -2221,7 +2221,7 @@ export const si = {
   "atlas.legend": "මධ්‍ය ඉල්ලුම් මිල",
   "atlas.mapLabel": "මධ්‍ය ඉල්ලුම් මිල අනුව ශ්‍රී ලංකා දිස්ත්‍රික්ක",
   "atlas.medianAria": "දැන්වීම් {n}ක් හරහා මධ්‍ය {p}",
-  "atlas.noAds": "කෙටි ඉරි · දැන්වීම් නැත",
+  "atlas.noAds": "දැන්වීම් නැත",
   "atlas.title": "මිල තීරණය වන්නේ ප්‍රදේශයෙනි.",
 } as const;
 
