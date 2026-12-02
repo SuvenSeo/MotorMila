@@ -344,6 +344,7 @@ def _data_diagnostic() -> dict:
     from sqlalchemy import inspect
 
     from db.models import CarListing
+    from db.schema_patches import patch_failure_report
 
     try:
         with bypass_breaker(), db_session.hot_engine.connect() as conn:
@@ -361,6 +362,7 @@ def _data_diagnostic() -> dict:
         "ok": not missing,
         "car_listings": int(rows or 0),
         "missing_columns": missing,
+        "patch_failures": patch_failure_report(),
     }
 
 
