@@ -1,0 +1,183 @@
+/* ============================================================================
+   District atlas — the 25 boundaries, shaded by median asking price.
+   Uses only the site's own tokens so it reads as part of the page in both
+   themes: card surface, hairline borders, primary fill for the ranking bars.
+   ========================================================================== */
+
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.atlas__map {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  justify-self: center;
+}
+
+.atlas__map svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.atlas__shape {
+  fill: hsl(var(--primary));
+  fill-opacity: 0.24;
+  stroke: hsl(var(--background));
+  stroke-width: 2.5;
+  outline: none;
+  transition: fill-opacity 0.25s var(--ease-standard);
+}
+
+.atlas__shape[data-step="1"] { fill-opacity: 0.24; }
+.atlas__shape[data-step="2"] { fill-opacity: 0.44; }
+.atlas__shape[data-step="3"] { fill-opacity: 0.64; }
+.atlas__shape[data-step="4"] { fill-opacity: 0.88; }
+
+.atlas__shape.no-data {
+  fill: hsl(var(--muted-foreground) / 0.14);
+  stroke: hsl(var(--muted-foreground) / 0.75);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 4;
+}
+
+.atlas__shape.has-data:hover,
+.atlas__shape.has-data:focus-visible,
+.atlas__shape.is-active {
+  fill-opacity: 0.95;
+  cursor: pointer;
+}
+
+.atlas__shape:focus-visible {
+  stroke: hsl(var(--primary));
+  stroke-width: 3;
+}
+
+.atlas__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid hsl(var(--border));
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.atlas__steps {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.atlas__steps i {
+  width: 12px;
+  height: 8px;
+  border-radius: 2px;
+  background: hsl(var(--primary));
+}
+.atlas__steps i[data-step="1"] { opacity: 0.24; }
+.atlas__steps i[data-step="2"] { opacity: 0.44; }
+.atlas__steps i[data-step="3"] { opacity: 0.64; }
+.atlas__steps i[data-step="4"] { opacity: 0.88; }
+
+.atlas__legend-label { color: hsl(var(--foreground)); font-variant-numeric: tabular-nums; }
+.atlas__legend-note { margin-left: auto; }
+.atlas__legend-empty { display: inline-flex; align-items: center; gap: 0.35rem; width: 100%; }
+
+.atlas__legend-empty i {
+  width: 14px;
+  height: 8px;
+  border-radius: 2px;
+  border: 1px dashed hsl(var(--muted-foreground) / 0.7);
+}
+
+.atlas__tip {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-card);
+  background: hsl(var(--card));
+}
+
+.atlas__tip-name {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.atlas__tip-price {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.atlas__tip-meta { font-size: 0.75rem; color: hsl(var(--muted-foreground)); }
+
+.atlas__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.atlas__row {
+  display: grid;
+  grid-template-columns: 2rem minmax(4.5rem, 1fr) minmax(2.5rem, 1.6fr) auto auto 0.9rem;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.8rem 0.4rem;
+  border-bottom: 1px solid hsl(var(--border));
+  text-decoration: none;
+  color: hsl(var(--foreground));
+  border-radius: 6px;
+  transition: background-color var(--dur-short) var(--ease-standard);
+}
+
+.atlas__row:hover,
+.atlas__row.is-active { background: hsl(var(--surface)); }
+
+.atlas__index { font-size: 0.6875rem; color: hsl(var(--muted-foreground)); }
+.atlas__name { font-family: var(--font-display); font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; }
+.atlas__bar { display: block; height: 4px; border-radius: 9999px; background: hsl(var(--border)); }
+.atlas__bar > span { display: block; height: 100%; border-radius: 9999px; background: hsl(var(--primary)); }
+.atlas__bar > span[data-step="1"] { opacity: 0.28; }
+.atlas__bar > span[data-step="2"] { opacity: 0.5; }
+.atlas__bar > span[data-step="3"] { opacity: 0.72; }
+.atlas__bar > span[data-step="4"] { opacity: 1; }
+.atlas__count { font-size: 0.6875rem; letter-spacing: 0.04em; text-transform: uppercase; color: hsl(var(--muted-foreground)); white-space: nowrap; }
+.atlas__price { font-size: 0.875rem; font-weight: 500; color: hsl(var(--foreground)); }
+.atlas__arrow { width: 0.8rem; height: 0.8rem; color: hsl(var(--muted-foreground)); transition: transform var(--dur-short) var(--ease-standard); }
+.atlas__row:hover .atlas__arrow { transform: translate3d(2px, -2px, 0); color: hsl(var(--primary)); }
+
+@media (max-width: 900px) {
+  .atlas { grid-template-columns: minmax(0, 1fr); }
+  .atlas__map { max-width: 330px; }
+  .atlas__row { grid-template-columns: 1.6rem minmax(0, 1fr) auto auto 1rem; }
+  .atlas__bar { display: none; }
+}
+
+@media (max-width: 767.98px) {
+  .atlas-section { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+  html { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (max-width: 420px) {
+  .atlas__count { display: none; }
+  .atlas__row { grid-template-columns: 1.6rem minmax(0, 1fr) auto 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas__shape, .atlas__arrow { transition: none; }
+}
