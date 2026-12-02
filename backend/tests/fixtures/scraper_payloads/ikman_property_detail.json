@@ -1,0 +1,53 @@
+{
+  "ad": {
+    "id": "6b0eddbd746b99f092e8209b",
+    "slug": "3-storey-luxury-house-for-sale-in-negombo-for-sale-gampaha",
+    "title": "3 STOREY LUXURY HOUSE FOR SALE IN NEGOMBO",
+    "description": "Three storey house with four bedrooms, close to the Negombo lagoon.",
+    "url": "https://ikman.lk/en/ad/3-storey-luxury-house-for-sale-in-negombo-for-sale-gampaha",
+    "properties": [
+      {
+        "label": "Address",
+        "value": "Manthree Watta, Dalupatha, Negombo.",
+        "key": "address"
+      },
+      {
+        "label": "Bedrooms",
+        "value": "4",
+        "key": "bedrooms"
+      },
+      {
+        "label": "Bathrooms",
+        "value": "4",
+        "key": "bathrooms"
+      },
+      {
+        "label": "House size",
+        "value": "4,520.0 sqft",
+        "key": "house_size"
+      },
+      {
+        "label": "Land size",
+        "value": "15.0 perches",
+        "key": "land_size"
+      }
+    ],
+    "details": [
+      "Bedrooms: 4",
+      "Bathrooms: 4"
+    ],
+    "images": {
+      "ids": [
+        "32a6e5d1-58e3-47dc-8013-9bb860cf860c"
+      ],
+      "base_uri": "https://i.ikman-st.com"
+    },
+    "money": {
+      "label": "Price",
+      "amount": "Rs 84,000,000"
+    },
+    "statistics": {
+      "views": 412
+    }
+  }
+}

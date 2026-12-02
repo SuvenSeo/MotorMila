@@ -1,0 +1,185 @@
+{
+  "pagination": {
+    "page": 1,
+    "per_page": 25,
+    "total": 19840,
+    "pages": 794,
+    "next_page_url": "https://api.ikman.lk/v1/serp?category=415&page=2&next_page_token=1796235884",
+    "next_page_token": "1796235884"
+  },
+  "serp": {
+    "categories": [
+      {
+        "id": 415,
+        "name": "Houses For Sale",
+        "count": 19840
+      }
+    ],
+    "locations": [
+      {
+        "id": 1506,
+        "name": "Colombo",
+        "count": 5120
+      },
+      {
+        "id": 1577,
+        "name": "Gampaha",
+        "count": 2210
+      }
+    ],
+    "results": [
+      {
+        "id": "6b0eddbd746b99f092e8209b",
+        "slug": "3-storey-luxury-house-for-sale-in-negombo-for-sale-gampaha",
+        "title": "3 STOREY LUXURY HOUSE FOR SALE IN NEGOMBO",
+        "type": "for_sale",
+        "date": "2026-12-01T20:18:43+05:30",
+        "deactivates": "2027-01-30T20:18:43+05:30",
+        "area": {
+          "id": 1577,
+          "name": "Gampaha"
+        },
+        "location": {
+          "id": 1590,
+          "name": "Negombo"
+        },
+        "category": {
+          "id": 415,
+          "name": "Houses For Sale"
+        },
+        "contact_card": {
+          "name": "Owner",
+          "email": {
+            "verified": false
+          },
+          "phone_numbers": [
+            {
+              "number": "0772351003",
+              "verified": true
+            }
+          ],
+          "account_type": "private",
+          "opt_out": true,
+          "chat_enabled": true
+        },
+        "features": {
+          "buy_now": false,
+          "listing_fee": false
+        },
+        "info": "Rs 84,000,000",
+        "status": "published",
+        "details": [
+          "Bedrooms: 4",
+          "Bathrooms: 4"
+        ],
+        "properties": [
+          {
+            "label": "Address",
+            "value": "Manthree Watta, Dalupatha, Negombo.",
+            "key": "address"
+          },
+          {
+            "label": "Bedrooms",
+            "value": "4",
+            "key": "bedrooms"
+          },
+          {
+            "label": "Bathrooms",
+            "value": "4",
+            "key": "bathrooms"
+          },
+          {
+            "label": "House size",
+            "value": "4,520.0 sqft",
+            "key": "house_size"
+          },
+          {
+            "label": "Land size",
+            "value": "15.0 perches",
+            "key": "land_size"
+          }
+        ],
+        "url": "http://ikman.lk/en/ad/3-storey-luxury-house-for-sale-in-negombo-for-sale-gampaha",
+        "images": {
+          "ids": [
+            "32a6e5d1-58e3-47dc-8013-9bb860cf860c",
+            "1d0e8201-309e-4831-a0c9-d441a9c14d33"
+          ],
+          "base_uri": "https://i.ikman-st.com"
+        },
+        "money": {
+          "label": "Price",
+          "negotiable": "Negotiable",
+          "amount": "Rs 84,000,000"
+        }
+      },
+      {
+        "id": "6b0a799d98d3b3bd459bfcc9",
+        "slug": "land-in-homagama-for-sale-colombo-22",
+        "title": "Residential land in Homagama",
+        "type": "for_sale",
+        "date": "2026-11-28T12:20:05+05:30",
+        "deactivates": "2027-01-27T12:20:05+05:30",
+        "area": {
+          "id": 1506,
+          "name": "Colombo"
+        },
+        "location": {
+          "id": 1532,
+          "name": "Homagama"
+        },
+        "category": {
+          "id": 942,
+          "name": "Land For Sale"
+        },
+        "details": [
+          "6.3 perches"
+        ],
+        "properties": [],
+        "url": "https://ikman.lk/en/ad/land-in-homagama-for-sale-colombo-22",
+        "images": {
+          "ids": [],
+          "base_uri": "https://i.ikman-st.com"
+        },
+        "money": {
+          "label": "Price",
+          "amount": "Rs 900,000 per perch"
+        }
+      },
+      {
+        "id": "6b0ff09d98d3b3bd459bfd11",
+        "slug": "beach-villa-negombo-nightly",
+        "title": "Beach villa Negombo - holiday home",
+        "type": "for_rent",
+        "date": "2026-12-02T09:00:00+05:30",
+        "deactivates": "2027-01-31T09:00:00+05:30",
+        "area": {
+          "id": 1577,
+          "name": "Gampaha"
+        },
+        "location": {
+          "id": 1590,
+          "name": "Negombo"
+        },
+        "category": {
+          "id": 936,
+          "name": "Short Term Rentals"
+        },
+        "details": [
+          "Beds: 3",
+          "Baths: 2"
+        ],
+        "properties": [],
+        "url": "https://ikman.lk/en/ad/beach-villa-negombo-nightly",
+        "images": {
+          "ids": [],
+          "base_uri": "https://i.ikman-st.com"
+        },
+        "money": {
+          "label": "Price",
+          "amount": "Rs 15,000 per night"
+        }
+      }
+    ]
+  }
+}

@@ -13,7 +13,7 @@ from .session import (
     get_hot_db,
     get_cold_db,
 )
-from .models import Base, CarListing, PriceAggregate, Location, ScrapeRun
+from .models import Base, CarListing, PriceAggregate, Location, PropertyListing, ScrapeRun
 
 __all__ = [
     "engine",
@@ -30,6 +30,7 @@ __all__ = [
     "Base",
     "CarListing",
     "PriceAggregate",
+    "PropertyListing",
     "Location",
     "ScrapeRun",
 ]

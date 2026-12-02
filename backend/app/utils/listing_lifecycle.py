@@ -51,6 +51,7 @@ def mark_inactive_listings(
     stale_days: int = DEFAULT_STALE_DAYS,
     max_deactivation_fraction: float = DEFAULT_MAX_DEACTIVATION_FRACTION,
     now: datetime | None = None,
+    model: type = CarListing,
 ) -> dict:
     """Deactivate listings unseen for *stale_days*; returns per-source counts.
 
@@ -62,8 +63,8 @@ def mark_inactive_listings(
     cutoff = current - timedelta(days=stale_days)
 
     freshest_per_source = dict(
-        db.query(CarListing.source, func.max(CarListing.last_seen_at))
-        .group_by(CarListing.source)
+        db.query(model.source, func.max(model.last_seen_at))
+        .group_by(model.source)
         .all()
     )
 
@@ -87,14 +88,14 @@ def mark_inactive_listings(
             skipped_sources.append(source)
             continue
 
-        stale_query = db.query(CarListing).filter(
-            CarListing.source == source,
-            CarListing.is_active == True,  # noqa: E712
-            CarListing.last_seen_at < cutoff,
+        stale_query = db.query(model).filter(
+            model.source == source,
+            model.is_active == True,  # noqa: E712
+            model.last_seen_at < cutoff,
         )
         active_total = (
-            db.query(func.count(CarListing.id))
-            .filter(CarListing.source == source, CarListing.is_active == True)  # noqa: E712
+            db.query(func.count(model.id))
+            .filter(model.source == source, model.is_active == True)  # noqa: E712
             .scalar()
             or 0
         )
