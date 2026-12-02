@@ -26,7 +26,11 @@ function RailCard({ listing }: { listing: CarListing }) {
     : null;
   const title = `${canonicalizeMake(listing.make) || listing.make} ${canonicalizeModel(listing.model) || listing.model}`.trim();
   return (
-    <Link to={`/listing/${listing.id}`} className="pg-rail-card">
+    <Link
+      to={`/listing/${listing.id}`}
+      aria-label={t("listingCard.openAria", "Open {title}", { title: title || "vehicle listing" })}
+      className="pg-rail-card"
+    >
       <div className="pg-rail-card__photo">
         <VehicleThumbnail
           src={getListingImageList(listing)[0]}

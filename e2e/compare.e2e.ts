@@ -4,7 +4,7 @@ test.describe("compare", () => {
   test("empty state explains how to add cars", async ({ page }) => {
     await page.goto("/compare");
     await expect(page.getByRole("heading", { level: 1, name: /compare cars side by side/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /no cars selected yet/i })).toBeVisible();
+    await expect(page.getByText("No cars selected yet", { exact: true })).toBeVisible();
   });
 
   test("canonical compare link shows both seeded cars side by side", async ({ page, pageErrors }) => {
@@ -36,7 +36,7 @@ test.describe("compare", () => {
     await expect(page.getByRole("button", { name: /pinned/i })).toBeVisible();
 
     await page.goto("/compare");
-    await expect(page.getByRole("heading", { name: /no cars selected yet/i })).toHaveCount(0);
+    await expect(page.getByText("No cars selected yet", { exact: true })).toHaveCount(0);
     const table = page.getByRole("table");
     await expect(table.getByText("68,000 km")).toBeVisible();
     await expect(table.getByText("45,000 km")).toBeVisible();

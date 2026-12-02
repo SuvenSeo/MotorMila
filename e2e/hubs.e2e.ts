@@ -6,7 +6,7 @@ test.describe("make / model hubs", () => {
 
     await expect(page).toHaveTitle(/Toyota Prius — Prices & Listings in Sri Lanka/);
     await expect(page.getByRole("heading", { level: 1, name: "Toyota Prius" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Market snapshot" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Price by year of manufacture" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Recent listings" })).toBeVisible();
     await expect(listingLinks(page, "Open Toyota Prius").first()).toBeVisible();
     await expect(listingLinks(page, /Open (Honda|Suzuki|Nissan)/)).toHaveCount(0);

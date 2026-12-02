@@ -34,7 +34,7 @@ test.describe("not found", () => {
 
     await page.getByRole("link", { name: /^Inventory/ }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Vehicles for sale" })).toBeVisible();
     expect(pageErrors.messages, pageErrors.messages.join("\n")).toEqual([]);
   });
 });

@@ -6,7 +6,7 @@ test.describe("home / browse", () => {
 
     await expect(page).toHaveTitle(/Motormila/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Vehicles for sale" })).toBeVisible();
 
     // The listing count and cards come from the seeded backend, not snapshots.
     await expect(page.getByText(`${SEED.total} listings`, { exact: true })).toBeVisible();
