@@ -22,6 +22,11 @@ _CAR_LISTING_COLUMN_PATCHES = (
     ("contact_phone", "VARCHAR(32)", "VARCHAR(32)"),
     ("description", "TEXT", "TEXT"),
     ("user_images", "TEXT", "TEXT"),
+    # 2026-12: added to the model but missing from this list, so the production
+    # car_listings table never got it. Every ORM read then failed on a missing
+    # column while cheap aggregate queries kept working — the API served 500s
+    # for listing browse and detail while /health reported "db ok".
+    ("images", "TEXT", "TEXT"),
 )
 
 # (table, column, postgres type, sqlite type) — non-car_listings additive columns
