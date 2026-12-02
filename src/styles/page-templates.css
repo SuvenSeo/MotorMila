@@ -475,7 +475,7 @@
 .pg-empty__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pg-empty__body { padding: 1.75rem; align-self: center; }
 @media (min-width: 768px) { .pg-empty__body { padding: 2.5rem; } }
-.pg-empty__title { font-family: var(--font-display); font-size: var(--text-title2); line-height: 1.2; font-weight: 600; color: hsl(var(--foreground)); }
+.pg-empty__title { margin: 0; font-family: var(--font-display); font-size: var(--text-title2); line-height: 1.2; font-weight: 600; color: hsl(var(--foreground)); }
 .pg-empty__text { margin-top: 0.625rem; max-width: 32rem; font-size: var(--text-body); line-height: 1.6; color: hsl(var(--muted-foreground)); }
 .pg-empty__action { margin-top: 1.5rem; }
 
