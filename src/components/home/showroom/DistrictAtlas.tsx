@@ -5,10 +5,8 @@ import { DISTRICT_SHAPES, DISTRICT_VIEWBOX } from "@/lib/districtMap";
 import { formatPrice } from "@/services/api";
 import type { DistrictPrice } from "@/types/car";
 import { useAppPreferences } from "@/lib/appPreferences";
+import { slugifyHubSegment } from "@/lib/makeNormalization";
 import { cn } from "@/lib/utils";
-
-/** District pages we publish, keyed by the slug the hub expects. */
-const slug = (name: string) => name.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "%20");
 
 /**
  * The island atlas: every district we hold ads for, drawn from the real
@@ -25,7 +23,6 @@ export function DistrictAtlas({ districts }: { districts: DistrictPrice[] }) {
       .map((d) => ({
         ...d,
         median: Number(d.median_price ?? d.avg_price ?? 0),
-        slug: slug(d.district),
       }))
       .filter((d) => d.median > 0)
       .sort((a, b) => b.median - a.median);
@@ -102,7 +99,7 @@ export function DistrictAtlas({ districts }: { districts: DistrictPrice[] }) {
         {data.slice(0, 6).map((row, i) => (
           <li key={row.district}>
             <Link
-              to={`/district/${row.slug}`}
+              to={`/locations/${encodeURIComponent(slugifyHubSegment(row.district))}`}
               className={cn("sr-atlas__row", active?.toLowerCase() === row.district.toLowerCase() && "is-active")}
               onMouseEnter={() => setActive(row.district)}
               onMouseLeave={() => setActive(null)}
