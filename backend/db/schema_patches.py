@@ -2,11 +2,35 @@
 
 from __future__ import annotations
 
+import threading
+import time
+from typing import Optional
+
 import structlog
 from sqlalchemy import inspect, text
 from sqlalchemy.engine import Engine
 
 log = structlog.get_logger()
+
+# Startup DDL failures used to reach only the logs, so a column that could not
+# be added silently kept every query on that table returning 500. These are
+# recorded so /health can report them.
+_PATCH_FAILURES: list[dict] = []
+_PATCH_FAILURES_LOCK = threading.Lock()
+
+
+def _record_patch_failure(table: str, column: str, exc: BaseException) -> None:
+    message = f"{type(exc).__name__}: {exc}".splitlines()[0][:240]
+    with _PATCH_FAILURES_LOCK:
+        _PATCH_FAILURES.append(
+            {"table": table, "column": column, "error": message}
+        )
+
+
+def patch_failure_report() -> list[dict]:
+    """Patches that could not be applied in this process, newest last."""
+    with _PATCH_FAILURES_LOCK:
+        return list(_PATCH_FAILURES)
 
 # (column, postgres type/default, sqlite type/default)
 _CAR_LISTING_COLUMN_PATCHES = (
@@ -907,6 +931,27 @@ def apply_schema_patches(engine: Engine) -> None:
                 conn.execute(text("SET LOCAL statement_timeout = '15s'"))
             conn.execute(text(sql))
 
+    def _apply_column_patch(table: str, column: str, sql: str) -> None:
+        """Apply one ADD COLUMN, retrying a transient lock instead of giving up.
+
+        Neon's pooled connections can hold a lock long enough to trip the 5s
+        lock_timeout, which used to abandon the patch until the next deploy.
+        """
+        last_exc: Optional[BaseException] = None
+        for attempt in range(3):
+            try:
+                _bounded_ddl(sql)
+                log.info("schema_patch_applied", table=table, column=column)
+                return
+            except Exception as exc:  # noqa: BLE001
+                lowered = str(exc).lower()
+                if "duplicate column" in lowered or "no such table" in lowered:
+                    return
+                last_exc = exc
+                time.sleep(0.5 * (attempt + 1))
+        log.error("schema_patch_failed", table=table, column=column, error=str(last_exc))
+        _record_patch_failure(table, column, last_exc or RuntimeError("unknown"))
+
     _ensure_auth_tables(engine, dialect=dialect, bounded_ddl=_bounded_ddl)
 
     for column_name, pg_type, sqlite_type in _CAR_LISTING_COLUMN_PATCHES:
@@ -919,18 +964,7 @@ def apply_schema_patches(engine: Engine) -> None:
             )
         else:
             sql = f"ALTER TABLE car_listings ADD COLUMN {column_name} {sqlite_type}"
-        try:
-            _bounded_ddl(sql)
-            log.info("schema_patch_applied", table="car_listings", column=column_name)
-        except Exception as exc:
-            if "duplicate column" in str(exc).lower():
-                continue
-            log.warning(
-                "schema_patch_failed",
-                table="car_listings",
-                column=column_name,
-                error=str(exc),
-            )
+        _apply_column_patch("car_listings", column_name, sql)
 
     for table_name, column_name, pg_type, sqlite_type in _TABLE_COLUMN_PATCHES:
         if _column_exists(engine, table_name, column_name):
@@ -943,18 +977,7 @@ def apply_schema_patches(engine: Engine) -> None:
         else:
             # SQLite cannot ADD COLUMN IF NOT EXISTS on older versions — fail open.
             sql = f"ALTER TABLE {table_name} ADD COLUMN {column_name} {sqlite_type}"
-        try:
-            _bounded_ddl(sql)
-            log.info("schema_patch_applied", table=table_name, column=column_name)
-        except Exception as exc:
-            if "duplicate column" in str(exc).lower() or "no such table" in str(exc).lower():
-                continue
-            log.warning(
-                "schema_patch_failed",
-                table=table_name,
-                column=column_name,
-                error=str(exc),
-            )
+        _apply_column_patch(table_name, column_name, sql)
 
     # Ensure tables like scrape_runs / historical_price_observations exist
     # before index patches reference them. Also emit an explicit CREATE for the
