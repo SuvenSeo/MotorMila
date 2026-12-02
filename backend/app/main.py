@@ -332,6 +332,38 @@ def _probe_db() -> None:
         conn.execute(text("SELECT 1"))
 
 
+def _data_diagnostic() -> dict:
+    """Explain why listing reads fail, from one request.
+
+    "SELECT 1" succeeds even when the listing queries do not: a stale or
+    partially downloaded failover dump answers cheap probes while every
+    `car_listings` read raises on a column the ORM expects. This reports the
+    row count and any model columns the live table is missing, so the next
+    outage is diagnosed from /health instead of from Space logs.
+    """
+    from sqlalchemy import inspect
+
+    from db.models import CarListing
+
+    try:
+        with bypass_breaker(), db_session.hot_engine.connect() as conn:
+            rows = conn.execute(text("SELECT count(*) FROM car_listings")).scalar()
+            present = {
+                column["name"]
+                for column in inspect(conn).get_columns("car_listings")
+            }
+    except Exception as exc:  # noqa: BLE001 - diagnostics must never 500 health
+        return {"ok": False, "error": type(exc).__name__}
+
+    expected = {column.name for column in CarListing.__table__.columns}
+    missing = sorted(expected - present)
+    return {
+        "ok": not missing,
+        "car_listings": int(rows or 0),
+        "missing_columns": missing,
+    }
+
+
 @app.get("/health")
 @app.get("/api/v1/health")
 async def health_check():
@@ -351,6 +383,15 @@ async def health_check():
         mode = "down"
     fo = failover_status()
     circuit = db_breaker.snapshot()
+    data_diagnostic: dict = {"ok": False, "error": "skipped"}
+    if db_status == "ok":
+        try:
+            data_diagnostic = await asyncio.wait_for(
+                asyncio.to_thread(_data_diagnostic),
+                timeout=HEALTH_DB_PROBE_TIMEOUT_SECONDS,
+            )
+        except Exception as exc:  # noqa: BLE001
+            data_diagnostic = {"ok": False, "error": type(exc).__name__}
     content = {
         "status": "ok" if db_status == "ok" else "degraded",
         "db": db_status,
@@ -371,6 +412,7 @@ async def health_check():
         "primary_checked_at": fo.get("primary_checked_at"),
         # Breaker state only - the error text can name the DB host.
         "circuit": circuit.get("state"),
+        "data": data_diagnostic,
         "version": "1.0.0",
     }
 
