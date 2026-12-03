@@ -432,6 +432,33 @@ async def stream_live_market_snapshot(request: Request):
         },
     )
 
+def merge_district_price_rows(results):
+    """Collapse raw district spellings onto one row per district.
+
+    The query groups by the raw `scraper district` string, and the same district
+    arrives spelled several ways ("Nuwara Eliya", "Nuwara-Eliya"). Normalising
+    per row without merging produced two points for one district, which the map
+    drew on top of itself and which double-counted in any sum over the table.
+    """
+    merged: dict[str, dict] = {}
+    for district, count, avg_price in results:
+        normalized = normalize_district_name(district)
+        if not normalized or not SL_DISTRICT_COORDS.get(normalized) or not avg_price:
+            continue
+        entry = merged.setdefault(normalized, {"count": 0, "total": 0.0})
+        count_int = int(count or 0)
+        entry["count"] += count_int
+        entry["total"] += float(avg_price) * count_int
+
+    rows = [
+        (district, entry["count"], entry["total"] / entry["count"])
+        for district, entry in merged.items()
+        if entry["count"] > 0
+    ]
+    rows.sort(key=lambda row: row[1], reverse=True)
+    return rows
+
+
 @router.get("/district-prices")
 def get_district_prices(response: Response = None, db: Session = Depends(get_db)):  # type: ignore[assignment]
     # Memory hit (same materialized entry) → zero payload transfer.
@@ -570,25 +597,21 @@ def get_district_prices(response: Response = None, db: Session = Depends(get_db)
                     "count": count_int,
                 }
 
-        for district, count, avg_price in results:
-            normalized = normalize_district_name(district)
-            if not normalized:
-                continue
-            coords = SL_DISTRICT_COORDS.get(normalized)
-            if coords and avg_price:
-                top = top_model_by_district.get(normalized)
-                district_median = median_by_district.get(normalized, float(avg_price))
-                points.append({
-                    "district": normalized,
-                    "lat": coords[0],
-                    "lng": coords[1],
-                    "count": count,
-                    "avg_price_lkr": round(float(avg_price), 2),
-                    "median_price_lkr": round(float(district_median), 2),
-                    "top_make": top["make"] if top else None,
-                    "top_model": top["model"] if top else None,
-                    "top_model_count": top["count"] if top else None,
-                })
+        for normalized, count, avg_price in merge_district_price_rows(results):
+            coords = SL_DISTRICT_COORDS[normalized]
+            top = top_model_by_district.get(normalized)
+            district_median = median_by_district.get(normalized, float(avg_price))
+            points.append({
+                "district": normalized,
+                "lat": coords[0],
+                "lng": coords[1],
+                "count": count,
+                "avg_price_lkr": round(float(avg_price), 2),
+                "median_price_lkr": round(float(district_median), 2),
+                "top_make": top["make"] if top else None,
+                "top_model": top["model"] if top else None,
+                "top_model_count": top["count"] if top else None,
+            })
         result = {"points": points}
     except Exception:
         stale = get_cached_district_prices(db, allow_stale=True)

@@ -1,0 +1,41 @@
+name: Repair database schema
+
+# Applies the application's schema patches directly against the configured
+# database. The API does this at startup too, but startup DDL can be abandoned
+# on a lock timeout, and a Space can keep serving a build that predates the
+# patch, which leaves a missing column returning 500s with nothing to see.
+# This gives an operator a way to apply the same patches deterministically.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type apply to run the patches"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  repair:
+    if: ${{ github.event.inputs.confirm == 'apply' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+
+      - name: Apply schema patches
+        working-directory: backend
+        env:
+          HOT_DATABASE_URL: ${{ secrets.HOT_DATABASE_URL }}
+          ALLOW_SQLITE_FALLBACK: "false"
+        run: python -m scripts.repair_schema

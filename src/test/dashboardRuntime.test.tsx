@@ -317,13 +317,17 @@ describe("Home page order and honesty (ui/shell)", () => {
     await screen.findByText("FilterSidebar");
     const market = document.getElementById("market");
     const hero = document.getElementById("overview");
-    const verdict = document.querySelector(".sr-verdict");
-    expect(hero && market && verdict).toBeTruthy();
+    expect(hero && market).toBeTruthy();
     const follows = (a: Element, b: Element) =>
       Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    // Hero, then the worked price check, then the listings.
-    expect(follows(hero!, verdict!)).toBe(true);
-    expect(follows(verdict!, market!)).toBe(true);
+    expect(follows(hero!, market!)).toBe(true);
+    // The pinned price check sits between them when the sample is deep enough
+    // (it renders nothing on a thin sample, by design).
+    const measure = document.querySelector(".measure");
+    if (measure) {
+      expect(follows(hero!, measure!)).toBe(true);
+      expect(follows(measure!, market!)).toBe(true);
+    }
     // The method (trust) section sits below the listings.
     const method = await screen.findByRole("heading", { level: 2, name: /a price check you can audit/i });
     expect(market!.compareDocumentPosition(method) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

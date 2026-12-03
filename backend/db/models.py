@@ -763,3 +763,80 @@ class BillingWebhookEvent(Base):
     event_id = Column(String(120), primary_key=True)
     email = Column(String(255), nullable=True)
     received_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class PropertyListing(Base):
+    """One house / apartment / land / commercial ad from a property marketplace.
+
+    Deliberately a separate table from ``car_listings``: property inventory is
+    priced by perch and floor area, not by make/model/year, and mixing the two
+    would corrupt every median the vehicle vertical publishes. The lifecycle
+    columns mirror ``CarListing`` exactly so ``app.utils.listing_lifecycle``
+    sweeps both tables with the same guard rails.
+    """
+
+    __tablename__ = "property_listings"
+
+    id = Column(Integer, primary_key=True)
+    source = Column(String(20), nullable=False)
+    source_id = Column(String(120), nullable=False)
+    url = Column(Text)
+    title = Column(Text)
+
+    property_type = Column(String(30))  # house | apartment | land | commercial
+    listing_type = Column(String(10))  # sale | rent
+
+    price_lkr = Column(Numeric(15, 2))
+    price_per_perch = Column(Numeric(15, 2))
+    land_size_perches = Column(Numeric(10, 2))
+    floor_area_sqft = Column(Numeric(10, 2))
+    bedrooms = Column(Integer)
+    bathrooms = Column(Integer)
+
+    raw_location = Column(Text)
+    district = Column(String(50))
+    city = Column(String(100))
+    lat = Column(Numeric(9, 6))
+    lng = Column(Numeric(9, 6))
+    geocode_confidence = Column(String(10))
+
+    raw_price = Column(Text)
+    raw_size = Column(Text)
+    description = Column(Text)
+    thumbnail_url = Column(Text)
+    images = Column(JSON, nullable=True)
+
+    is_short_term = Column(Boolean, nullable=False, default=False, server_default='false')
+    is_outlier = Column(Boolean, nullable=False, default=False, server_default='false')
+    outlier_reason = Column(Text)
+    is_duplicate = Column(Boolean, nullable=False, default=False, server_default='false')
+    duplicate_of = Column(BigInteger, ForeignKey('property_listings.id'))
+    # Soft-delete, flipped by the lifecycle pass exactly like car_listings.
+    is_active = Column(Boolean, nullable=False, default=True, server_default='true')
+
+    scraped_at = Column(DateTime(timezone=True), nullable=False)
+    first_seen_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    last_seen_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    content_updated_at = Column(DateTime(timezone=True), nullable=True)
+    raw_json = Column(JSON, nullable=True)
+
+    __table_args__ = (
+        Index('idx_property_listings_source_source_id', 'source', 'source_id', unique=True),
+        Index('idx_property_listings_district', 'district'),
+        Index('idx_property_listings_listing_type', 'listing_type'),
+        Index('idx_property_listings_price', 'price_lkr'),
+        Index('idx_property_listings_property_type', 'property_type'),
+        # Public browse: live rows only, newest first, optionally by district.
+        Index(
+            'idx_property_listings_live_browse',
+            'is_active',
+            'is_outlier',
+            'is_duplicate',
+            'listing_type',
+            'district',
+            'price_lkr',
+        ),
+        Index('idx_property_listings_first_seen_at', 'first_seen_at'),
+        Index('idx_property_listings_last_seen_at', 'last_seen_at'),
+        Index('idx_property_listings_content_updated_at', 'content_updated_at'),
+    )

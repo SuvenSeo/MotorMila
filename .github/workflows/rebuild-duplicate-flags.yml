@@ -1,0 +1,51 @@
+name: Rebuild duplicate flags
+
+# Re-runs cross-source duplicate detection with the corrected matching rule.
+# An unknown mileage used to accept any mileage, which flagged roughly half the
+# catalog as duplicate; duplicates are excluded from every live view, so the
+# visible listings halved. Correcting the rule stops new over-flagging but does
+# not clear the flags it already wrote. This does that, deliberately, in batches,
+# and prints before and after.
+#
+# `dry_run` is the default: it reports what would change and writes nothing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry_run or apply"
+        type: choice
+        options:
+          - dry_run
+          - apply
+        default: dry_run
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+
+      - name: Rebuild duplicate flags
+        working-directory: backend
+        env:
+          HOT_DATABASE_URL: ${{ secrets.HOT_DATABASE_URL }}
+          ALLOW_SQLITE_FALLBACK: "false"
+        run: |
+          if [ "${{ github.event.inputs.mode }}" = "apply" ]; then
+            python -m scripts.rebuild_duplicate_flags --apply
+          else
+            python -m scripts.rebuild_duplicate_flags
+          fi

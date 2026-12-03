@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 import structlog
-from sqlalchemy import and_, false, or_, text, update
+from sqlalchemy import and_, false, func, or_, text, update
 from sqlalchemy.orm import Session
 
 from db.models import CarListing
@@ -27,6 +27,13 @@ _STRIP_NON_ALNUM = re.compile(r"[^a-z0-9]")
 
 PRICE_TOLERANCE = 0.03  # 3 %
 MILEAGE_TOLERANCE = 0.05  # 5 %
+# Share of a source's active rows one pass may flag before the pass is treated
+# as a rule fault rather than a finding. is_duplicate removes a row from every
+# live view, so over-matching silently shrinks the catalog.
+DEFAULT_MAX_DUPLICATE_FRACTION = 0.25
+# Below this many active rows a ratio says nothing, and a newly added source
+# with three listings would never dedupe at all.
+MIN_ROWS_FOR_DUPLICATE_FRACTION_GUARD = 20
 
 
 # ---------------------------------------------------------------------------
@@ -108,8 +115,12 @@ def find_duplicate_candidates(
         # No price on the listing: never treat as a duplicate on price alone.
         filters.append(false())
 
-    # Mileage — within band OR candidate mileage is NULL; skip filter when
-    # listing mileage itself is NULL (any mileage is acceptable)
+    # Mileage — within band, or the candidate has none. When the listing has no
+    # usable mileage, "any mileage is acceptable" is not a filter at all: it
+    # collapses every mileage-less car of one make/model/year inside a 3% price
+    # band into a single duplicate cluster. That is the common case in Sri Lanka
+    # and it flagged roughly half the catalog as duplicate, which then vanished
+    # from every live view. Require the district to agree instead.
     if mileage_band is not None:
         low_m, high_m = mileage_band
         filters.append(
@@ -118,6 +129,12 @@ def find_duplicate_candidates(
                 CarListing.mileage.between(low_m, high_m),
             )
         )
+    else:
+        district_lower = _norm(listing.district)
+        if district_lower:
+            filters.append(func.lower(CarListing.district) == district_lower)
+        else:
+            filters.append(CarListing.district.is_(None))
 
     # Over-fetch so the in-Python normalisation pass can still return *limit*.
     rows: list[CarListing] = (
@@ -155,13 +172,46 @@ def _as_utc(dt: Optional[datetime]) -> Optional[datetime]:
     return dt.astimezone(timezone.utc)
 
 
+def _title_tokens(value) -> set[str]:
+    return {
+        token
+        for token in re.split(r"[^a-z0-9]+", str(value or "").lower())
+        if len(token) > 1
+    }
+
+
+def _titles_agree(listing, candidate, min_overlap: float = 0.6) -> bool:
+    """Do two ad titles describe the same listing closely enough?
+
+    Used only when mileage is unknown, where nothing else in the rule
+    separates two distinct cars. Overlap is measured against the smaller title
+    so a long descriptive title does not have to match verbatim.
+    """
+    left = _title_tokens(getattr(listing, "title", None))
+    right = _title_tokens(getattr(candidate, "title", None))
+    if not left or not right:
+        return False
+    return len(left & right) / min(len(left), len(right)) >= min_overlap
+
+
 def _mileage_match(listing, candidate) -> bool:
     """Replicate the DB-side mileage filter of :func:`find_duplicate_candidates`
-    for the *listing* being scanned: no constraint when the listing has no
-    usable mileage, otherwise candidate must be NULL or within the 5% band."""
+    for the *listing* being scanned.
+
+    With a usable mileage the candidate must be NULL or within the 5% band.
+    Without one there is no mileage signal, so the district filter (applied in
+    SQL) carries the narrowing and the titles must still agree.
+    """
     band = _mileage_band(listing.mileage)
     if band is None:
-        return True
+        # Same reasoning as the price rule: a field that is absent on both
+        # sides must not become a wildcard. Unknown mileage needs the district
+        # to agree as well as the titles.
+        left = _norm(getattr(listing, "district", None))
+        right = _norm(getattr(candidate, "district", None))
+        if not left or not right or left != right:
+            return False
+        return _titles_agree(listing, candidate)
     low, high = band
     return candidate.mileage is None or low <= int(candidate.mileage) <= high
 
@@ -170,6 +220,7 @@ def mark_duplicates_batch(
     db: Session,
     batch_size: int = 1000,
     since: Optional[datetime] = None,
+    max_duplicate_fraction: float = DEFAULT_MAX_DUPLICATE_FRACTION,
 ) -> int:
     """Scan non-duplicate listings and flag the lower-id record as
     ``is_duplicate=True`` when a cross-source duplicate pair is detected.
@@ -203,6 +254,11 @@ def mark_duplicates_batch(
             CarListing.year,
             CarListing.price_lkr,
             CarListing.mileage,
+            CarListing.district,
+            # The title is the only corroborating signal when mileage is unknown,
+            # and this query selects columns rather than entities — without it
+            # the check silently compared nothing and returned False.
+            CarListing.title,
             CarListing.scraped_at,
         )
         .filter(and_(*filters))
@@ -258,6 +314,7 @@ def mark_duplicates_batch(
                     "id": int(lower.id),
                     "duplicate_of": int(higher.id),
                     "is_duplicate": True,
+                    "source": lower.source,
                 }
             )
             flagged_ids.add(int(lower.id))
@@ -273,6 +330,47 @@ def mark_duplicates_batch(
                 model=lower.model,
                 year=lower.year,
             )
+
+    # Duplicate-rate guard, the sibling of the deactivation fraction guard.
+    # is_duplicate removes a row from every live view, so a rule that
+    # over-matches does not degrade the catalog, it deletes half of it, with
+    # nothing in the response to say so. A source whose proposed flags exceed
+    # max_duplicate_fraction of its active rows keeps the flags it already has
+    # and is reported instead of applied.
+    guarded_sources: list[str] = []
+    if flag_updates:
+        active_by_source = dict(
+            db.query(CarListing.source, func.count(CarListing.id))
+            .filter(
+                CarListing.is_active == True,  # noqa: E712
+                CarListing.is_duplicate == False,  # noqa: E712
+            )
+            .group_by(CarListing.source)
+            .all()
+        )
+        proposed: dict[str, int] = {}
+        for row in flag_updates:
+            proposed[row["source"]] = proposed.get(row["source"], 0) + 1
+        for source, proposed_count in proposed.items():
+            active_total = int(active_by_source.get(source) or 0)
+            if (
+                active_total >= MIN_ROWS_FOR_DUPLICATE_FRACTION_GUARD
+                and proposed_count / active_total > max_duplicate_fraction
+            ):
+                guarded_sources.append(source)
+                log.warning(
+                    "duplicate_fraction_guard",
+                    source=source,
+                    proposed=proposed_count,
+                    active_total=active_total,
+                    max_fraction=max_duplicate_fraction,
+                )
+        if guarded_sources:
+            guarded_set = set(guarded_sources)
+            flag_updates = [
+                row for row in flag_updates if row["source"] not in guarded_set
+            ]
+            total_marked = len(flag_updates)
 
     # Persist flags: one statement per batch (single round-trip on Postgres).
     if db.bind.dialect.name == "postgresql":

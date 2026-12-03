@@ -19,6 +19,7 @@ import { FilterSidebar } from "@/components/FilterSidebar";
 import { MarketSignalsStrip } from "@/components/MarketSignalsStrip";
 import { FuelMixStrip } from "@/components/FuelMixStrip";
 import { DataFreshnessIndicator } from "@/components/DataFreshnessIndicator";
+import { getListingDataFreshness } from "@/lib/dataFreshness";
 import { SnapshotModeNotice } from "@/components/SnapshotModeNotice";
 import "@/styles/cinematic.css";
 import { RevealSection } from "@/components/RevealSection";
@@ -79,12 +80,12 @@ import { SearchPagination } from "@/components/search/SearchPagination";
 import { NoResultsState, type AlertStatus } from "@/components/search/NoResultsState";
 import { ShowroomHero } from "@/components/home/showroom/ShowroomHero";
 import { MarketTicker } from "@/components/home/showroom/MarketTicker";
-import { VerdictStage } from "@/components/home/showroom/VerdictStage";
 import { DistrictAtlas } from "@/components/home/showroom/DistrictAtlas";
 import { RoadBand } from "@/components/home/showroom/RoadBand";
 import { MaskLine, SrSectionHead } from "@/components/home/showroom/SrReveal";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { HomeMethod, HomeTools } from "@/components/home/HomeSections";
+import { PriceMeasure } from "@/components/home/PriceMeasure";
 import { formatSourceName } from "@/lib/sourceAttribution";
 import "@/styles/home.css";
 import "@/styles/home-photo-hero.css";
@@ -614,6 +615,15 @@ export default function Dashboard() {
   const marketPulseSources = Number(stats?.source_count || liveMarketSnapshot?.source_status?.length || 0);
   const isPriceUnavailableMode = filters.price_availability === "unavailable";
   const listingFreshnessAt = liveMarketSnapshot?.latest_listing_at ?? stats?.last_updated ?? null;
+  const heroFreshness = useMemo(
+    () =>
+      getListingDataFreshness({
+        latestListingAt: liveMarketSnapshot?.latest_listing_at,
+        lastUpdated: stats?.last_updated,
+        t,
+      }),
+    [liveMarketSnapshot?.latest_listing_at, stats?.last_updated, t],
+  );
   // Live source ledger for the hero: real per-marketplace counts, biggest first.
   const heroSources = useMemo(
     () => (liveMarketSnapshot?.source_status || [])
@@ -659,7 +669,9 @@ export default function Dashboard() {
       <ShowroomHero
         eyebrow={
           <>
-            {t("showroom.hero.eyebrow", "Market snapshot")}
+            {heroFreshness.isStale
+              ? t("home.hero.statusSnapshot", "Market snapshot")
+              : t("home.hero.statusLive", "Live market")}
             {marketPulseListings > 0 ? (
               <>
                 <span aria-hidden className="opacity-40">·</span>
@@ -894,7 +906,10 @@ export default function Dashboard() {
       <MarketTicker listings={listings} districts={Number(stats?.district_count || 0)} />
 
 
-      <VerdictStage seed={verdictSeed} enabled={!loadingListings} />
+      {/* ── THE PRICE CHECK — the page's scroll moment: one asking price,
+              placed inside the live distribution of the ads that compete
+              with it. Renders nothing when the sample is too thin. ────── */}
+      <PriceMeasure />
 
       <section id="market" className="sr-lot sr-section scroll-mt-20">
         <div className="mx-auto w-full max-w-[1440px] px-[var(--sr-gutter)] pb-10 pt-2">

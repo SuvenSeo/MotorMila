@@ -29,7 +29,9 @@ MASS_DEACTIVATION_THRESHOLD = 0.50
 PRICE_ANOMALY_THRESHOLD = 0.50
 
 
-def create_scrape_checkpoint(db: Session, source: str) -> dict[str, Any]:
+def create_scrape_checkpoint(
+    db: Session, source: str, *, model: type = CarListing
+) -> dict[str, Any]:
     """Snapshot active listing stats for *source* before a scrape run.
 
     Returns a dict with:
@@ -42,15 +44,15 @@ def create_scrape_checkpoint(db: Session, source: str) -> dict[str, Any]:
     source_lower = source.strip().lower()
     row = (
         db.query(
-            func.count(CarListing.id).label("total"),
-            func.avg(CarListing.price_lkr).label("avg_price"),
-            func.min(CarListing.price_lkr).label("min_price"),
-            func.max(CarListing.price_lkr).label("max_price"),
+            func.count(model.id).label("total"),
+            func.avg(model.price_lkr).label("avg_price"),
+            func.min(model.price_lkr).label("min_price"),
+            func.max(model.price_lkr).label("max_price"),
         )
         .filter(
-            func.lower(CarListing.source) == source_lower,
-            CarListing.is_active == True,  # noqa: E712
-            CarListing.is_outlier == False,  # noqa: E712
+            func.lower(model.source) == source_lower,
+            model.is_active == True,  # noqa: E712
+            model.is_outlier == False,  # noqa: E712
         )
         .one()
     )
@@ -70,6 +72,8 @@ def validate_post_scrape(
     db: Session,
     source: str,
     checkpoint: dict[str, Any],
+    *,
+    model: type = CarListing,
 ) -> list[str]:
     """Compare current active listing stats against a pre-scrape checkpoint.
 
@@ -86,7 +90,7 @@ def validate_post_scrape(
     warnings: list[str] = []
 
     try:
-        after = create_scrape_checkpoint(db, source)
+        after = create_scrape_checkpoint(db, source, model=model)
     except Exception as exc:
         log.warning("scrape_checkpoint_post_query_failed", source=source, error=str(exc))
         return [f"post-scrape checkpoint query failed: {exc}"]
