@@ -116,12 +116,15 @@ describe("Pages SPA routing", () => {
     const expected: Record<string, string> = {
       "/leasing": "/finance",
       "/admin": "/motormila/admin",
-      "/price-index": "/trends",
       "/valuation": "/estimate",
     };
     for (const [from, to] of Object.entries(expected)) {
       expect(cfRedirects).toContainEqual({ from, to, status: 301 });
     }
+    // /price-index is a live destination again (nav entry, prerendered shell,
+    // sitemap, indexable RouteMeta) — a leftover 301 here made the page
+    // unreachable by direct link. Keep the retired-path list honest.
+    expect(cfRedirects.some((r) => r.from === "/price-index")).toBe(false);
   });
 
   it("never lets a _redirects 200 rule shadow a prerendered shell", () => {

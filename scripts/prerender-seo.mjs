@@ -51,6 +51,7 @@ const compactKey = (v) =>
 /** Static routes: path -> [title, description, indexable]. Keep in sync with RouteMeta. */
 const STATIC_ROUTES = {
   "/trends": [`Sri Lanka Vehicle Price Trends — By Make, Model & District | ${SITE}`, "Sri Lanka vehicle price trends over time, by make, model, and district — live asking prices in LKR, not guesses.", true],
+  "/price-index": [`Price Index — ${SITE}`, "Mix-adjusted used-vehicle price index for the Sri Lankan market.", true],
   "/estimate": [`Vehicle Valuation Sri Lanka — What Is My Car Worth? | ${SITE}`, "Estimate a fair market price for any Sri Lankan vehicle from live listing data, before you buy or sell.", true],
   "/calculator": [`Sri Lanka Vehicle Import & Cost Calculator — Duty, Taxes & Total Cost | ${SITE}`, "Break down import duty, taxes, and total cost of ownership for vehicles in Sri Lanka.", true],
   "/ev-hub": [`EV Prices Sri Lanka — Electric Vehicle Pricing, Range & Charging | ${SITE}`, "Electric vehicle pricing, range, battery health, and charging intelligence for Sri Lanka.", true],

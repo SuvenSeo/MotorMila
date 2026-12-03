@@ -1,4 +1,4 @@
-import { Suspense, useState, useEffect, useRef, useCallback } from 'react';
+import { Suspense, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { DeferredSection } from '@/components/DeferredSection';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -337,6 +337,12 @@ export default function ListingDetail() {
     });
   }, [listing]);
 
+  // Full gallery for the carousel (primary photo first). Memoised on the
+  // listing itself: getListingImageList returns a fresh array each call, and
+  // the carousel keys its WebGL setup effect on this identity, so a new array
+  // per render tore down and rebuilt the canvas on every parent update.
+  const galleryImages = useMemo(() => (listing ? getListingImageList(listing) : []), [listing]);
+
   // ── Loading / error / not found ────────────────────────────
   if (loading) return <ListingState kind="loading" />;
   if (loadError) return <ListingState kind="error" onRetry={() => setReloadKey((key) => key + 1)} onHome={() => navigate('/')} />;
@@ -348,8 +354,6 @@ export default function ListingDetail() {
   const displayMake = canonicalizeMake(listing.make) || listing.make;
   const displayModel = canonicalizeModel(listing.model) || listing.model;
   const displayName = `${displayMake} ${displayModel}`;
-  // Full gallery for the carousel (primary photo first).
-  const galleryImages = getListingImageList(listing);
   const listingPrice = Number(listing.price_lkr || 0);
   // Same floor as the verdict (bike 50k, three-wheeler 100k, car 300k): a Rs 85,000 bike is a price, not "Unlisted".
   const hasPrice = Number.isFinite(listingPrice) && listingPrice >= Math.min(100_000, priceFloorLkr(listing.vehicle_category)) && listingPrice <= 500_000_000;
