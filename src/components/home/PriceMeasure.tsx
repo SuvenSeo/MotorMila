@@ -275,7 +275,7 @@ export const PriceMeasure = memo(function PriceMeasure() {
                   <strong>{verdictLabel}</strong>
                   <span className="measure__verdict-delta num">
                     {t("home.measure.delta", "{price} {side} the typical asking price", {
-                      price: formatPrice(Math.abs(delta)),
+                      price: formatPrice(displayDelta),
                       side: below ? t("home.measure.below", "below") : t("home.measure.above", "above"),
                     })}
                   </span>
@@ -283,7 +283,7 @@ export const PriceMeasure = memo(function PriceMeasure() {
               ) : (
                 <>
                   {t("home.measure.gap", "This ad asks {price} {side} the typical asking price.", {
-                    price: formatPrice(Math.abs(delta)),
+                    price: formatPrice(displayDelta),
                     side: below ? t("home.measure.below", "below") : t("home.measure.above", "above"),
                   })}
                 </>
