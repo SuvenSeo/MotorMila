@@ -432,7 +432,6 @@ async def stream_live_market_snapshot(request: Request):
         },
     )
 
-@router.get("/district-prices")
 def merge_district_price_rows(results):
     """Collapse raw district spellings onto one row per district.
 
@@ -460,6 +459,7 @@ def merge_district_price_rows(results):
     return rows
 
 
+@router.get("/district-prices")
 def get_district_prices(response: Response = None, db: Session = Depends(get_db)):  # type: ignore[assignment]
     # Memory hit (same materialized entry) → zero payload transfer.
     dp_anchor = get_cache_anchor(db, "district_prices")
