@@ -551,20 +551,6 @@ def build_small_snapshots(db) -> dict[str, Any]:
     return out
 
 
-def _read_previous_manifest_counts(output_dir: Path) -> dict[str, int]:
-    """listing_count / priced_listing_count from the last export, when readable."""
-    try:
-        previous = json.loads((output_dir / "manifest.json").read_text("utf-8"))
-    except Exception:  # noqa: BLE001 - a first export has nothing to carry
-        return {}
-    counts: dict[str, int] = {}
-    for key in ("listing_count", "priced_listing_count"):
-        value = previous.get(key)
-        if isinstance(value, int) and value >= 0:
-            counts[key] = value
-    return counts
-
-
 def build_snapshot(
     output_dir: Path,
     catalog_limit: int | None = None,
@@ -585,9 +571,25 @@ def build_snapshot(
         # (weekly or manual), which the frontend still reads from R2/CDN.
         if skip_catalog:
             catalog = []
-            priced_count = 0
+            # Ask the database rather than the previous manifest. Carrying the
+            # last file forward was correct in shape and wrong in effect: the
+            # file it carried happened to contain a zero, so a successful
+            # stats-only run rewrote that zero and the count stayed broken.
+            # Two COUNTs are cheap next to the full catalog read this avoids.
+            live_total = db.query(func.count(CarListing.id)).scalar() or 0
+            priced_count = (
+                db.query(func.count(CarListing.id))
+                .filter(
+                    CarListing.price_lkr.isnot(None),
+                    CarListing.price_lkr >= MIN_REASONABLE_PRICE_LKR,
+                    live_listing_filter(),
+                )
+                .scalar()
+                or 0
+            )
         else:
             catalog = build_listing_catalog(db, limit=catalog_limit)
+            live_total = len(catalog)
             priced_count = sum(
                 1
                 for item in catalog
@@ -605,15 +607,12 @@ def build_snapshot(
         # the manifest concluded the catalog was empty. Carry the previous
         # counts forward instead, since the last full export's part files are
         # still on R2 and still what the frontend reads.
-        carried = _read_previous_manifest_counts(output_dir) if skip_catalog else {}
         files = {
             "manifest.json": {
                 "generated_at": generated_at.isoformat(),
                 "schema_version": 1,
-                "listing_count": carried.get("listing_count", len(catalog)),
-                "priced_listing_count": carried.get(
-                    "priced_listing_count", priced_count
-                ),
+                "listing_count": int(live_total),
+                "priced_listing_count": int(priced_count),
                 "files": [
                     "stats-summary.json",
                     "live-market.json",
