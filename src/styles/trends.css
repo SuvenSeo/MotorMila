@@ -4,6 +4,154 @@
    lane's live median answers right under it. Everything below stays quiet.
    ========================================================================== */
 
+/* ── Drawn national index ────────────────────────────────────────────── */
+
+.tr-drawn {
+  --tr-drawn-top: calc(var(--nav-offset, 0px) + var(--tr-drawn-tabs, 0px) + 0.5rem);
+  --tr-drawn-bottom: calc(var(--dock-bottom, 0px) + var(--dock-extra, 0px));
+  position: relative;
+  height: 220svh;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.tr-drawn__pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-items: center;
+  height: 100svh;
+  padding-block: var(--tr-drawn-top) var(--tr-drawn-bottom);
+}
+
+.tr-drawn__inner { width: 100%; }
+
+.tr-drawn__head {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tr-drawn__head h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-title1);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  word-spacing: var(--display-word-spacing);
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .tr-drawn__head h2 { font-size: var(--text-large); }
+}
+
+.tr-drawn__label {
+  color: hsl(var(--muted-foreground));
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tr-drawn__chart {
+  position: relative;
+  height: clamp(8rem, min(42svh, 100svh - var(--tr-drawn-top) - var(--tr-drawn-bottom) - 12rem), 26rem);
+}
+
+.tr-drawn__chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tr-drawn__chart text {
+  fill: hsl(var(--muted-foreground));
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-drawn__grid { stroke: hsl(var(--muted-foreground) / 0.18); }
+
+.tr-drawn__ink,
+.tr-drawn__ghost {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tr-drawn__ghost {
+  stroke: hsl(var(--muted-foreground) / 0.48);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+
+.tr-drawn__ink {
+  stroke: hsl(var(--primary-text));
+  stroke-width: 2;
+  stroke-dasharray: 1 1;
+}
+
+.tr-drawn__rider {
+  fill: hsl(var(--primary-text));
+  stroke: hsl(var(--background));
+  stroke-width: 1.5;
+}
+
+.tr-drawn__readout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7.5rem;
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+  text-align: center;
+}
+
+.tr-drawn__readout-body {
+  display: inline-grid;
+  gap: 0.125rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius);
+  background: hsl(var(--background));
+  font-size: var(--text-footnote);
+  transform: translateY(calc(-100% - 0.5rem));
+}
+
+.tr-drawn__readout-body > span { white-space: nowrap; }
+
+.tr-drawn__final {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.tr-drawn__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.tr-drawn__figure strong {
+  font-size: var(--text-title1);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.tr-drawn:not([data-complete], [data-still]) .tr-drawn__final { opacity: 0; }
+.tr-drawn:is([data-complete], [data-still]) .tr-drawn__readout { visibility: hidden; }
+
+.tr-drawn[data-still] { height: auto; }
+.tr-drawn[data-still] .tr-drawn__pin {
+  position: static;
+  height: auto;
+  padding-block: 2rem;
+}
+.tr-drawn[data-still] .tr-drawn__chart { height: clamp(12rem, 40svh, 24rem); }
+.pg-tabs-wrap + .tr-drawn + .pg-section { padding-top: 2.5rem; }
+
 /* ── Lane bar (hero) ─────────────────────────────────────────────────── */
 
 .tr-lane {

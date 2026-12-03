@@ -2252,6 +2252,12 @@ export const ta = {
   "hub.ladder.noAdsShort": "விளம்பரங்கள் இல்லை",
   "hub.ladder.readoutAds": "ஆண்டுக்கு {min}–{max} விளம்பரங்கள்",
   "hub.ladder.readoutAdsOne": "ஆண்டுக்கு {n} விளம்பரங்கள்",
+  "tr.drawn.change": "முந்தைய மாதத்துடன் ஒப்பிடும்போது {change}",
+  "tr.drawn.chart": "இலங்கையில் பயன்படுத்திய வாகனங்களின் விளம்பர விலைகளுக்கான மாதாந்திரக் குறியீடு",
+  "tr.drawn.eyebrow": "இலங்கை · தேசியச் சந்தை",
+  "tr.drawn.latest": "சமீபத்திய குறியீடு · {period}",
+  "tr.drawn.noChange": "முந்தைய மாதத்துடனான மாற்றம் கிடைக்கவில்லை",
+  "tr.drawn.title": "சந்தை விலைக் குறியீடு",
 } as const;
 
 export type TaKey = keyof typeof ta;

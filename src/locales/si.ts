@@ -2252,6 +2252,12 @@ export const si = {
   "hub.ladder.noAdsShort": "දැන්වීම් නැත",
   "hub.ladder.readoutAds": "වසරකට දැන්වීම් {min}–{max}",
   "hub.ladder.readoutAdsOne": "වසරකට දැන්වීම් {n}",
+  "tr.drawn.change": "පෙර මාසයට සාපේක්ෂව {change}",
+  "tr.drawn.chart": "ශ්‍රී ලංකාවේ පාවිච්චි කළ වාහනවල දැන්වීම් මිල පිළිබඳ මාසික දර්ශකය",
+  "tr.drawn.eyebrow": "ශ්‍රී ලංකාව · ජාතික වෙළෙඳපොළ",
+  "tr.drawn.latest": "නවතම දර්ශකය · {period}",
+  "tr.drawn.noChange": "පෙර මාසයට සාපේක්ෂ වෙනස ලබා ගත නොහැක",
+  "tr.drawn.title": "වෙළෙඳපොළ මිල දර්ශකය",
 } as const;
 
 export type SiKey = keyof typeof si;

@@ -8,6 +8,7 @@ import { PageHero, PageSection, ReportLayout, ListingRail, FaqList } from "@/com
 import { LaneBar } from "@/components/trends/LaneBar";
 import { LaneDistricts } from "@/components/trends/LaneDistricts";
 import { MarketIndex } from "@/components/trends/MarketIndex";
+import { DrawnMarketIndex } from "@/components/trends/DrawnMarketIndex";
 import { HybridBands } from "@/components/trends/HybridBands";
 import { visuals } from "@/lib/visualAssets";
 import { formatPriceLkrMillions } from "@/lib/formatting";
@@ -294,6 +295,7 @@ export default function Trends() {
         </PageHero>
       }
     >
+      <DrawnMarketIndex points={marketIndex?.points} />
       <PageSection
         id="history"
         title={t("trends.section.history", "Price history")}

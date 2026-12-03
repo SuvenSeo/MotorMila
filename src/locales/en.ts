@@ -2252,6 +2252,12 @@ export const en = {
   "hub.ladder.noAdsShort": "no ads",
   "hub.ladder.readoutAds": "{min}–{max} ads a year",
   "hub.ladder.readoutAdsOne": "{n} ads a year",
+  "tr.drawn.change": "{change} from last month",
+  "tr.drawn.chart": "Monthly index of used-vehicle asking prices in Sri Lanka",
+  "tr.drawn.eyebrow": "Sri Lanka · National market",
+  "tr.drawn.latest": "Latest index · {period}",
+  "tr.drawn.noChange": "Month-over-month change unavailable",
+  "tr.drawn.title": "The market price index",
 } as const;
 
 export type EnKey = keyof typeof en;
