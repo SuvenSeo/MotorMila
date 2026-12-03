@@ -2223,6 +2223,22 @@ export const si = {
   "atlas.medianAria": "දැන්වීම් {n}ක් හරහා මධ්‍ය {p}",
   "atlas.noAds": "දැන්වීම් නැත",
   "atlas.title": "මිල තීරණය වන්නේ ප්‍රදේශයෙනි.",
+  "home.hero.statusSnapshot": "වෙළඳපොල දර්ශනය",
+  "home.measure.above": "වැඩි",
+  "home.measure.allModel": "සියලු {make} {model} දැන්වීම්",
+  "home.measure.asking": "ඉල්ලුම් මිල",
+  "home.measure.below": "අඩු",
+  "home.measure.delta": "සාමාන්‍ය ඉල්ලුම් මිලට {side} {price}",
+  "home.measure.eyebrow": "මිල පරීක්ෂාව",
+  "home.measure.gap": "මෙම දැන්වීම සාමාන්‍ය ඉල්ලුම් මිලට {side} {price} ඉල්ලයි.",
+  "home.measure.legendBand": "වෙළඳපොලේ මධ්‍ය භාගය",
+  "home.measure.legendComps": "ඉල්ලුම් මිල අනුව දැන්වීම් {n}",
+  "home.measure.legendCompsSampled": "ඉල්ලුම් මිල අනුව දැන්වීම් {total} න් {n}",
+  "home.measure.open": "මෙම දැන්වීම විවෘත කරන්න",
+  "home.measure.readoutModel": "මෙම මාදිලියේ සජීවී දැන්වීම් {n}",
+  "home.measure.titleAccent": "වෙළඳපොල සමඟ සසඳා.",
+  "home.measure.titleLead": "එක් ඉල්ලුම් මිලක්,",
+  "home.measure.typical": "සාමාන්‍ය {price}",
 } as const;
 
 export type SiKey = keyof typeof si;

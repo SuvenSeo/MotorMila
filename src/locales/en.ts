@@ -2223,6 +2223,22 @@ export const en = {
   "atlas.medianAria": "median {p} across {n} ads",
   "atlas.noAds": "No ads yet",
   "atlas.title": "Price is a postcode.",
+  "home.hero.statusSnapshot": "Market snapshot",
+  "home.measure.above": "above",
+  "home.measure.allModel": "All {make} {model} ads",
+  "home.measure.asking": "Asking price",
+  "home.measure.below": "below",
+  "home.measure.delta": "{price} {side} the typical asking price",
+  "home.measure.eyebrow": "The price check",
+  "home.measure.gap": "This ad asks {price} {side} the typical asking price.",
+  "home.measure.legendBand": "middle half of the market",
+  "home.measure.legendComps": "{n} ads, by asking price",
+  "home.measure.legendCompsSampled": "{n} of {total} ads, by asking price",
+  "home.measure.open": "Open this ad",
+  "home.measure.readoutModel": "{n} live ads of this model",
+  "home.measure.titleAccent": "against the market.",
+  "home.measure.titleLead": "One asking price,",
+  "home.measure.typical": "typical {price}",
 } as const;
 
 export type EnKey = keyof typeof en;

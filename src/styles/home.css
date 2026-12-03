@@ -304,3 +304,13 @@
   .home-tool, .home-tool__arrow { transition: none; }
   .home-tool:hover { translate: none; }
 }
+
+/* Same dot, without the breathing: shown when the feed is past its stale
+   window, so the pill can say "Market snapshot" without a live pulse. */
+.home-hero__dot-idle {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 9999px;
+  background: hsl(var(--muted-foreground) / 0.6);
+}

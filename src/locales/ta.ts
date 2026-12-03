@@ -2223,6 +2223,22 @@ export const ta = {
   "atlas.medianAria": "{n} விளம்பரங்கள் மூலம் சராசரி {p}",
   "atlas.noAds": "விளம்பரங்கள் இல்லை",
   "atlas.title": "விலையை தீர்மானிப்பது பகுதி.",
+  "home.hero.statusSnapshot": "சந்தை நிலவரம்",
+  "home.measure.above": "அதிகம்",
+  "home.measure.allModel": "அனைத்து {make} {model} விளம்பரங்கள்",
+  "home.measure.asking": "கேட்கும் விலை",
+  "home.measure.below": "குறைவு",
+  "home.measure.delta": "வழக்கமான கேட்கும் விலையை விட {price} {side}",
+  "home.measure.eyebrow": "விலை சரிபார்ப்பு",
+  "home.measure.gap": "இந்த விளம்பரம் வழக்கமான கேட்கும் விலையை விட {price} {side} கேட்கிறது.",
+  "home.measure.legendBand": "சந்தையின் நடுப்பாதி",
+  "home.measure.legendComps": "கேட்கும் விலைப்படி {n} விளம்பரங்கள்",
+  "home.measure.legendCompsSampled": "{total} விளம்பரங்களில் {n}, கேட்கும் விலைப்படி",
+  "home.measure.open": "இந்த விளம்பரத்தைத் திற",
+  "home.measure.readoutModel": "இந்த மாடலின் நேரடி விளம்பரங்கள் {n}",
+  "home.measure.titleAccent": "சந்தையுடன் ஒப்பிடும்போது.",
+  "home.measure.titleLead": "ஒரு கேட்கும் விலை,",
+  "home.measure.typical": "வழக்கமான {price}",
 } as const;
 
 export type TaKey = keyof typeof ta;

@@ -1,0 +1,461 @@
+/* ============================================================================
+   The price check — the home page's one scroll moment.
+
+   A pinned stage (240svh, 100svh of it held) where one real asking price is
+   placed inside the live distribution of the ads that compete with it. The
+   stage is driven by src/components/home/PriceMeasure.tsx: the needle is the
+   only property written per frame (--x, in container-width units); the beats
+   are discrete (data-step 0–3) and timed here.
+
+   Data comes from the same sample the plot draws, so the picture is the
+   arithmetic. Nothing here is decorative: without eight comparable ads the
+   component renders nothing at all.
+   ========================================================================== */
+
+.measure {
+  position: relative;
+  height: var(--measure-pin, 240svh);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.measure__pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100svh;
+  overflow: hidden;
+  padding-top: var(--nav-offset, 0px);
+  /* Clear the phone's fixed dock so the verdict and its links stay reachable. */
+  padding-bottom: calc(var(--dock-bottom, 0px) + var(--dock-extra, 0px));
+}
+
+.measure__inner {
+  display: grid;
+  gap: clamp(1rem, 2.4vh, 2rem);
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .measure__inner { padding-inline: 1.5rem; }
+}
+@media (min-width: 1024px) {
+  .measure__inner { padding-inline: 2.5rem; }
+}
+
+/* ── Head ─────────────────────────────────────────────────────────────── */
+
+.measure__eyebrow {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.measure__title {
+  margin-top: 0.6rem;
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1rem + 2.2vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.measure__title-accent { color: hsl(var(--muted-foreground)); }
+
+.measure__readout {
+  margin-top: 0.65rem;
+  font-size: var(--text-footnote);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ── Body: the ad, then the market it sits in ─────────────────────────── */
+
+.measure__body {
+  display: grid;
+  gap: 1.25rem;
+  align-items: end;
+}
+
+@media (min-width: 900px) {
+  .measure__body {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+.measure__ad {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.6rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  background: hsl(var(--card));
+}
+
+@media (min-width: 900px) {
+  .measure__ad {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    border-radius: 1.25rem;
+    overflow: hidden;
+  }
+}
+
+.measure__ad-photo {
+  width: 84px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  background: hsl(var(--muted));
+}
+
+@media (min-width: 900px) {
+  .measure__ad-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+  }
+}
+
+.measure__ad-body {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .measure__ad-body { padding: 1rem 1.15rem 1.15rem; }
+}
+
+.measure__ad-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.measure__ad-year { color: hsl(var(--muted-foreground)); }
+
+.measure__ad-meta {
+  margin-top: 0.2rem;
+  font-size: var(--text-caption);
+  color: hsl(var(--muted-foreground));
+}
+
+.measure__ad-price {
+  margin-top: 0.55rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.measure__ad-label {
+  font-size: var(--text-caption);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ── Plot ─────────────────────────────────────────────────────────────── */
+
+.measure__plot {
+  position: relative;
+  display: block;
+  height: clamp(140px, 30vh, 260px);
+  /* Room above for the price pill, and below for the axis row and legend, so
+     nothing lands on the ad card or the verdict line. */
+  margin: 2rem 0 5rem;
+  container-type: inline-size;
+}
+
+.measure__cols {
+  position: absolute;
+  inset: 0 0 0 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.measure__col {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, hsl(var(--foreground) / 0.46), hsl(var(--foreground) / 0.1));
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+
+.measure__col {
+  animation: measure-col 620ms var(--ease-decelerate) both;
+}
+
+.measure[data-still="true"] .measure__col {
+  animation: none;
+  transform: scaleY(1);
+}
+
+@keyframes measure-col {
+  from { transform: scaleY(0); opacity: 0.2; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+/* The middle half of the market. */
+.measure__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-top: 1px solid hsl(var(--foreground) / 0.16);
+  border-bottom: 1px solid hsl(var(--foreground) / 0.16);
+  background: hsl(var(--foreground) / 0.05);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 700ms var(--ease-decelerate);
+}
+
+.measure[data-step="2"] .measure__band,
+.measure[data-step="3"] .measure__band,
+.measure[data-still="true"] .measure__band {
+  transform: scaleX(1);
+}
+
+/* The typical asking price. */
+.measure__median {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed hsl(var(--foreground) / 0.4);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 640ms var(--ease-decelerate) 120ms;
+}
+
+.measure[data-step="2"] .measure__median,
+.measure[data-step="3"] .measure__median,
+.measure[data-still="true"] .measure__median {
+  transform: scaleY(1);
+}
+
+/* The ad's own asking price. --x is written per frame in 0–1 plot widths. */
+.measure__needle {
+  --x: 0.5;
+  opacity: 0;
+  position: absolute;
+  top: -0.6rem;
+  bottom: -0.6rem;
+  left: 0;
+  width: 0;
+  border-left: 1.5px solid hsl(var(--primary));
+  transform: translate3d(calc(var(--x) * 100cqw), 0, 0);
+  will-change: transform;
+}
+
+.measure[data-still="true"] .measure__needle { opacity: 1; }
+
+.measure__needle-dot {
+  position: absolute;
+  top: -3px;
+  left: -4.25px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+}
+
+.measure__needle-price {
+  position: absolute;
+  top: -1.85rem;
+  left: 0;
+  /* Sits at its line, then flips to the other side of the line rather than
+     hanging off the right edge of the plot. Pure CSS: 100cqw is the plot. */
+  translate: min(0px, calc(100cqw - var(--x) * 100cqw - 100%)) 0;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: var(--text-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.measure__axis {
+  position: absolute;
+  top: calc(100% + 1.55rem);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+
+/* The label belongs to the dashed line, so it travels with it. */
+.measure__median-label {
+  position: absolute;
+  top: 100%;
+  translate: -50% 0.15rem;
+  padding-inline: 0.25rem;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-decelerate) 360ms;
+}
+
+.measure[data-step="2"] .measure__median-label,
+.measure[data-step="3"] .measure__median-label,
+.measure[data-still="true"] .measure__median-label { opacity: 1; }
+
+.measure__caption {
+  position: absolute;
+  top: calc(100% + 2.95rem);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  font-size: var(--text-caption);
+  color: hsl(var(--muted-foreground));
+}
+
+.measure__legend { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+.measure__legend::before {
+  content: "";
+  width: 0.85rem;
+  height: 0.5rem;
+  border-radius: 1px;
+  background: hsl(var(--foreground) / 0.3);
+}
+
+.measure__legend--band::before {
+  background: hsl(var(--foreground) / 0.08);
+  border-top: 1px solid hsl(var(--foreground) / 0.3);
+  border-bottom: 1px solid hsl(var(--foreground) / 0.3);
+}
+
+/* ── Foot: the verdict ────────────────────────────────────────────────── */
+
+.measure__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid hsl(var(--border));
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 500ms var(--ease-decelerate), transform 500ms var(--ease-decelerate);
+}
+
+.measure[data-step="3"] .measure__foot,
+.measure[data-still="true"] .measure__foot {
+  opacity: 1;
+  transform: none;
+}
+
+.measure__verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: var(--text-callout);
+  color: hsl(var(--muted-foreground));
+}
+
+.measure__verdict strong { color: hsl(var(--foreground)); font-weight: 600; }
+.measure__verdict[data-tone="good"] strong { color: hsl(var(--deal-good-text)); }
+.measure__verdict[data-tone="high"] strong { color: hsl(var(--deal-high-text)); }
+
+.measure__verdict-delta {
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+
+.measure__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-left: auto;
+}
+
+.measure__cta {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding-inline: 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition: border-color var(--dur-short) var(--ease-standard), background-color var(--dur-short) var(--ease-standard);
+}
+
+.measure__cta:hover { border-color: hsl(var(--foreground) / 0.3); background: hsl(var(--surface-1, var(--muted)) / 0.6); }
+.measure__cta:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+.measure__cta--quiet { border-color: transparent; color: hsl(var(--muted-foreground)); padding-inline: 0.25rem; }
+.measure__cta--quiet:hover { border-color: transparent; background: transparent; color: hsl(var(--foreground)); }
+
+.measure__progress {
+  display: none;
+  gap: 0.3rem;
+  width: 100%;
+}
+
+.measure__progress span {
+  flex: 1;
+  height: 2px;
+  border-radius: 999px;
+  background: hsl(var(--border));
+  transition: background-color var(--dur-medium) var(--ease-standard);
+}
+
+.measure__progress span[data-on] { background: hsl(var(--foreground) / 0.45); }
+
+@media (min-width: 900px) {
+  .measure__progress { display: flex; }
+}
+
+/* ── Phones: the ad above, the market below, both inside one screen ───── */
+
+@media (max-width: 899px) {
+  .measure { --measure-pin: 200svh; }
+
+  .measure__plot {
+    height: clamp(110px, 20vh, 170px);
+    margin-bottom: 5.2rem;
+  }
+
+  .measure__ad { grid-template-columns: 64px minmax(0, 1fr); padding: 0.5rem; }
+  .measure__ad-photo { width: 64px; }
+  .measure__ad-price { margin-top: 0.3rem; }
+  .measure__caption { font-size: 11px; }
+  .measure__actions { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .measure__band,
+  .measure__median,
+  .measure__foot { transition: none; }
+  .measure[data-step] .measure__col { animation: none; transform: scaleY(1); }
+}

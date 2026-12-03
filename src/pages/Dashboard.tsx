@@ -20,6 +20,7 @@ import { FilterSidebar } from "@/components/FilterSidebar";
 import { MarketSignalsStrip } from "@/components/MarketSignalsStrip";
 import { FuelMixStrip } from "@/components/FuelMixStrip";
 import { DataFreshnessIndicator } from "@/components/DataFreshnessIndicator";
+import { getListingDataFreshness } from "@/lib/dataFreshness";
 import { SnapshotModeNotice } from "@/components/SnapshotModeNotice";
 import "@/styles/cinematic.css";
 import { RevealSection } from "@/components/RevealSection";
@@ -87,6 +88,7 @@ import { HeroFlipWords } from "@/components/motion/HeroFlipWords";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { HeroSlideshow } from "@/components/home/HeroSlideshow";
 import { HomeMethod, HomeTools } from "@/components/home/HomeSections";
+import { PriceMeasure } from "@/components/home/PriceMeasure";
 import { formatSourceName } from "@/lib/sourceAttribution";
 import "@/styles/home.css";
 import "@/styles/home-photo-hero.css";
@@ -616,6 +618,15 @@ export default function Dashboard() {
   const marketPulseSources = Number(stats?.source_count || liveMarketSnapshot?.source_status?.length || 0);
   const isPriceUnavailableMode = filters.price_availability === "unavailable";
   const listingFreshnessAt = liveMarketSnapshot?.latest_listing_at ?? stats?.last_updated ?? null;
+  const heroFreshness = useMemo(
+    () =>
+      getListingDataFreshness({
+        latestListingAt: liveMarketSnapshot?.latest_listing_at,
+        lastUpdated: stats?.last_updated,
+        t,
+      }),
+    [liveMarketSnapshot?.latest_listing_at, stats?.last_updated, t],
+  );
   // Live source ledger for the hero: real per-marketplace counts, biggest first.
   const heroSources = useMemo(
     () => (liveMarketSnapshot?.source_status || [])
@@ -671,9 +682,15 @@ export default function Dashboard() {
 
         <div className="home-photo-hero__inner">
           <div className="home-hero__copy">
+            {/* Say "live" only when the feed is live: past the stale window the
+                same pill reads "Market snapshot" and the dot stops breathing. */}
             <div className="home-hero__status">
-              <span aria-hidden className="home-hero__pulse" />
-              <span className="font-semibold text-foreground">{t("home.hero.statusLive", "Live market")}</span>
+              <span aria-hidden className={heroFreshness.isStale ? "home-hero__dot-idle" : "home-hero__pulse"} />
+              <span className="font-semibold text-foreground">
+                {heroFreshness.isStale
+                  ? t("home.hero.statusSnapshot", "Market snapshot")
+                  : t("home.hero.statusLive", "Live market")}
+              </span>
               {marketPulseListings > 0 ? (
                 <>
                   <span aria-hidden className="text-muted-foreground/60">·</span>
@@ -942,6 +959,11 @@ export default function Dashboard() {
           </div>
         ) : null}
       </section>
+
+      {/* ── THE PRICE CHECK — the page's scroll moment: one asking price,
+              placed inside the live distribution of the ads that compete
+              with it. Renders nothing when the sample is too thin. ────── */}
+      <PriceMeasure />
 
       <section id="market" className="scroll-mt-20">
         <div className="mx-auto max-w-[1560px] px-5 pb-8 pt-8 sm:px-6 lg:pb-12 lg:pt-14">
