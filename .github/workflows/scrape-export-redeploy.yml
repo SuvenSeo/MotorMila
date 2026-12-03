@@ -45,6 +45,10 @@ on:
         description: "Rebuild motormila.pages.dev with refreshed snapshots (uploads to R2, then retries the latest github:push production deployment; needs CLOUDFLARE_API_TOKEN)"
         type: boolean
         default: true
+      publish:
+        description: "Upload snapshots to R2. Turn off only for an artifact-only run — the frontend reads R2, so an unpublished export changes nothing users can see."
+        type: boolean
+        default: true
 
 concurrency:
   group: scrape-export-redeploy
@@ -208,7 +212,8 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-      - name: Optional R2 upload
+      - name: Publish snapshots to R2
+        if: ${{ inputs.publish }}
         working-directory: backend
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
@@ -218,9 +223,19 @@ jobs:
           R2_PREFIX: ${{ secrets.R2_PREFIX }}
           SNAPSHOT_SOURCE_DIR: ../public/snapshots/latest
         run: |
+          # This used to exit 0, so the job went green having published
+          # nothing: the snapshots were written into the runner, uploaded as a
+          # seven-day artifact nobody reads, and R2 — which is what the
+          # frontend actually serves — kept its previous generation. Two green
+          # export runs left every file at its old Last-Modified, and the only
+          # way to tell was to compare timestamps by hand.
+          #
+          # A missing secret is now a failure, not a skip. Pass publish=false
+          # for a deliberate artifact-only run.
           if [ -z "${R2_ACCOUNT_ID}" ] || [ -z "${R2_ACCESS_KEY_ID}" ] || [ -z "${R2_SECRET_ACCESS_KEY}" ] || [ -z "${R2_BUCKET}" ]; then
-            echo "R2 secrets not fully configured — skipping R2 upload."
-            exit 0
+            echo "::error::R2 secrets not configured. Snapshots were exported but NOT published, so nothing users read has changed."
+            echo "Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET, or run with publish=false for an artifact-only export."
+            exit 1
           fi
           pip install -q boto3
           python upload_snapshots_r2.py
@@ -228,7 +243,7 @@ jobs:
   redeploy:
     runs-on: ubuntu-latest
     needs: [refresh-snapshots]
-    if: ${{ always() && inputs.redeploy && needs.refresh-snapshots.result == 'success' }}
+    if: ${{ always() && inputs.redeploy && inputs.publish && needs.refresh-snapshots.result == 'success' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
