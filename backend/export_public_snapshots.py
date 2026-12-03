@@ -551,8 +551,32 @@ def build_small_snapshots(db) -> dict[str, Any]:
     return out
 
 
-def build_snapshot(output_dir: Path, catalog_limit: int | None = None, *, skip_catalog: bool = False) -> dict[str, Any]:
-    db = SessionLocal()
+def _read_previous_manifest_counts(output_dir: Path) -> dict[str, int]:
+    """listing_count / priced_listing_count from the last export, when readable."""
+    try:
+        previous = json.loads((output_dir / "manifest.json").read_text("utf-8"))
+    except Exception:  # noqa: BLE001 - a first export has nothing to carry
+        return {}
+    counts: dict[str, int] = {}
+    for key in ("listing_count", "priced_listing_count"):
+        value = previous.get(key)
+        if isinstance(value, int) and value >= 0:
+            counts[key] = value
+    return counts
+
+
+def build_snapshot(
+    output_dir: Path,
+    catalog_limit: int | None = None,
+    *,
+    skip_catalog: bool = False,
+    db=None,
+) -> dict[str, Any]:
+    # `db` lets a test drive a real export against an in-memory database instead
+    # of standing up the configured one.
+    owns_db = db is None
+    if owns_db:
+        db = SessionLocal()
     generated_at = datetime.now(timezone.utc)
     try:
         # Full-catalog reads transfer the whole car_listings table (egress).
@@ -575,12 +599,21 @@ def build_snapshot(output_dir: Path, catalog_limit: int | None = None, *, skip_c
         # the last good file on R2 and break make→model drilldowns.
         skip_derived = skip_catalog
 
+        # A stats-only run skips the catalog, so `catalog` is empty. Writing
+        # the manifest from it published listing_count: 0 next to a
+        # district-prices file carrying 130,598 listings, and anything reading
+        # the manifest concluded the catalog was empty. Carry the previous
+        # counts forward instead, since the last full export's part files are
+        # still on R2 and still what the frontend reads.
+        carried = _read_previous_manifest_counts(output_dir) if skip_catalog else {}
         files = {
             "manifest.json": {
                 "generated_at": generated_at.isoformat(),
                 "schema_version": 1,
-                "listing_count": len(catalog),
-                "priced_listing_count": priced_count,
+                "listing_count": carried.get("listing_count", len(catalog)),
+                "priced_listing_count": carried.get(
+                    "priced_listing_count", priced_count
+                ),
                 "files": [
                     "stats-summary.json",
                     "live-market.json",
@@ -626,7 +659,8 @@ def build_snapshot(output_dir: Path, catalog_limit: int | None = None, *, skip_c
             write_json(output_dir / filename, payload)
         return files["manifest.json"]
     finally:
-        db.close()
+        if owns_db:
+            db.close()
 
 
 def build_entity_indexes(output_dir: Path) -> None:
