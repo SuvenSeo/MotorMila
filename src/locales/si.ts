@@ -2265,6 +2265,12 @@ export const si = {
   "hwp.explainCount": "ඇස්තමේන්තුවට යොදාගත් දැන්වීම්",
   "hwp.eyebrow": "ක්‍රමය",
   "hwp.title": "දැන්වීමකින් මිල ඇස්තමේන්තුවක් සකසන හැටි",
+  "tr.drawn.change": "පෙර මාසයට සාපේක්ෂව {change}",
+  "tr.drawn.chart": "ශ්‍රී ලංකාවේ පාවිච්චි කළ වාහනවල දැන්වීම් මිල පිළිබඳ මාසික දර්ශකය",
+  "tr.drawn.eyebrow": "ශ්‍රී ලංකාව · ජාතික වෙළෙඳපොළ",
+  "tr.drawn.latest": "නවතම දර්ශකය · {period}",
+  "tr.drawn.noChange": "පෙර මාසයට සාපේක්ෂ වෙනස ලබා ගත නොහැක",
+  "tr.drawn.title": "වෙළෙඳපොළ මිල දර්ශකය",
 } as const;
 
 export type SiKey = keyof typeof si;

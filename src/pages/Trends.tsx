@@ -1,6 +1,6 @@
-import { Suspense, memo, startTransition, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { getMakes, getModels, getPriceTrendSeries, getHybridBands, getListings } from "@/services/api";
+import { getMakes, getModels, getPriceTrendSeries, getHybridBands, getListings, getPriceIndex } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/error-state";
@@ -8,6 +8,7 @@ import { PageHero, PageSection, ReportLayout, ListingRail, FaqList } from "@/com
 import { LaneBar } from "@/components/trends/LaneBar";
 import { LaneDistricts } from "@/components/trends/LaneDistricts";
 import { MarketIndex } from "@/components/trends/MarketIndex";
+import { DrawnMarketIndex } from "@/components/trends/DrawnMarketIndex";
 import { HybridBands } from "@/components/trends/HybridBands";
 import { visuals } from "@/lib/visualAssets";
 import { formatPriceLkrMillions } from "@/lib/formatting";
@@ -22,7 +23,7 @@ import { ProFeatureLock } from "@/components/ProFeatureLock";
 import { useAppPreferences } from "@/lib/appPreferences";
 import { useAuth } from "@/lib/authContext";
 import { FREE_TRENDS_MONTHS, freePlanText, hasFullPlatformAccess, takeLastMonths } from "@/lib/planLimits";
-import type { CarListing, FilterState, HybridBandsData, PriceTrendPoint } from "@/types/car";
+import type { CarListing, FilterState, HybridBandsData, PriceIndex, PriceTrendPoint } from "@/types/car";
 import "@/styles/trends.css";
 
 // Recharts (chart-vendor) sits behind its own chunk: the hero chart loads once
@@ -75,6 +76,21 @@ export default function Trends() {
   const [hybridBands, setHybridBands] = useState<HybridBandsData | null>(null);
   const [hybridLoading, setHybridLoading] = useState(false);
   const [hybridError, setHybridError] = useState<string | null>(null);
+  const [marketIndex, setMarketIndex] = useState<PriceIndex | null>();
+  const marketIndexRequest = useRef<Promise<PriceIndex>>();
+
+  useEffect(() => {
+    let cancelled = false;
+    marketIndexRequest.current ??= getPriceIndex();
+    marketIndexRequest.current
+      .then((data) => {
+        if (!cancelled) setMarketIndex(data);
+      })
+      .catch(() => {
+        if (!cancelled) setMarketIndex(null);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const setLane = useCallback(
     (patch: Partial<Record<LaneField, string>>, opts?: { replace?: boolean }) => {
@@ -279,6 +295,7 @@ export default function Trends() {
         </PageHero>
       }
     >
+      <DrawnMarketIndex points={marketIndex?.points} />
       <PageSection
         id="history"
         title={t("trends.section.history", "Price history")}
@@ -351,7 +368,7 @@ export default function Trends() {
         title={t("trends.market.title", "The whole market")}
         description={t("trends.market.body", "The MotorMila price index tracks the median asking price of every car on sale, so you can tell a model's move from the market's.")}
       >
-        <MarketIndex make={selectedMake} />
+        <MarketIndex make={selectedMake} data={marketIndex} />
       </PageSection>
 
       <PageSection

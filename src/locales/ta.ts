@@ -2265,6 +2265,12 @@ export const ta = {
   "hwp.explainCount": "மதிப்பீட்டுக்குப் பயன்படுத்திய விளம்பரங்கள்",
   "hwp.eyebrow": "செயல்முறை",
   "hwp.title": "ஒரு விளம்பரத்திலிருந்து விலையை மதிப்பிடுவது எப்படி",
+  "tr.drawn.change": "முந்தைய மாதத்துடன் ஒப்பிடும்போது {change}",
+  "tr.drawn.chart": "இலங்கையில் பயன்படுத்திய வாகனங்களின் விளம்பர விலைகளுக்கான மாதாந்திரக் குறியீடு",
+  "tr.drawn.eyebrow": "இலங்கை · தேசியச் சந்தை",
+  "tr.drawn.latest": "சமீபத்திய குறியீடு · {period}",
+  "tr.drawn.noChange": "முந்தைய மாதத்துடனான மாற்றம் கிடைக்கவில்லை",
+  "tr.drawn.title": "சந்தை விலைக் குறியீடு",
 } as const;
 
 export type TaKey = keyof typeof ta;

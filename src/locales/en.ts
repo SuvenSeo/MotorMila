@@ -2265,6 +2265,12 @@ export const en = {
   "hwp.explainCount": "Ads behind the estimate",
   "hwp.eyebrow": "The method",
   "hwp.title": "How an ad becomes a price estimate",
+  "tr.drawn.change": "{change} from last month",
+  "tr.drawn.chart": "Monthly index of used-vehicle asking prices in Sri Lanka",
+  "tr.drawn.eyebrow": "Sri Lanka · National market",
+  "tr.drawn.latest": "Latest index · {period}",
+  "tr.drawn.noChange": "Month-over-month change unavailable",
+  "tr.drawn.title": "The market price index",
 } as const;
 
 export type EnKey = keyof typeof en;
