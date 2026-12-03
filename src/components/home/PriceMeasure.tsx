@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -11,6 +11,7 @@ import { getListingImageList } from "@/lib/listingImage";
 import { slugifyHubSegment } from "@/lib/makeNormalization";
 import { formatSourceName } from "@/lib/sourceAttribution";
 import type { CarListing, FilterState } from "@/types/car";
+import { clamp01, easeOutCubic, insetVar, quantile, rangeOf, useBottomOverlayInset, useScrollStage } from "@/lib/scrollStage";
 import "@/styles/price-measure.css";
 
 /**
@@ -35,18 +36,6 @@ const MIN_BUCKETS = 14;
 /** How much scroll the pin holds: one screen of travel on desktop. */
 const PIN_VH_DESKTOP = 200;
 
-const quantile = (sorted: number[], q: number): number => {
-  if (!sorted.length) return 0;
-  const pos = (sorted.length - 1) * q;
-  const base = Math.floor(pos);
-  const rest = pos - base;
-  return sorted[base + 1] !== undefined ? sorted[base] + rest * (sorted[base + 1] - sorted[base]) : sorted[base];
-};
-
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const rangeOf = (v: number, a: number, b: number) => clamp01((v - a) / (b - a));
-const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
-
 type MeasureView = {
   subject: CarListing;
   count: number;
@@ -58,6 +47,8 @@ type MeasureView = {
   ask: number;
   xAsk: number;
   xMedian: number;
+  /** The gap between the two printed prices, so the arithmetic on screen adds up. */
+  displayDelta: number;
   xBandStart: number;
   xBandWidth: number;
   delta: number;
@@ -106,6 +97,7 @@ function buildView(subject: CarListing, prices: number[], total: number): Measur
     ask,
     xAsk: clamp01(x(ask)),
     xMedian: x(median),
+    displayDelta: Math.abs(Math.round(ask / 10_000) / 100 - Math.round(median / 10_000) / 100) * 1_000_000,
     xBandStart: x(p25),
     xBandWidth: Math.max(0.02, x(p75) - x(p25)),
     delta: ask - median,
@@ -120,108 +112,69 @@ export const PriceMeasure = memo(function PriceMeasure() {
   const sectionRef = useRef<HTMLElement>(null);
   const needleRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(still ? 3 : 0);
+  const bottomInset = useBottomOverlayInset();
 
-  const subjectQuery = useQuery({
-    queryKey: ["price-measure-subject"],
+  /**
+   * One query, not two hooks in sequence: the first ad with a photo is not
+   * always the one with a market behind it (a cold snapshot's newest car can be
+   * the only one of its model), so this walks the newest few and keeps the
+   * first whose model actually has eight comparable ads. Sorting and dedupe are
+   * the API's; this only picks and measures.
+   */
+  const measureQuery = useQuery({
+    queryKey: ["price-measure", "cars"],
     queryFn: async () => {
       const { listings } = await getListings({ sort: "best_match", page: 1, vehicle_category: "cars" });
-      return listings.find((l) => Number(l.price_lkr) > 0 && getListingImageList(l).length > 0) ?? null;
+      const candidates = listings
+        .filter((l) => Number(l.price_lkr) > 0 && getListingImageList(l).length > 0)
+        .filter((l, i, all) => all.findIndex((x) => x.make === l.make && x.model === l.model) === i)
+        .slice(0, 4);
+
+      for (const candidate of candidates) {
+        const sample = await getListingPriceSample(
+          {
+            make: candidate.make,
+            model: candidate.model,
+            sort: "newest",
+            page: 1,
+            vehicle_category: (candidate.vehicle_category || "cars") as FilterState["vehicle_category"],
+          },
+          100,
+        );
+        const view = buildView(candidate, sample.prices, sample.total);
+        if (view) return view;
+      }
+      return null;
     },
     staleTime: QUERY_STALE.hub,
     retry: 0,
   });
 
-  const subject = subjectQuery.data ?? null;
-  const make = subject?.make ?? "";
-  const model = subject?.model ?? "";
+  const view = measureQuery.data ?? null;
 
-  const sampleQuery = useQuery({
-    queryKey: ["price-measure-sample", make, model],
-    enabled: Boolean(make && model),
-    queryFn: () =>
-      getListingPriceSample(
-        {
-          make,
-          model,
-          sort: "newest",
-          page: 1,
-          vehicle_category: (subject?.vehicle_category || "cars") as FilterState["vehicle_category"],
-        },
-        100,
-      ),
-    staleTime: QUERY_STALE.hub,
-    retry: 0,
-  });
-
-  const view = useMemo(
-    () => (subject && sampleQuery.data ? buildView(subject, sampleQuery.data.prices, sampleQuery.data.total) : null),
-    [subject, sampleQuery.data],
-  );
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    const needle = needleRef.current;
-    if (!el || !needle || !view || still) return;
-
-    let raf = 0;
-    let onScreen = false;
-    let last = -1;
-    let stepNow = -1;
-
-    const frame = () => {
-      raf = 0;
-      if (!onScreen) return;
-      const rect = el.getBoundingClientRect();
-      const travel = Math.max(1, rect.height - window.innerHeight);
-      const p = clamp01(-rect.top / travel);
-
-      // 0.16 the band and the median · 0.52 the verdict. The columns draw in
-      // on arrival (a timed entrance), so the stage never opens on an empty plot.
+  // One rAF loop for the section, running only while it is on screen. The
+  // needle is the only property written per frame; the beats are discrete
+  // step switches so the rest is timed CSS.
+  useScrollStage(
+    sectionRef,
+    (p) => {
       const next = p >= 0.52 ? 3 : p >= 0.16 ? 2 : p >= 0.08 ? 1 : 0;
-      if (next !== stepNow) {
-        stepNow = next;
-        setStep(next);
-      }
+      setStep((current) => (current === next ? current : next));
 
-      if (Math.abs(p - last) > 0.0005) {
-        last = p;
-        // The needle starts on the typical price and travels to this ad's
-        // asking price: the distance it covers is the gap the verdict names.
-        const travelIn = easeOutCubic(rangeOf(p, 0.12, 0.46));
-        const x = view.xMedian + (view.xAsk - view.xMedian) * travelIn;
-        needle.style.setProperty("--x", String(x));
-        needle.style.opacity = String(rangeOf(p, 0.04, 0.12));
-      }
-      raf = requestAnimationFrame(frame);
-    };
-
-    const kick = () => {
-      if (!raf && onScreen) raf = requestAnimationFrame(frame);
-    };
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        onScreen = entry.isIntersecting;
-        if (onScreen) kick();
-      },
-      { rootMargin: "10% 0px" },
-    );
-    io.observe(el);
-    window.addEventListener("scroll", kick, { passive: true });
-    window.addEventListener("resize", kick);
-    kick();
-
-    return () => {
-      io.disconnect();
-      window.removeEventListener("scroll", kick);
-      window.removeEventListener("resize", kick);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [view, still]);
+      const needle = needleRef.current;
+      if (!needle) return;
+      // The needle starts on the typical price and travels to this ad's
+      // asking price: the distance it covers is the gap the verdict names.
+      const travelIn = easeOutCubic(rangeOf(p, 0.12, 0.46));
+      needle.style.setProperty("--x", String(view.xMedian + (view.xAsk - view.xMedian) * travelIn));
+      needle.style.opacity = String(rangeOf(p, 0.04, 0.12));
+    },
+    Boolean(view) && !still,
+  );
 
   if (!view) return null;
 
-  const { subject: ad, count, total, columns, median, ask, delta, verdictLabel, band } = view;
+  const { subject: ad, count, total, columns, median, ask, delta, displayDelta, verdictLabel, band } = view;
   const modelPath = `/cars/${encodeURIComponent(slugifyHubSegment(ad.make))}/${encodeURIComponent(slugifyHubSegment(ad.model))}`;
   const photo = getListingImageList(ad)[0];
   const below = delta < 0;
@@ -234,7 +187,10 @@ export const PriceMeasure = memo(function PriceMeasure() {
       data-step={still ? 3 : step}
       data-still={still ? "true" : undefined}
       aria-labelledby="measure-title"
-      style={{ ["--measure-pin" as string]: `${PIN_VH_DESKTOP}svh` }}
+      style={{
+        ["--measure-pin" as string]: `${PIN_VH_DESKTOP}svh`,
+        ["--stage-bottom" as string]: insetVar(bottomInset),
+      }}
     >
       <div className="measure__pin">
         <div className="measure__inner">
@@ -320,7 +276,7 @@ export const PriceMeasure = memo(function PriceMeasure() {
                   <strong>{verdictLabel}</strong>
                   <span className="measure__verdict-delta num">
                     {t("home.measure.delta", "{price} {side} the typical asking price", {
-                      price: formatPrice(Math.abs(delta)),
+                      price: formatPrice(displayDelta),
                       side: below ? t("home.measure.below", "below") : t("home.measure.above", "above"),
                     })}
                   </span>
@@ -328,7 +284,7 @@ export const PriceMeasure = memo(function PriceMeasure() {
               ) : (
                 <>
                   {t("home.measure.gap", "This ad asks {price} {side} the typical asking price.", {
-                    price: formatPrice(Math.abs(delta)),
+                    price: formatPrice(displayDelta),
                     side: below ? t("home.measure.below", "below") : t("home.measure.above", "above"),
                   })}
                 </>

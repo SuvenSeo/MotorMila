@@ -11,6 +11,8 @@ import { useAppPreferences } from "@/lib/appPreferences";
 import { LISTING_SOURCES } from "@/lib/listingSources";
 import { HOW_WE_PRICE_ANCHORS } from "@/lib/howWePrice";
 import { WorkedExample } from "@/components/pricing/WorkedExample";
+import { MethodPath } from "@/components/pricing/MethodPath";
+import { usePricingExample } from "@/lib/usePricingExample";
 import "@/styles/listing-page.css";
 
 /**
@@ -69,6 +71,7 @@ function Pips({ n }: { n: number }) {
 
 export default function HowWePrice() {
   const { t } = useAppPreferences();
+  const example = usePricingExample();
   const A = HOW_WE_PRICE_ANCHORS;
 
   const toc: Array<{ id: string; label: string }> = [
@@ -96,7 +99,7 @@ export default function HowWePrice() {
   ];
 
   return (
-    <PageCanvas ambient="none">
+    <PageCanvas ambient="none" className="overflow-clip">
       <CineHeader
         eyebrow={t("howPrice.eyebrow", "Methodology")}
         lead={t("howPrice.cine.lead", "How we score")}
@@ -109,8 +112,10 @@ export default function HowWePrice() {
         imagePosition="55% 45%"
       />
 
+      <MethodPath total={example.total} sample={example.ex?.fmv.sample_size ?? null} />
+
       <PageBody className="pb-20 pt-8 lg:pt-14">
-        <WorkedExample />
+        <WorkedExample {...example} />
         <div className="grid gap-10 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-16 xl:gap-24">
           {/* On this page: a numbered hairline index, sticky beside the text on desktop. */}
           <nav aria-label={t("howPrice.tocAria", "On this page")} className="cine-hwp-toc min-w-0">

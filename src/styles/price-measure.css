@@ -27,8 +27,9 @@
   height: 100svh;
   overflow: hidden;
   padding-top: var(--nav-offset, 0px);
-  /* Clear the phone's fixed dock so the verdict and its links stay reachable. */
-  padding-bottom: calc(var(--dock-bottom, 0px) + var(--dock-extra, 0px));
+  /* Clear the phone's fixed chrome — dock, promo strip or both — so the last
+     line and its links stay reachable. Measured by useBottomOverlayInset. */
+  padding-bottom: var(--stage-bottom, 0px);
 }
 
 .measure__inner {
@@ -442,9 +443,18 @@
   .measure { --measure-pin: 200svh; }
 
   .measure__plot {
-    height: clamp(110px, 20vh, 170px);
-    margin-bottom: 5.2rem;
+    height: clamp(96px, 15vh, 128px);
+    margin: 1.4rem 0 4.6rem;
   }
+
+  /* The phone's pinned screen is short once the header and the dock are
+     reserved. The readout repeats what the card says, and the legend repeats
+     the axis, so both step aside rather than pushing the verdict under the dock. */
+  .measure__readout,
+  .measure__legend { display: none; }
+
+  .measure__inner { gap: 0.75rem; }
+  .measure__head { display: none; }
 
   .measure__ad { grid-template-columns: 64px minmax(0, 1fr); padding: 0.5rem; }
   .measure__ad-photo { width: 64px; }

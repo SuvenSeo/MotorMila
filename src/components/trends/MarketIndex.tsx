@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
-import { getPriceIndex } from "@/services/api";
+import { useMemo } from "react";
 import type { PriceIndex, PriceIndexPoint } from "@/types/car";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppPreferences } from "@/lib/appPreferences";
@@ -49,29 +48,11 @@ function Change({ pct }: { pct: number | null | undefined }) {
  * every car, base month = 100) and the same index for each major make, with
  * the make on screen picked out.
  */
-export function MarketIndex({ make }: { make: string }) {
+export function MarketIndex({ make, data }: { make: string; data: PriceIndex | null | undefined }) {
   const { t } = useAppPreferences();
-  const [data, setData] = useState<PriceIndex | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
-  useEffect(() => {
-    let cancelled = false;
-    getPriceIndex()
-      .then((d) => {
-        if (cancelled) return;
-        setData(d);
-        setState(d?.points?.length ? "ready" : "error");
-      })
-      .catch(() => {
-        if (!cancelled) setState("error");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (state === "loading") return <Skeleton shape="chart" className="h-56" />;
-  if (state === "error" || !data) {
+  if (data === undefined) return <Skeleton shape="chart" className="h-56" />;
+  if (!data?.points?.length) {
     return <p className="tr-note">{t("trends.market.unavailable", "The market index isn't available right now.")}</p>;
   }
 

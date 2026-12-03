@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/error-state";
 import { FaqList, ListingRail, PageHero, PageSection, ReportLayout } from "@/components/page";
 import { DistrictRanking } from "@/components/hub/DistrictRanking";
+import { ModelLadder } from "@/components/hub/ModelLadder";
 import { PriceBars } from "@/components/hub/hubSections";
 import { BRAND } from "@/lib/brand";
 import { formatPriceLkrMillions } from "@/lib/formatting";
@@ -222,6 +223,7 @@ export default function MakeModelHub() {
     label: String(b.yom),
     value: Number(b.median_price_lkr),
     note: t("trends.districts.ads", "{n} ads", { n: b.listing_count.toLocaleString("en-US") }),
+    ads: b.listing_count,
     to: `/cars/${encodeURIComponent(makeSlug)}/${encodeURIComponent(modelSlug)}/${b.yom}`,
     highlight: yearOk && b.yom === yearFilter,
   }));
@@ -321,6 +323,17 @@ export default function MakeModelHub() {
           />
         </PageSection>
       ) : null}
+
+      {/* ── THE YEAR LADDER — the hub's scroll moment: the years of this
+              model walk down a rail until the rungs become the one number the
+              question needs, what a year of age costs here. Renders nothing
+              below three years. ────────────────────────────────────────── */}
+      <ModelLadder
+        make={makeDisplay}
+        model={modelDisplay}
+        rows={yearRows}
+        median={insight?.median_price_lkr ?? null}
+      />
 
       {yearRows.length > 1 ? (
         <PageSection
