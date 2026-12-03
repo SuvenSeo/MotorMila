@@ -282,9 +282,9 @@ export function SiteHeader() {
             <kbd className="mm-search__kbd">{isMac ? "⌘K" : "Ctrl K"}</kbd>
           </button>
 
-          <ThemeToggle />
-          <div className="hidden md:flex">
-            <LocaleSwitcher />
+          <div className="hidden items-center gap-0.5 sm:flex">
+            <ThemeToggle />
+            <div className="hidden md:flex"><LocaleSwitcher /></div>
           </div>
           <NotificationBell />
 
@@ -320,7 +320,7 @@ export function SiteHeader() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <button type="button" className="mm-signin" onClick={() => setSignInOpen(true)}>
+            <button type="button" className="mm-signin mm-signin--nav hidden sm:inline-flex" onClick={() => setSignInOpen(true)}>
               {t("nav.signIn", "Sign In")}
             </button>
           )}

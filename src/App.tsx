@@ -17,6 +17,7 @@ import { SiteHeader } from "@/components/header/SiteHeader";
 import { CommandPaletteHost } from "@/components/CommandPaletteHost";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
+import { ShowroomCursor } from "@/components/motion/ShowroomCursor";
 import { RouteMeta } from "@/components/RouteMeta";
 import { MobileAppPromo } from "@/components/MobileAppPromo";
 import { AuthProvider, useAuth } from "@/lib/authContext";
@@ -244,6 +245,7 @@ const App = () => {
           <LazyMotion features={domAnimation}>
           <MotionConfig reducedMotion="user">
             <ScrollProgressBar />
+            <ShowroomCursor />
             {/* Toasts sit under the header, clear of the bottom dock (nav, compare). */}
             <Sonner position="top-center" offset={76} mobileOffset={{ top: 72 }} />
             <HistoryRouter history={appHistory} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

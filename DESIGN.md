@@ -115,3 +115,62 @@ The hero carries `.theme-photo`, which always takes the dark tokens, so anything
 The one exception is `/mobile-app`, which keeps its own hero built around the phone and real screenshots (owner decision, 28 November 2026).
 
 Photo choices: district pages use the real place when we have it (`districtVisual`: Colombo, Kandy, Galle, Gampaha) and a neutral used-car yard otherwise. Never show one town as another.
+
+## Showroom (2 December 2026): the market as an instrument
+
+The homepage was rebuilt around one idea: **Motormila is a measuring device for the
+island's car market**, so the page behaves like precision hardware rather than a
+dealer brochure. Photography is a night plate under a scrim; type does the
+shouting; data is set in hairlines and tabular figures with the same rules
+everywhere.
+
+**Surfaces and colour.** Two palettes, one system. Marketing sections use
+neutral anodised ink (`#05070a` ground, `#0a0c10` plates) with `--sr-fg` ivory
+text, `--sr-dim` for body and `--sr-faint` for labels. The brand blue
+(`#0A7AFF`) is reserved for signal: the active index number, the gauge band,
+sampled ad dots, focus rings and one call to action per screen. Deal green and
+ember only mark price position. Light theme is the same system on paper
+(`#f3efe8` ground, `#f6f3ef` plates, ink type), never an inversion. The
+inventory keeps the product's own tokens, re-pointed inside `.sr-lot` so cards,
+filters and chips share the neutral greys.
+
+**Type.** Cal Sans only, unchanged. Display roles run at `clamp(2.9rem, 6.95vw,
+7rem)` with −0.033em tracking and 0.94 line height; section titles
+`clamp(2.1rem, 4.4vw, 4rem)`; micro labels are 9.5–11px, 600–700 weight, 0.14–
+0.28em tracking, uppercase (Latin only — Sinhala and Tamil drop the tracking and
+sit at 12.5px mixed case). Figures always use tabular numerals.
+
+**Structure and spacing.** A 1440px shell with one gutter
+(`clamp(1.25rem, 4vw, 4rem)`) shared by hero copy, lot header and every section.
+Sections are separated by a single hairline and `clamp(4.5rem, 8vw, 8rem)`
+vertical space. Chrome is one system: 1px rules, corner ticks, 3px radii on
+plates, no shadows except the floating header capsule and the mega panel.
+
+**Motion.** Scroll-linked parallax on the hero plate only, mask-reveal
+headlines once per section, a single light sweep and film grain on the hero,
+count-up figures, and hover-only magnetic nudges. Everything degrades to a
+still page under `prefers-reduced-motion` and low-data mode.
+
+**Components** live in `src/components/home/showroom/` with styles in
+`src/styles/showroom.css` (prefix `.sr-`):
+
+- `ShowroomHero` — night plate, masked headline, live readout floor. Phones get
+  their own composition: copy and search on solid ink, the vehicle in a plate
+  beneath, metrics two-up with freshness on its own row.
+- `MarketTicker` — the live feed as a trading tape; hidden below 600px.
+- `VerdictStage` — one real ad plotted against every priced comparable on a
+  single axis (band, median, sample dots, marker). When our copy of the ad has no
+  photo it shows a spec rail that points to the original ad instead of a
+  stand-in vehicle.
+- `DistrictAtlas` — the 25 district outlines, generated at build time by
+  `scripts/build-district-map.mjs` into `src/lib/districtMap.ts`, shaded by
+  median asking price with live ad counts; districts without ads are dashed.
+- `RoadBand` — the editorial break: a blue-hour road, one statement, three
+  facts that each have a page behind them.
+- `HomeMethod` / `HomeTools` — the method ledger (with a worked example) and the
+  tool index, both built from the same ruled-row grid.
+
+The header (`SiteHeader` + `site-header.css`) became an instrument rail: cells
+divided by hairlines, a sliding ink underline, and a mega panel whose body is a
+solid plate. Once the page scrolls it lifts into an opaque capsule; the panel is
+keyboard reachable from its caret and closes on Escape.

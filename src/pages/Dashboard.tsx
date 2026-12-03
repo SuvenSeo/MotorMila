@@ -3,7 +3,6 @@ import { silhouetteFor } from "@/lib/vehicleSilhouette";
 import { forwardRef, memo, startTransition, useDeferredValue, useImperativeHandle, useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { useDeferredMount } from "@/hooks/useDeferredMount";
-import { useOffscreenPause } from "@/hooks/useOffscreenPause";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { AnimatePresence, m, motion } from "motion/react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,12 +35,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { HomeBrowse } from "@/components/home/HomeBrowse";
-import { DistrictAtlas } from "@/components/home/DistrictAtlas";
 import { TrendingDown,
   BellOff,
-  BellRing,
-  Scale,
-  ShieldCheck,
   Heart,
   ArrowRight,
   ArrowUpRight,
@@ -61,7 +56,7 @@ import {
 import { useAppPreferences } from "@/lib/appPreferences";
 import { useWatchlist } from "@/lib/watchlist";
 import { toast } from "sonner";
-import { pickVehicleImageUrl } from "@/lib/listingImage";
+import { getListingImageList, pickVehicleImageUrl } from "@/lib/listingImage";
 import { isReasonableListingPrice } from "@/lib/formatting";
 import { isJunkMake } from "@/lib/makeNormalization";
 import { cn } from "@/lib/utils";
@@ -83,15 +78,18 @@ import { saveSearchWithAlert, savedSearchLabel } from "@/lib/savedSearchAlerts";
 import { SortControl } from "@/components/search/SortControl";
 import { SearchPagination } from "@/components/search/SearchPagination";
 import { NoResultsState, type AlertStatus } from "@/components/search/NoResultsState";
-import { Reveal } from "@/components/motion/Reveal";
-import { HeroFlipWords } from "@/components/motion/HeroFlipWords";
+import { ShowroomHero } from "@/components/home/showroom/ShowroomHero";
+import { MarketTicker } from "@/components/home/showroom/MarketTicker";
+import { DistrictAtlas } from "@/components/home/showroom/DistrictAtlas";
+import { RoadBand } from "@/components/home/showroom/RoadBand";
+import { MaskLine, SrSectionHead } from "@/components/home/showroom/SrReveal";
 import { BorderBeam } from "@/components/ui/border-beam";
-import { HeroSlideshow } from "@/components/home/HeroSlideshow";
 import { HomeMethod, HomeTools } from "@/components/home/HomeSections";
 import { PriceMeasure } from "@/components/home/PriceMeasure";
 import { formatSourceName } from "@/lib/sourceAttribution";
 import "@/styles/home.css";
 import "@/styles/home-photo-hero.css";
+import "@/styles/showroom.css";
 
 // First-load entrance: capped stagger (30ms/item, the first ~10 rows) so a
 // long list never makes the last row wait.
@@ -193,10 +191,7 @@ export default function Dashboard() {
   // Persisted compare tray (localStorage) so selections survive navigation.
   const { pinned: comparePinned, toggle: toggleCompareTray } = useCompareTray();
   const filterSheetRef = useRef<FilterSheetHandle>(null);
-  const heroSectionRef = useRef<HTMLElement>(null);
   const wideFilters = useMediaQuery("(min-width: 1024px)", true);
-  // CSS loops inside the hero pause once it scrolls off screen.
-  useOffscreenPause(heroSectionRef);
   // Read on first render (localStorage): loading them in an effect re-rendered
   // the whole feed, every card included, right after it mounted.
   const { ids: watchlistIds, toggle: toggleSavedListing } = useWatchlist();
@@ -528,12 +523,14 @@ export default function Dashboard() {
     scrollToMarket();
   }, [scrollToMarket, setFilters]);
 
-  const pickHeroDistrict = useCallback((district: string) => {
-    startTransition(() => {
-      setFilters((prev) => ({ ...prev, district, page: 1 }));
-    });
-    scrollToMarket();
-  }, [scrollToMarket, setFilters]);
+  // One real ad for the price-check stage: priced, with a photo, ideally the
+  // furthest below its market. It is the page's worked example.
+  const verdictSeed = useMemo(() => {
+    const priced = listings.filter((l) => Number(l.price_lkr) > 0);
+    const withPhoto = priced.filter((l) => getListingImageList(l).length > 0);
+    const pool = withPhoto.length ? withPhoto : priced;
+    return [...pool].sort((a, b) => Number(b.deal_score || 0) - Number(a.deal_score || 0))[0] ?? null;
+  }, [listings]);
 
   const totalPages = Math.max(0, Math.ceil(total / LISTINGS_PAGE_SIZE));
   const goToPage = useCallback((page: number) => {
@@ -651,7 +648,6 @@ export default function Dashboard() {
       { a: named[0], b: named[1], c: named[2], n: rest },
     );
   }, [heroSources, marketPulseSources, t]);
-  const heroStatsLoading = marketPulseListings <= 0 && statsQuery.isPending && !liveMarketSnapshot;
   // Suggestions popover rows follow the theme (bg-popover surface).
   const heroPopularBtnClass =
     "w-full rounded-2xl px-3 py-2.5 text-left text-footnote font-medium text-foreground transition-colors hover:bg-surface";
@@ -667,62 +663,48 @@ export default function Dashboard() {
         <FreePlanBanner />
       </HeroBanners>
 
-      {/* ── HERO — the live market as evidence ────────────────────────
-          No stock photography: the right-hand fan is three real ads from
-          today's feed, and every number on the left is read from the feed.
-          Text is painted on arrival (no entrance masks); only the fan
-          settles in, and not at all under reduced motion. */}
-      <section
-        ref={heroSectionRef}
-        id="overview"
-        data-nav-stage="photo"
-        className="home-photo-hero -mt-[var(--nav-offset)]"
+      {/* ── HERO — the night plate ───────────────────────────────────
+          One photograph, one claim, and the live market printed along the
+          floor. The search is the product, so it sits inside the stage. */}
+      <ShowroomHero
+        eyebrow={
+          <>
+            {heroFreshness.isStale
+              ? t("home.hero.statusSnapshot", "Market snapshot")
+              : t("home.hero.statusLive", "Live market")}
+            {marketPulseListings > 0 ? (
+              <>
+                <span aria-hidden className="opacity-40">·</span>
+                <span className="num">{marketPulseListings.toLocaleString()} {t("home.hero.adsWord", "ads")}</span>
+              </>
+            ) : null}
+          </>
+        }
+        lines={[
+          { text: t("showroom.hero.line1", "The asking price") },
+          { text: t("showroom.hero.line2", "isn't the price."), muted: true },
+        ]}
+        lede={heroSourceLine}
+        caption={listingFreshnessAt ? <DataFreshnessIndicator latestListingAt={liveMarketSnapshot?.latest_listing_at} lastUpdated={stats?.last_updated} variant="subline" className="normal-case tracking-normal" /> : null}
+        readout={[
+          {
+            label: t("showroom.hero.readoutMedian", "Median asking"),
+            value: stats?.avg_price_lkr ? formatPrice(Number(stats.avg_price_lkr)) : "—",
+          },
+          {
+            label: t("showroom.hero.readoutAds", "Ads tracked"),
+            value: marketPulseListings > 0 ? <AnimatedNumber value={marketPulseListings} /> : "—",
+          },
+          {
+            label: t("showroom.hero.readoutDistricts", "Districts"),
+            value: Number(stats?.district_count || heroDistricts.filter((d) => d.listing_count > 0).length || 0) || "—",
+          },
+          {
+            label: t("showroom.hero.readoutSources", "Sources"),
+            value: marketPulseSources || "—",
+          },
+        ]}
       >
-        <HeroSlideshow districts={heroDistricts} onPickDistrict={pickHeroDistrict} />
-
-        <div className="home-photo-hero__inner">
-          <div className="home-hero__copy">
-            {/* Say "live" only when the feed is live: past the stale window the
-                same pill reads "Market snapshot" and the dot stops breathing. */}
-            <div className="home-hero__status">
-              <span aria-hidden className={heroFreshness.isStale ? "home-hero__dot-idle" : "home-hero__pulse"} />
-              <span className="font-semibold text-foreground">
-                {heroFreshness.isStale
-                  ? t("home.hero.statusSnapshot", "Market snapshot")
-                  : t("home.hero.statusLive", "Live market")}
-              </span>
-              {marketPulseListings > 0 ? (
-                <>
-                  <span aria-hidden className="text-muted-foreground/60">·</span>
-                  <span className="num">
-                    <AnimatedNumber value={marketPulseListings} /> {t("home.hero.adsWord", "ads")}
-                  </span>
-                </>
-              ) : heroStatsLoading ? (
-                <Skeleton shape="text" className="h-3.5 w-24" />
-              ) : null}
-              {listingFreshnessAt ? (
-                <>
-                  <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">·</span>
-                  <DataFreshnessIndicator
-                    latestListingAt={liveMarketSnapshot?.latest_listing_at}
-                    lastUpdated={stats?.last_updated}
-                    variant="subline"
-                    className="hidden normal-case tracking-normal text-muted-foreground sm:inline"
-                  />
-                </>
-              ) : null}
-            </div>
-
-            <h1 className="home-hero__title">
-              <span className="block">{t("home.hero.titleLead", "Know the fair price")}</span>
-              <span className="home-hero__title-accent block">{t("home.hero.titleAccent", "before you call.")}</span>
-            </h1>
-
-            <p className="home-hero__body">
-              {heroSourceLine}
-            </p>
-
             <div className="mt-8 w-full max-w-[40rem]">
               <div className="relative">
                 <BorderBeam
@@ -751,11 +733,9 @@ export default function Dashboard() {
                       {!heroSearch && !heroFocused ? (
                         <span aria-hidden className="home-search__hint">
                           <span>{t("home.hero.searchTry", "Try")}</span>{" "}
-                          <HeroFlipWords
-                            align="start"
-                            className="font-semibold text-foreground"
-                            words={HERO_POPULAR_SCANS.map((s) => s.label)}
-                          />
+                          <span className="font-semibold text-foreground">
+                            {HERO_POPULAR_SCANS[0]?.label}
+                          </span>
                         </span>
                       ) : null}
                       <input
@@ -920,69 +900,38 @@ export default function Dashboard() {
                 })}
               </nav>
             </div>
+      </ShowroomHero>
 
-            {/* Proof points — each one is something the product actually does. */}
-            <ul className="home-hero__proof">
-              <li>
-                <ShieldCheck aria-hidden className="h-4 w-4 text-deal-good-text" />
-                {t("home.hero.proofSources", "Original ad and source credited on every listing")}
-              </li>
-              <li>
-                <Scale aria-hidden className="h-4 w-4 text-deal-good-text" />
-                <Link to="/how-we-price" className="underline-offset-4 hover:text-foreground hover:underline">
-                  {t("home.hero.proofMethod", "Fair-price method published in full")}
-                </Link>
-              </li>
-              <li>
-                <BellRing aria-hidden className="h-4 w-4 text-deal-good-text" />
-                {t("home.hero.proofFree", "Free to use during the beta")}
-              </li>
-            </ul>
-          </div>
+      {/* Tape: the same feed as the inventory, running past in one line. */}
+      <MarketTicker listings={listings} districts={Number(stats?.district_count || 0)} />
 
-        </div>
-
-        {/* Source ledger — where the ads come from, with live counts. */}
-        {heroSources.length ? (
-          <div className="home-ledger">
-            <div className="home-ledger__inner">
-              <p className="home-ledger__label">{t("home.hero.ledgerLabel", "Reading ads from")}</p>
-              <ul className="home-ledger__list">
-                {heroSources.map((s) => (
-                  <li key={s.source}>
-                    <span className="font-semibold text-foreground">{formatSourceName(s.source)}</span>
-                    <span className="num text-muted-foreground">{s.listings.toLocaleString()}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        ) : null}
-      </section>
 
       {/* ── THE PRICE CHECK — the page's scroll moment: one asking price,
               placed inside the live distribution of the ads that compete
               with it. Renders nothing when the sample is too thin. ────── */}
       <PriceMeasure />
 
-      <section id="market" className="scroll-mt-20">
-        <div className="mx-auto max-w-[1560px] px-5 pb-8 pt-8 sm:px-6 lg:pb-12 lg:pt-14">
+      <section id="market" className="sr-lot sr-section scroll-mt-20">
+        <div className="mx-auto w-full max-w-[1440px] px-[var(--sr-gutter)] pb-10 pt-2">
 
           {/* Toolbar — title, live count and freshness on the left, controls on the right. */}
-          <div className="mb-6 flex flex-col gap-4 border-b border-border pb-5 lg:mb-7 lg:flex-row lg:items-end lg:justify-between">
-            <Reveal className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h2 className="font-display text-title1 font-semibold tracking-tight text-foreground sm:text-large">
-                  {isPriceUnavailableMode ? t("common.unpricedInventory", "Unpriced inventory") : t("home.vehiclesForSale", "Vehicles for sale")}
+          <div className="sr-lot__head">
+            <div className="min-w-0">
+              <p className="sr-eyebrow sr-section-head__index">
+                <span className="sr-section-head__num">02</span>
+                {isPriceUnavailableMode ? t("common.unpricedInventory", "Unpriced inventory") : t("showroom.lot.eyebrow", "The lot")}
+              </p>
+              <div className="sr-lot__title-row mt-2">
+                <h2 className="sr-lot__title">
+                  {t("showroom.lot.title", "Inventory")}
                 </h2>
                 {loadingListings ? (
                   <Skeleton shape="text" className="h-6 w-20" />
                 ) : (
-                  <span className="content-in inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-surface-1 px-3 text-footnote font-semibold text-label-2" aria-live="polite">
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+                  <span className="sr-lot__count content-in" aria-live="polite">
                     <span className="num"><AnimatedNumber value={total} /></span>
                     {!isPriceUnavailableMode && activeFilterLabels.length === 0 ? (
-                      <span className="font-medium">{t("home.pricedSuffix", "priced")}</span>
+                      <span>{t("home.pricedSuffix", "priced")}</span>
                     ) : null}
                   </span>
                 )}
@@ -995,7 +944,7 @@ export default function Dashboard() {
                   className="mt-2 normal-case tracking-normal"
                 />
               ) : null}
-            </Reveal>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <SortControl
                 value={filters.sort}
@@ -1197,12 +1146,41 @@ export default function Dashboard() {
         </div>
       </section>
 
+      <section aria-labelledby="sr-atlas-title" className="sr-section sr-atlas-section cv-auto">
+        <div className="sr-shell">
+          <div className="sr-section-head">
+            <div className="sr-section-head__main">
+              <p className="sr-eyebrow sr-section-head__index">
+                <span className="sr-section-head__num">03</span>
+                {t("showroom.atlas.eyebrow", "The island")}
+              </p>
+              <h2 id="sr-atlas-title" className="sr-section-head__title">
+                <MaskLine>{t("showroom.atlas.title", "Price is a postcode.")}</MaskLine>
+              </h2>
+              <p className="sr-section-head__body">
+                {t(
+                  "showroom.atlas.body",
+                  "Where the market sits, district by district: the median asking price of every ad we hold there today.",
+                )}
+              </p>
+            </div>
+          </div>
+          <DistrictAtlas districts={heroDistricts} />
+        </div>
+      </section>
+
+      <RoadBand />
+
       {belowFoldReady ? (
         <>
-          {/* ── Market pulse — what's moving (below the listings grid) ───── */}
-          <RevealSection className="cv-auto border-t border-border">
-            <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-6 lg:px-10 lg:py-24">
-              <SectionHeader eyebrow={t("home.marketPulse", "Market pulse")} title={t("home.whatsMoving", "What's moving right now")} />
+          {/* ── Signals — what's moving (below the listings grid) ───── */}
+          <RevealSection className="cv-auto sr-section sr-signals">
+            <div className="sr-shell">
+              <SrSectionHead
+                index="06"
+                eyebrow={t("home.marketPulse", "Market pulse")}
+                title={t("home.whatsMoving", "What's moving right now")}
+              />
               <div className={cn("grid gap-10", fullAccess ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
 
                 <div>
@@ -1309,9 +1287,6 @@ export default function Dashboard() {
             </div>
           </RevealSection>
 
-          {/* ── The island: median asking price by district, from real ads ── */}
-          <DistrictAtlas districts={heroDistricts} />
-
           {/* ── Browse bands: shop by type, then the most listed models (real ad photos) ── */}
           <HomeBrowse
             categories={HOME_CATEGORIES.map((c) => ({ value: c.value, label: t(c.labelKey, c.fallback) }))}
@@ -1320,12 +1295,27 @@ export default function Dashboard() {
           />
 
           {/* ── Method — how the fair price is worked out (trust) ───────── */}
-          <HomeMethod sourceCount={marketPulseSources || heroSources.length} />
+          <HomeMethod
+            sourceCount={marketPulseSources || heroSources.length}
+            example={
+              verdictSeed
+                ? {
+                    name: `${verdictSeed.year ? `${verdictSeed.year} ` : ""}${verdictSeed.make} ${verdictSeed.model}`,
+                    asking: verdictSeed.price_lkr ? formatPrice(Number(verdictSeed.price_lkr)) : null,
+                    typical: verdictSeed.market_median_lkr ? formatPrice(Number(verdictSeed.market_median_lkr)) : null,
+                  }
+                : null
+            }
+          />
 
           {/* ── More market data ───────────────────────────────────────── */}
-          <RevealSection className="cv-auto border-t border-border">
-            <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-6 lg:px-10 lg:py-24">
-              <SectionHeader eyebrow={t("shell.home.moreData", "More market data")} title={t("home.dataTitle", "Fuel mix and price signals")} />
+          <RevealSection className="cv-auto sr-section sr-signals">
+            <div className="sr-shell">
+              <SrSectionHead
+                index="07"
+                eyebrow={t("shell.home.moreData", "More market data")}
+                title={t("home.dataTitle", "Fuel mix and price signals")}
+              />
               <div className="space-y-6">
                 <FuelMixStrip />
                 <MarketSignalsStrip />

@@ -926,7 +926,7 @@
     border-radius: 999px;
   }
   .theme-dark .nav-glass {
-    background: hsl(var(--card) / 0.96);
+    background: hsl(var(--card));
   }
 
   /* One control style for every header button: 36px, pill, hairline. */

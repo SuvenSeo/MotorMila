@@ -1,20 +1,27 @@
 import { memo } from "react";
-import { ArrowRight, ArrowUpRight, Calculator, Gauge, LineChart, Receipt, Zap } from "lucide-react";
+import { ArrowUpRight, Calculator, Gauge, LineChart, Receipt, Zap } from "lucide-react";
 import { PrefetchLink } from "@/components/PrefetchLink";
 import { useAppPreferences } from "@/lib/appPreferences";
 import { HOW_WE_PRICE_PATH } from "@/lib/howWePrice";
+import { MaskLine } from "@/components/home/showroom/SrReveal";
 
 /**
- * "How the fair price works" — the trust section. Three plain steps that
- * mirror the published method (/how-we-price): collect, compare, explain.
- * Every sentence here is something that page documents; nothing is a claim
- * the product doesn't back.
+ * "How the fair price works" — the trust section, set as a ledger.
+ * Three steps that mirror the published method (/how-we-price): collect,
+ * compare, explain. Every sentence here is something that page documents.
  */
-export const HomeMethod = memo(function HomeMethod({ sourceCount }: { sourceCount: number }) {
+export const HomeMethod = memo(function HomeMethod({
+  sourceCount,
+  example,
+}: {
+  sourceCount: number;
+  example?: { name: string; asking: string | null; typical: string | null } | null;
+}) {
   const { t } = useAppPreferences();
   const steps = [
     {
       no: "01",
+      spec: t("showroom.method.spec1", "Marketplaces · every ad, re-read daily"),
       title: t("home.method.collectTitle", "Collect"),
       body:
         sourceCount > 0
@@ -30,6 +37,7 @@ export const HomeMethod = memo(function HomeMethod({ sourceCount }: { sourceCoun
     },
     {
       no: "02",
+      spec: t("showroom.method.spec2", "Same model · near year · near mileage"),
       title: t("home.method.compareTitle", "Compare"),
       body: t(
         "home.method.compareBody",
@@ -38,6 +46,7 @@ export const HomeMethod = memo(function HomeMethod({ sourceCount }: { sourceCoun
     },
     {
       no: "03",
+      spec: t("showroom.method.spec3", "Range · distance from median · sample size"),
       title: t("home.method.explainTitle", "Explain"),
       body: t(
         "home.method.explainBody",
@@ -47,36 +56,56 @@ export const HomeMethod = memo(function HomeMethod({ sourceCount }: { sourceCoun
   ];
 
   return (
-    <section aria-labelledby="home-method-title" className="home-method cv-auto">
-      <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-16 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10 lg:py-24">
-        <div className="max-w-md">
-          <p className="home-eyebrow">{t("home.method.eyebrow", "How the fair price works")}</p>
-          <h2 id="home-method-title" className="mt-3 font-display text-title1 font-semibold tracking-tight text-foreground sm:text-large">
-            {t("home.method.title", "A price check you can audit.")}
-          </h2>
-          <p className="mt-4 text-callout leading-relaxed text-muted-foreground">
-            {t(
-              "home.method.lead",
-              "No black box. Every estimate is built from ads you can open yourself, and the method is written down in plain language.",
-            )}
+    <section aria-labelledby="home-method-title" className="sr-section sr-method cv-auto">
+      <div className="sr-shell">
+        <div className="sr-method__head">
+          <p className="sr-eyebrow sr-section-head__index">
+            <span className="sr-section-head__num">04</span>
+            {t("home.method.eyebrow", "How the fair price works")}
           </p>
-          <PrefetchLink
-            to={HOW_WE_PRICE_PATH}
-            className="group/method mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-footnote font-semibold text-foreground no-underline shadow-e1 transition-colors hover:border-foreground/25"
-          >
-            {t("home.method.cta", "Read the full method")}
-            <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover/method:translate-x-0.5" />
-          </PrefetchLink>
+          <h2 id="home-method-title" className="sr-method__title">
+            <MaskLine>{t("home.method.title", "A price check you can audit.")}</MaskLine>
+          </h2>
+          <div className="sr-method__lead">
+            <p>
+              {t(
+                "home.method.lead",
+                "No black box. Every estimate is built from ads you can open yourself, and the method is written down in plain language.",
+              )}
+            </p>
+            <PrefetchLink to={HOW_WE_PRICE_PATH} className="sr-link-arrow">
+              {t("home.method.cta", "Read the full method")}
+              <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
+            </PrefetchLink>
+          </div>
         </div>
 
-        <ol className="home-method__steps">
+        {example ? (
+          <p className="sr-method__example">
+            <span className="sr-method__example-label">{t("showroom.method.example", "Worked example")}</span>
+            <span>{example.name}</span>
+            {example.asking ? (
+              <>
+                <span aria-hidden className="sr-method__example-dot" />
+                <span>{t("showroom.method.asking", "asking")} <b>{example.asking}</b></span>
+              </>
+            ) : null}
+            {example.typical ? (
+              <>
+                <span aria-hidden className="sr-method__example-dot" />
+                <span>{t("showroom.method.typical", "typical")} <b>{example.typical}</b></span>
+              </>
+            ) : null}
+          </p>
+        ) : null}
+
+        <ol className="sr-ledger">
           {steps.map((step) => (
-            <li key={step.no} className="home-method__step">
-              <span aria-hidden className="home-method__no num">{step.no}</span>
-              <div className="min-w-0">
-                <h3 className="font-display text-title3 font-semibold text-foreground">{step.title}</h3>
-                <p className="mt-2 max-w-xl text-body leading-relaxed text-muted-foreground">{step.body}</p>
-              </div>
+            <li key={step.no} className="sr-ledger__step">
+              <span aria-hidden className="sr-ledger__no">{step.no}</span>
+              <p className="sr-ledger__spec">{step.spec}</p>
+              <h3 className="sr-ledger__title">{step.title}</h3>
+              <p className="sr-ledger__body">{step.body}</p>
             </li>
           ))}
         </ol>
@@ -85,13 +114,15 @@ export const HomeMethod = memo(function HomeMethod({ sourceCount }: { sourceCoun
   );
 });
 
+type Tool = { to: string; icon: typeof Gauge; title: string; body: string };
+
 /**
- * Tools grid — the five free tools as cards with a one-line job each,
- * replacing the old row of pills.
+ * Tools — an index, not a card grid. Five rows, numbered, with the one job
+ * each tool does; the row is the link.
  */
 export const HomeTools = memo(function HomeTools() {
   const { t } = useAppPreferences();
-  const tools = [
+  const tools: Tool[] = [
     {
       to: "/estimate",
       icon: Gauge,
@@ -125,22 +156,27 @@ export const HomeTools = memo(function HomeTools() {
   ];
 
   return (
-    <section aria-labelledby="home-tools-title" className="cv-auto border-t border-border">
-      <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-6 lg:px-10 lg:py-24">
-        <p className="home-eyebrow">{t("shell.nav.tools", "Tools")}</p>
-        <h2 id="home-tools-title" className="mt-3 max-w-2xl font-display text-title1 font-semibold tracking-tight text-foreground sm:text-large">
-          {t("home.tools.title", "Free tools for the questions that come next.")}
-        </h2>
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {tools.map(({ to, icon: Icon, title, body }) => (
+    <section aria-labelledby="home-tools-title" className="sr-section sr-tools cv-auto">
+      <div className="sr-shell">
+        <div className="sr-tools__head">
+          <p className="sr-eyebrow sr-section-head__index">
+            <span className="sr-section-head__num">05</span>
+            {t("shell.nav.tools", "Tools")}
+          </p>
+          <h2 id="home-tools-title" className="sr-tools__title">
+            <MaskLine>{t("home.tools.title", "Tools for the next question.")}</MaskLine>
+          </h2>
+        </div>
+
+        <ul className="sr-index">
+          {tools.map(({ to, icon: Icon, title, body }, i) => (
             <li key={to}>
-              <PrefetchLink to={to} className="home-tool group/tool">
-                <span aria-hidden className="home-tool__icon">
-                  <Icon className="h-4 w-4" />
-                </span>
-                <span className="mt-6 block text-body font-semibold text-foreground">{title}</span>
-                <span className="mt-1.5 block text-footnote leading-relaxed text-muted-foreground">{body}</span>
-                <ArrowUpRight aria-hidden className="home-tool__arrow" />
+              <PrefetchLink to={to} className="sr-index__row">
+                <span aria-hidden className="sr-index__no">{String(i + 1).padStart(2, "0")}</span>
+                <span aria-hidden className="sr-index__icon"><Icon /></span>
+                <span className="sr-index__title">{title}</span>
+                <span className="sr-index__body">{body}</span>
+                <ArrowUpRight aria-hidden className="sr-index__arrow" />
               </PrefetchLink>
             </li>
           ))}

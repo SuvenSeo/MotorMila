@@ -58,7 +58,10 @@ export function MobileAppPromo() {
   const stripRef = useRef<HTMLElement>(null);
 
   const isFilteredSearch = pathname === "/" && search.length > 1;
-  const suppressed = isFilteredSearch || SUPPRESSED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  // The home page is a single composed surface: its own hero and footer carry
+  // the app, so the floating strip never covers the lot there.
+  const suppressed =
+    pathname === "/" || isFilteredSearch || SUPPRESSED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
   // Due: 8s after the first paint settles, at most once per browser.
   const [due, setDue] = useState(false);

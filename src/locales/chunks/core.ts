@@ -415,7 +415,7 @@ export const EN_CORE = {
   "home.tools.evBody": "EV and hybrid prices, battery questions and charger locations.",
   "home.tools.pulseBody": "Gazettes and customs notices that move vehicle prices, summarised.",
   "home.tools.taxBody": "Duty, surcharge and VAT on an import, worked out from the current gazette.",
-  "home.tools.title": "Free tools for the questions that come next.",
+  "home.tools.title": "Tools for the next question.",
   "home.tools.trendsBody": "Monthly medians for a model, so you can see where prices are heading.",
   "home.trendingModels": "Trending models",
   "home.type.eyebrow": "Browse by type",
