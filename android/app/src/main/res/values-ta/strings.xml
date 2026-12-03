@@ -185,4 +185,6 @@
     <string name="home_empty_body">புதுப்பிக்க கீழே இழுக்கவும் — புதிய பட்டியல்கள் இங்கே தோன்றும்.</string>
     <string name="home_empty_cta">அனைத்து வாகனங்களையும் பார்</string>
     <string name="calculating_cd">கணக்கிடுகிறது</string>
+    <string name="detail_call_seller">விற்பனையாளரை அழைக்கவும்</string>
+    <string name="detail_whatsapp_seller">விற்பனையாளருக்கு WhatsApp செய்யவும்</string>
 </resources>

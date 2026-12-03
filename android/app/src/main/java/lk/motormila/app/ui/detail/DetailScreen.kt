@@ -576,6 +576,8 @@ fun ListingDetailScreen(
                         priceLkr = listing.priceLkr,
                         sourceName = sourceDisplayName(listing.source),
                         onViewSource = sourceUrl?.let { url -> { openUrl(context, url) } },
+                        onCall = state.seller?.primaryPhone?.let { n -> { dialSeller(context, n) } },
+                        onWhatsApp = state.seller?.primaryWhatsapp?.let { n -> { chatSellerWhatsApp(context, n) } },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .onSizeChanged { actionBarHeightPx = it.height },
@@ -2330,6 +2332,42 @@ private fun openUrl(context: Context, url: String) {
     // Allowlisted https source hosts only; anything else (or no handler)
     // falls back to copy-to-clipboard with a localized toast (audit P1-E).
     OutboundLinks.open(context, url)
+}
+
+/** Keeps digits and a leading '+'; null when nothing dialable is left. */
+private fun cleanPhone(raw: String): String? {
+    val t = raw.trim()
+    val digits = t.filter { it.isDigit() }
+    if (digits.length < 7) return null
+    return if (t.startsWith("+")) "+$digits" else digits
+}
+
+private fun dialSeller(context: Context, raw: String) {
+    val n = cleanPhone(raw) ?: return
+    runCatching {
+        context.startActivity(
+            android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:$n"))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+}
+
+/** wa.me wants the number in international form without '+'; local 07x numbers are treated as Sri Lanka (+94). */
+private fun chatSellerWhatsApp(context: Context, raw: String) {
+    val n = cleanPhone(raw) ?: return
+    val d = n.trimStart('+')
+    val intl = when {
+        n.startsWith("+") -> d
+        d.startsWith("94") && d.length >= 11 -> d
+        d.startsWith("0") -> "94" + d.drop(1)
+        else -> d
+    }
+    runCatching {
+        context.startActivity(
+            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://wa.me/$intl"))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
 }
 
 private fun shareListing(context: Context, listing: Listing, verdict: lk.motormila.app.core.price.PriceVerdict?) {

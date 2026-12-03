@@ -37,6 +37,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Info
@@ -417,6 +419,10 @@ fun DetailActionBar(
     sourceName: String,
     onViewSource: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    /** Opens the dialer with the seller's number (ACTION_DIAL, no permission). Null = no number known. */
+    onCall: (() -> Unit)? = null,
+    /** Opens a WhatsApp chat with the seller. Null = no number known. */
+    onWhatsApp: (() -> Unit)? = null,
 ) {
     val c = MmColors.current
     // Fixed chrome: cap Dynamic Type at 1.3x like an iOS toolbar so the price and the
@@ -475,13 +481,19 @@ fun DetailActionBar(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 priceBlock(Modifier.fillMaxWidth())
-                MmButton(
-                    text = stringResource(R.string.listing_view_on_source, sourceName),
-                    onClick = onViewSource!!,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                    size = MmButtonSize.Medium,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    ContactIcons(onCall, onWhatsApp)
+                    MmButton(
+                        text = stringResource(R.string.listing_view_on_source, sourceName),
+                        onClick = onViewSource!!,
+                        trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
+                        size = MmButtonSize.Medium,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         } else {
             Row(
@@ -491,6 +503,7 @@ fun DetailActionBar(
                 // The button (measured first) is capped so at least priceWidthPx
                 // is left; the weighted price column takes all of the rest.
                 priceBlock(Modifier.weight(1f))
+                ContactIcons(onCall, onWhatsApp)
                 if (onViewSource != null) {
                     MmButton(
                         text = stringResource(R.string.listing_view_on_source, sourceName),
@@ -505,6 +518,21 @@ fun DetailActionBar(
             }
         }
     }
+    }
+}
+
+/** Round 48dp icon buttons for Call / WhatsApp, shown only when the seller's number is known. */
+@Composable
+private fun ContactIcons(onCall: (() -> Unit)?, onWhatsApp: (() -> Unit)?) {
+    if (onCall != null) {
+        androidx.compose.material3.FilledTonalIconButton(onClick = onCall, modifier = Modifier.size(48.dp)) {
+            Icon(Icons.Filled.Call, contentDescription = stringResource(R.string.detail_call_seller))
+        }
+    }
+    if (onWhatsApp != null) {
+        androidx.compose.material3.FilledTonalIconButton(onClick = onWhatsApp, modifier = Modifier.size(48.dp)) {
+            Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = stringResource(R.string.detail_whatsapp_seller))
+        }
     }
 }
 
