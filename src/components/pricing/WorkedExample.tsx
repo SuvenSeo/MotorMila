@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { PriceCheck } from "@/components/listing/PriceCheck";
@@ -8,15 +7,9 @@ import { useAppPreferences } from "@/lib/appPreferences";
 import { formatLkrShort } from "@/lib/dealBadge";
 import { fmvSummaryFromVerdict } from "@/lib/fmv";
 import { getListingImageList } from "@/lib/listingImage";
-import { isVerdictOk, resolveListingVerdict } from "@/lib/priceVerdict";
-import { getListingFmv, getListings, getSimilarListings, formatPrice } from "@/services/api";
-import type { ListingFmvDetail } from "@/services/api";
-import type { CarListing } from "@/types/car";
-
-type Example = { listing: CarListing; fmv: ListingFmvDetail; similar: CarListing[] };
-
-/** A well-covered model, so the example always has enough comparable ads to show. */
-const EXAMPLE_LANE = { make: "Toyota", model: "Aqua" };
+import { resolveListingVerdict } from "@/lib/priceVerdict";
+import type { usePricingExample } from "@/lib/usePricingExample";
+import { formatPrice } from "@/services/api";
 
 /**
  * One real ad, scored in front of the reader: the ad, the group of ads it is
@@ -24,35 +17,8 @@ const EXAMPLE_LANE = { make: "Toyota", model: "Aqua" };
  * the same Price check the listing page shows. Falls back to nothing (the page
  * reads fine without it) when no ad with a verdict can be found.
  */
-export function WorkedExample() {
+export function WorkedExample({ state, ex }: ReturnType<typeof usePricingExample>) {
   const { t } = useAppPreferences();
-  const [state, setState] = useState<"loading" | "ready" | "none">("loading");
-  const [ex, setEx] = useState<Example | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const { listings } = await getListings({ ...EXAMPLE_LANE, sort: "newest", page: 1 });
-        for (const listing of listings.filter((l) => Number(l.price_lkr) > 0 && getListingImageList(l).length > 0).slice(0, 4)) {
-          const fmv = await getListingFmv(listing.id);
-          const verdict = resolveListingVerdict(listing, fmv);
-          if (!isVerdictOk(verdict) || fmv.sample_size < 8) continue;
-          const similar = await getSimilarListings(listing.id).catch(() => [] as CarListing[]);
-          if (cancelled) return;
-          setEx({ listing, fmv, similar });
-          setState("ready");
-          return;
-        }
-        if (!cancelled) setState("none");
-      } catch {
-        if (!cancelled) setState("none");
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   if (state === "none") return null;
 

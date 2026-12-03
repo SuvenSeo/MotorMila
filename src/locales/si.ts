@@ -2252,6 +2252,19 @@ export const si = {
   "hub.ladder.noAdsShort": "දැන්වීම් නැත",
   "hub.ladder.readoutAds": "වසරකට දැන්වීම් {min}–{max}",
   "hub.ladder.readoutAdsOne": "වසරකට දැන්වීම් {n}",
+  "hwp.collect": "එකතු කිරීම",
+  "hwp.collectBody": "අපි ශ්‍රී ලංකාවේ වෙළඳ අඩවිවල පළ කරන වාහන දැන්වීම් කියවා, සෑම දැන්වීමකම මිල වෙනස් වූ ආකාරය සටහන් කර තබමු.",
+  "hwp.collectCount": "හමු වූ {make} {model} දැන්වීම්",
+  "hwp.collectFallbackCount": "උදාහරණයේ දැන්වීම්",
+  "hwp.compare": "සැසඳීම",
+  "hwp.compareBody": "අපි මාදිලිය, වර්ෂය, ධාවන දුර හා ලියාපදිංචි තත්ත්වය අනුවත්, ප්‍රමාණවත් දැන්වීම් තිබේ නම් දිස්ත්‍රික්කය අනුවත් දැන්වීම් ගළපමු.",
+  "hwp.compareCount": "ගැළපෙන දැන්වීම්",
+  "hwp.countUnavailable": "දැන්වීම් ගණන ලබාගත නොහැක",
+  "hwp.explain": "පැහැදිලි කිරීම",
+  "hwp.explainBody": "සාමාන්‍ය ඉල්ලුම් මිල, මිල වෙනස හා භාවිත කළ දැන්වීම් ගණන පෙන්වමු; දත්ත අඩු නම් ඒ බව කියමු.",
+  "hwp.explainCount": "ඇස්තමේන්තුවට යොදාගත් දැන්වීම්",
+  "hwp.eyebrow": "ක්‍රමය",
+  "hwp.title": "දැන්වීමකින් මිල ඇස්තමේන්තුවක් සකසන හැටි",
 } as const;
 
 export type SiKey = keyof typeof si;

@@ -2252,6 +2252,19 @@ export const en = {
   "hub.ladder.noAdsShort": "no ads",
   "hub.ladder.readoutAds": "{min}–{max} ads a year",
   "hub.ladder.readoutAdsOne": "{n} ads a year",
+  "hwp.collect": "Collect",
+  "hwp.collectBody": "We read public vehicle ads from Sri Lankan marketplaces and keep each ad's price history.",
+  "hwp.collectCount": "{make} {model} ads found",
+  "hwp.collectFallbackCount": "Ads in the example",
+  "hwp.compare": "Compare",
+  "hwp.compareBody": "We match ads by model, year, mileage, registration status and, where there are enough ads, district.",
+  "hwp.compareCount": "Comparable ads",
+  "hwp.countUnavailable": "Count unavailable",
+  "hwp.explain": "Explain",
+  "hwp.explainBody": "We show the typical asking price, the gap and the sample size, and say when the data is thin.",
+  "hwp.explainCount": "Ads behind the estimate",
+  "hwp.eyebrow": "The method",
+  "hwp.title": "How an ad becomes a price estimate",
 } as const;
 
 export type EnKey = keyof typeof en;
