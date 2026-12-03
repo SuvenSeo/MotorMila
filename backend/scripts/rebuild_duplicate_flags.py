@@ -24,7 +24,10 @@ import argparse
 import json
 import sys
 
-from sqlalchemy import func, or_, text, update
+import time
+
+from sqlalchemy import func, or_, update
+from sqlalchemy.exc import OperationalError
 
 from app.utils.deduplication import mark_duplicates_batch
 from db import session as db_session
@@ -88,27 +91,28 @@ def main() -> int:
             )
             return 0
 
-        # Reset in bounded transactions: one 278k-row UPDATE would hold locks
-        # for the whole statement on a pooled connection.
-        reset_total = 0
-        while True:
-            ids = [
-                row[0]
-                for row in db.query(CarListing.id).filter(*filters).limit(args.batch_size).all()
-            ]
-            if not ids:
-                break
-            db.execute(
-                update(CarListing)
-                .where(CarListing.id.in_(ids))
-                .values(is_duplicate=False, duplicate_of=None),
-                execution_options={"synchronize_session": False},
-            )
-            db.commit()
-            reset_total += len(ids)
-            print(json.dumps({"reset": reset_total}))
+        # Both halves are idempotent: clearing a flag twice is a no-op, and the
+        # pass only considers unflagged rows. So a dropped connection midway is
+        # retried rather than left half-done — the first production run died on
+        # "SSL connection has been closed unexpectedly" after clearing 136,046
+        # flags and before re-flagging anything.
+        def _attempt() -> tuple[int, int]:
+            return _reset_and_pass(db, filters, args.batch_size)
 
-        marked = mark_duplicates_batch(db, batch_size=args.batch_size)
+        attempts = 0
+        while True:
+            try:
+                reset_total, marked = _attempt()
+                break
+            except OperationalError as exc:
+                attempts += 1
+                if attempts >= 3:
+                    print(json.dumps({"failed": str(exc).splitlines()[0][:200]}))
+                    raise
+                print(json.dumps({"retry": attempts, "reason": str(exc).splitlines()[0][:160]}))
+                db.rollback()
+                time.sleep(5 * attempts)
+
         after = _counts(db)
         print(
             json.dumps(
@@ -126,5 +130,27 @@ def main() -> int:
         db.close()
 
 
+def _reset_and_pass(db, filters, batch_size: int) -> tuple[int, int]:
+    """Clear the requested flags in bounded transactions, then re-run the pass."""
+    reset_total = 0
+    while True:
+        ids = [
+            row[0]
+            for row in db.query(CarListing.id).filter(*filters).limit(batch_size).all()
+        ]
+        if not ids:
+            break
+        db.execute(
+            update(CarListing)
+            .where(CarListing.id.in_(ids))
+            .values(is_duplicate=False, duplicate_of=None),
+            execution_options={"synchronize_session": False},
+        )
+        db.commit()
+        reset_total += len(ids)
+        print(json.dumps({"reset": reset_total}))
+
+    marked = mark_duplicates_batch(db, batch_size=batch_size)
+    return reset_total, marked
 if __name__ == "__main__":
     sys.exit(main())
