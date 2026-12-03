@@ -2240,7 +2240,7 @@ export const ta = {
   "home.measure.titleLead": "ஒரு கேட்கும் விலை,",
   "home.measure.typical": "வழக்கமான {price}",
   "hub.ladder.answer": "இந்த மாடலில் ஒரு வருட வயது ஏறக்குறைய",
-  "hub.ladder.answerTail": "மதிப்பு, {newest} முதல் {oldest} வரை.",
+  "hub.ladder.answerTail": "இந்த மாடலில், {oldest} முதல் {newest} வரை.",
   "hub.ladder.eyebrow": "ஆண்டு ஏணி",
   "hub.ladder.method": "நாங்கள் எப்படி விலை கணக்கிடுகிறோம்",
   "hub.ladder.readoutMedian": "இடைநிலை {price}",
@@ -2248,6 +2248,10 @@ export const ta = {
   "hub.ladder.seeYear": "{year} விளம்பரங்களைப் பார்க்க",
   "hub.ladder.titleAccent": "{model} இல்.",
   "hub.ladder.titleLead": "ஒரு வருட வயது எவ்வளவு மதிப்பு",
+  "hub.ladder.noAds": "{range} விளம்பரங்கள் இல்லை",
+  "hub.ladder.noAdsShort": "விளம்பரங்கள் இல்லை",
+  "hub.ladder.readoutAds": "ஆண்டுக்கு {min}–{max} விளம்பரங்கள்",
+  "hub.ladder.readoutAdsOne": "ஆண்டுக்கு {n} விளம்பரங்கள்",
 } as const;
 
 export type TaKey = keyof typeof ta;

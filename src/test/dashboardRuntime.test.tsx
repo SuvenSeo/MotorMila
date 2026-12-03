@@ -90,6 +90,9 @@ vi.mock("@/services/api", () => ({
   matchAlerts: vi.fn().mockResolvedValue({ results: [], checked_at: new Date().toISOString() }),
   getDistrictVelocity: vi.fn().mockResolvedValue({ points: [], generated_at: new Date().toISOString() }),
   getPriceDrops: vi.fn().mockResolvedValue([]),
+  // The home hero's price check samples the market for one model; an empty
+  // sample is the honest stub, and the stage renders nothing from it.
+  getListingPriceSample: vi.fn().mockResolvedValue({ prices: [], total: 0 }),
   formatPrice: (value: number | null) => (value == null ? "N/A" : `Rs. ${value}`),
 }));
 

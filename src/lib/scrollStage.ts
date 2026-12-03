@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /* ══════════════════════════════════════════════════════════════════════════
  * THE SCROLL ENGINE — one rAF loop per pinned section.
@@ -125,6 +125,74 @@ export function useScrollStage(
     if (!el || !enabled) return;
     return driveSection(el, (p) => renderRef.current(p));
   }, [ref, enabled]);
+}
+
+/**
+ * How much of the bottom of the viewport the page's fixed chrome covers — the
+ * phone dock, the app promo strip above it, or both. A pinned stage reserves
+ * this, so its last line and its links are never hidden behind it.
+ *
+ * Measured, not read off --dock-bottom: the tokens are `calc()` expressions
+ * and the promo's height only exists once its strip has laid out, so the same
+ * rule that fits the footer also fits the stage. Returns the inset in px.
+ */
+export function useBottomOverlayInset(): number {
+  const [inset, setInset] = useState(0);
+  useEffect(() => {
+    let ro: ResizeObserver | null = null;
+
+    const observe = () => {
+      if (typeof ResizeObserver === "undefined") return;
+      ro?.disconnect();
+      ro = new ResizeObserver(read);
+      document.querySelectorAll<HTMLElement>(".bottom-nav, .dock-strip").forEach((el) => ro?.observe(el));
+    };
+
+    function read() {
+      const vh = window.innerHeight;
+      let covered = 0;
+      // Anything the page fixes to the bottom half of the screen — the dock, the
+      // promo strip, a tray — whatever it is called this month.
+      for (const el of document.querySelectorAll<HTMLElement>("body *")) {
+        if (getComputedStyle(el).position !== "fixed") continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.height < 20 || rect.top < vh * 0.55 || rect.bottom <= 0) continue;
+        covered = Math.max(covered, vh - rect.top);
+      }
+      const next = covered > 0 ? Math.min(Math.round(covered + 12), Math.round(vh * 0.4)) : 0;
+      setInset((current) => (current === next ? current : next));
+      observe();
+    }
+
+    read();
+    window.addEventListener("resize", read);
+
+    // The promo strip and the tray mount after the first paint. Watch for new
+    // nodes (childList only — never attributes, or the styles this page writes
+    // every frame would re-enter the observer), and re-check twice for late
+    // layout, then stop: this must not become a polling loop.
+    const mo =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(() => {
+            read();
+          });
+    mo?.observe(document.body, { childList: true, subtree: true });
+    const timers = [400, 1200].map((ms) => window.setTimeout(read, ms));
+
+    return () => {
+      mo?.disconnect();
+      ro?.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+      window.removeEventListener("resize", read);
+    };
+  }, []);
+  return inset;
+}
+
+/** Copy-to-clipboard-free helper: the overlay inset as a CSS length. */
+export function insetVar(px: number): string {
+  return `${px}px`;
 }
 
 /**

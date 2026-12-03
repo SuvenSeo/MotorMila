@@ -11,7 +11,7 @@ import { getListingImageList } from "@/lib/listingImage";
 import { slugifyHubSegment } from "@/lib/makeNormalization";
 import { formatSourceName } from "@/lib/sourceAttribution";
 import type { CarListing, FilterState } from "@/types/car";
-import { clamp01, easeOutCubic, quantile, rangeOf, useScrollStage } from "@/lib/scrollStage";
+import { clamp01, easeOutCubic, insetVar, quantile, rangeOf, useBottomOverlayInset, useScrollStage } from "@/lib/scrollStage";
 import "@/styles/price-measure.css";
 
 /**
@@ -47,6 +47,8 @@ type MeasureView = {
   ask: number;
   xAsk: number;
   xMedian: number;
+  /** The gap between the two printed prices, so the arithmetic on screen adds up. */
+  displayDelta: number;
   xBandStart: number;
   xBandWidth: number;
   delta: number;
@@ -95,6 +97,7 @@ function buildView(subject: CarListing, prices: number[], total: number): Measur
     ask,
     xAsk: clamp01(x(ask)),
     xMedian: x(median),
+    displayDelta: Math.abs(Math.round(ask / 10_000) / 100 - Math.round(median / 10_000) / 100) * 1_000_000,
     xBandStart: x(p25),
     xBandWidth: Math.max(0.02, x(p75) - x(p25)),
     delta: ask - median,
@@ -109,6 +112,7 @@ export const PriceMeasure = memo(function PriceMeasure() {
   const sectionRef = useRef<HTMLElement>(null);
   const needleRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(still ? 3 : 0);
+  const bottomInset = useBottomOverlayInset();
 
   const subjectQuery = useQuery({
     queryKey: ["price-measure-subject"],
@@ -169,7 +173,7 @@ export const PriceMeasure = memo(function PriceMeasure() {
 
   if (!view) return null;
 
-  const { subject: ad, count, total, columns, median, ask, delta, verdictLabel, band } = view;
+  const { subject: ad, count, total, columns, median, ask, delta, displayDelta, verdictLabel, band } = view;
   const modelPath = `/cars/${encodeURIComponent(slugifyHubSegment(ad.make))}/${encodeURIComponent(slugifyHubSegment(ad.model))}`;
   const photo = getListingImageList(ad)[0];
   const below = delta < 0;
@@ -182,7 +186,10 @@ export const PriceMeasure = memo(function PriceMeasure() {
       data-step={still ? 3 : step}
       data-still={still ? "true" : undefined}
       aria-labelledby="measure-title"
-      style={{ ["--measure-pin" as string]: `${PIN_VH_DESKTOP}svh` }}
+      style={{
+        ["--measure-pin" as string]: `${PIN_VH_DESKTOP}svh`,
+        ["--stage-bottom" as string]: insetVar(bottomInset),
+      }}
     >
       <div className="measure__pin">
         <div className="measure__inner">

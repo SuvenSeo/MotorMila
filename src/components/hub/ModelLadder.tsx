@@ -1,10 +1,11 @@
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { easeOutCubic, rangeOf, useScrollStage } from "@/lib/scrollStage";
+import { easeOutCubic, insetVar, rangeOf, useBottomOverlayInset, useScrollStage } from "@/lib/scrollStage";
 import { buildLadder, type LadderRow } from "@/lib/ladder";
 import { formatPrice } from "@/services/api";
 import { formatPriceLkrMillions } from "@/lib/formatting";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useAppPreferences } from "@/lib/appPreferences";
 import { useReducedMotionOrLowData } from "@/lib/motion";
 import { HOW_WE_PRICE_PATH } from "@/lib/howWePrice";
@@ -47,8 +48,12 @@ export const ModelLadder = memo(function ModelLadder({
   const still = useReducedMotionOrLowData();
   const sectionRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLSpanElement>(null);
-  const built = useMemo(() => buildLadder(rows), [rows]);
+  // A phone's pinned screen, minus the header, the section tabs and the dock,
+  // holds six rungs. Nine fit from a tablet up.
+  const isPhone = useMediaQuery("(max-width: 639px)");
+  const built = useMemo(() => buildLadder(rows, isPhone ? 6 : undefined), [rows, isPhone]);
   const [step, setStep] = useState(still ? 3 : 0);
+  const bottomInset = useBottomOverlayInset();
 
   // Report pages pin their section tabs under the nav; the stage has to start
   // below them or the tabs float over the heading. Measure, don't guess.
@@ -75,7 +80,7 @@ export const ModelLadder = memo(function ModelLadder({
   );
 
   if (!built) return null;
-  const { rungs, perYear, span } = built;
+  const { rungs, perYear, span, adRange } = built;
   const newest = rungs[0];
   const medianValue = Number(median);
   const headline = Number.isFinite(medianValue) && medianValue > 0 ? medianValue : newest.value;
@@ -90,6 +95,7 @@ export const ModelLadder = memo(function ModelLadder({
       style={{
         ["--ladder-pin" as string]: `${PIN_VH}svh`,
         ["--ladder-top" as string]: `${tabsHeight}px`,
+        ["--stage-bottom" as string]: insetVar(bottomInset),
       }}
     >
       <div className="ladder__pin">
@@ -110,6 +116,17 @@ export const ModelLadder = memo(function ModelLadder({
               ) : null}
               <span aria-hidden className="ladder__sep">{" · "}</span>
               {t("hub.ladder.readoutMedian", "median {price}", { price: formatPrice(headline) })}
+              {adRange ? (
+                <>
+                  <span aria-hidden className="ladder__sep">{" · "}</span>
+                  {adRange.min === adRange.max
+                    ? t("hub.ladder.readoutAdsOne", "{n} ads a year", { n: adRange.min.toLocaleString("en-US") })
+                    : t("hub.ladder.readoutAds", "{min}–{max} ads a year", {
+                        min: adRange.min.toLocaleString("en-US"),
+                        max: adRange.max.toLocaleString("en-US"),
+                      })}
+                </>
+              ) : null}
               {updatedLabel ? (
                 <>
                   <span aria-hidden className="ladder__sep">{" · "}</span>

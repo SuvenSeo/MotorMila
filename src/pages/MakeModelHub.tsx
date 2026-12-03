@@ -223,6 +223,7 @@ export default function MakeModelHub() {
     label: String(b.yom),
     value: Number(b.median_price_lkr),
     note: t("trends.districts.ads", "{n} ads", { n: b.listing_count.toLocaleString("en-US") }),
+    ads: b.listing_count,
     to: `/cars/${encodeURIComponent(makeSlug)}/${encodeURIComponent(modelSlug)}/${b.yom}`,
     highlight: yearOk && b.yom === yearFilter,
   }));
@@ -338,8 +339,8 @@ export default function MakeModelHub() {
         <PageSection
           id="years"
           eyebrow={t("hub.tab.years", "By year")}
-          title={t("hub.priceByYear", "Every year, as a table")}
-          description={t("hub.priceByYearBody", "The same medians the ladder above walks, with the ad count each one rests on. Pick a year to see only those ads.")}
+          title={t("hub.priceByYear", "Price by year of manufacture")}
+          description={t("hub.priceByYearBody", "Median asking price for each year. Pick a year to see only those ads.")}
         >
           <PriceBars
             title={t("hub.priceByYearCard", "{vehicle}, median asking price by year", { vehicle })}

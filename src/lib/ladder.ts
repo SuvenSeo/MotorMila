@@ -17,6 +17,8 @@ export type LadderRow = {
   note?: string;
   to?: string;
   highlight?: boolean;
+  /** Ads behind this year's median, when the caller knows it. */
+  ads?: number | null;
 };
 
 export type LadderRung = {
@@ -25,6 +27,7 @@ export type LadderRung = {
   /** Share of the widest rung, 0–1. */
   share: number;
   count: string | null;
+  ads: number | null;
   to?: string;
   highlight: boolean;
 };
@@ -37,6 +40,8 @@ export type Ladder = {
   span: number;
   newestYear: string;
   oldestYear: string;
+  /** The thinnest and fattest rung, so a phone can still say how much data there is. */
+  adRange: { min: number; max: number } | null;
   /** Whether every year in the span has a rung. */
   contiguous: boolean;
 };
@@ -67,6 +72,7 @@ export function buildLadder(rows: LadderRow[], maxRows: number = MAX_LADDER_ROWS
       value: r.value,
       share: clamp01(r.value / max),
       count: r.note ?? null,
+      ads: Number.isFinite(Number(r.ads)) ? Number(r.ads) : null,
       to: r.to,
       highlight: Boolean(r.highlight),
     })),
@@ -75,5 +81,11 @@ export function buildLadder(rows: LadderRow[], maxRows: number = MAX_LADDER_ROWS
     newestYear: newest.label,
     oldestYear: oldest.label,
     contiguous: clean.length === span + 1,
+    adRange: (() => {
+      const counts = clean
+        .map((r) => Number(r.ads))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      return counts.length ? { min: Math.min(...counts), max: Math.max(...counts) } : null;
+    })(),
   };
 }

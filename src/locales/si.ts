@@ -2240,7 +2240,7 @@ export const si = {
   "home.measure.titleLead": "එක් ඉල්ලුම් මිලක්,",
   "home.measure.typical": "සාමාන්‍ය {price}",
   "hub.ladder.answer": "මෙම මාදිලියේ වයසින් එක් වසරක් වටින්නේ දළ වශයෙන්",
-  "hub.ladder.answerTail": "යි, {newest} සිට {oldest} දක්වා.",
+  "hub.ladder.answerTail": "මෙම මාදිලියේ, {oldest} සිට {newest} දක්වා.",
   "hub.ladder.eyebrow": "වර්ෂ කූඩුව",
   "hub.ladder.method": "අපි මිල ගණන් කරන ආකාරය",
   "hub.ladder.readoutMedian": "මධ්‍යනය {price}",
@@ -2248,6 +2248,10 @@ export const si = {
   "hub.ladder.seeYear": "{year} දැන්වීම් බලන්න",
   "hub.ladder.titleAccent": "{model} සඳහා.",
   "hub.ladder.titleLead": "වයසින් එක් වසරක් වටින්නේ",
+  "hub.ladder.noAds": "{range} දැන්වීම් නැත",
+  "hub.ladder.noAdsShort": "දැන්වීම් නැත",
+  "hub.ladder.readoutAds": "වසරකට දැන්වීම් {min}–{max}",
+  "hub.ladder.readoutAdsOne": "වසරකට දැන්වීම් {n}",
 } as const;
 
 export type SiKey = keyof typeof si;

@@ -2240,7 +2240,7 @@ export const en = {
   "home.measure.titleLead": "One asking price,",
   "home.measure.typical": "typical {price}",
   "hub.ladder.answer": "A year of age is worth about",
-  "hub.ladder.answerTail": "on this model, from {newest} back to {oldest}.",
+  "hub.ladder.answerTail": "on this model between {oldest} and {newest}.",
   "hub.ladder.eyebrow": "The year ladder",
   "hub.ladder.method": "How we price",
   "hub.ladder.readoutMedian": "median {price}",
@@ -2248,6 +2248,10 @@ export const en = {
   "hub.ladder.seeYear": "See {year} ads",
   "hub.ladder.titleAccent": "on a {model}.",
   "hub.ladder.titleLead": "What a year of age costs",
+  "hub.ladder.noAds": "no ads {range}",
+  "hub.ladder.noAdsShort": "no ads",
+  "hub.ladder.readoutAds": "{min}–{max} ads a year",
+  "hub.ladder.readoutAdsOne": "{n} ads a year",
 } as const;
 
 export type EnKey = keyof typeof en;

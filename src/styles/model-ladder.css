@@ -27,7 +27,9 @@
   overflow: hidden;
   /* Below the page's own sticky section tabs (measured) and above its dock. */
   padding-top: calc(var(--nav-offset, 0px) + var(--ladder-top, 0px) + 0.5rem);
-  padding-bottom: calc(var(--dock-bottom, 0px) + var(--dock-extra, 0px));
+  /* Clear the phone's fixed chrome — dock, promo strip or both — so the last
+     line and its links stay reachable. Measured by useBottomOverlayInset. */
+  padding-bottom: var(--stage-bottom, 0px);
 }
 
 .ladder__inner {
