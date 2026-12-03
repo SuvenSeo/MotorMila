@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAppPreferences } from "@/lib/appPreferences";
+import { useDockExtra } from "@/lib/dock";
 import { useReducedMotionOrLowData } from "@/lib/motion";
 import { clamp01, pinProgress, rangeOf, smoothstep, useScrollStage } from "@/lib/scrollStage";
 import type { PriceIndexPoint } from "@/types/car";
@@ -24,20 +25,22 @@ function chartGeometry(series: ReturnType<typeof chartSeries>, width: number, he
   const values = series.map((point) => point.index_value);
   const low = Math.min(...values);
   const high = Math.max(...values);
-  const roughStep = (high - low || 2) / 4;
+  const plotTop = Math.min(PAD.top, Math.max(12, height * 0.25));
+  const spanX = Math.max(1, width - PAD.left - PAD.right);
+  const spanY = Math.max(1, height - plotTop - PAD.bottom);
+  const intervals = Math.max(1, Math.min(4, Math.floor(spanY / 22)));
+  const roughStep = (high - low || 2) / intervals;
   const magnitude = 10 ** Math.floor(Math.log10(roughStep));
   const tickSize = magnitude * ([1, 2, 5, 10].find((step) => step * magnitude >= roughStep) ?? 10);
   const minTick = Math.floor(low / tickSize);
-  const maxTick = Math.max(minTick + 2, Math.ceil(high / tickSize));
+  const maxTick = Math.max(minTick + 1, Math.ceil(high / tickSize));
   const min = (minTick - 0.2) * tickSize;
   const max = (maxTick + 0.2) * tickSize;
-  const spanX = Math.max(1, width - PAD.left - PAD.right);
-  const spanY = Math.max(1, height - PAD.top - PAD.bottom);
   const xOf = (month: number) => PAD.left + rangeOf(month, first.month, last.month) * spanX;
-  const yOf = (value: number) => PAD.top + (1 - rangeOf(value, min, max)) * spanY;
+  const yOf = (value: number) => plotTop + (1 - rangeOf(value, min, max)) * spanY;
   const plotted = series.map((point) => ({ ...point, x: xOf(point.month), y: yOf(point.index_value) }));
   const path = plotted.map(({ x, y }, i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
-  const valueTicks = Array.from({ length: maxTick - minTick + 1 }, (_, i) => {
+  const valueTicks = Array.from({ length: spanY < 24 ? 1 : maxTick - minTick + 1 }, (_, i) => {
     const value = (minTick + i) * tickSize;
     const crossing = plotted.findIndex((point, j) => {
       if (j === 0) return false;
@@ -58,14 +61,15 @@ function chartGeometry(series: ReturnType<typeof chartSeries>, width: number, he
   const dates = plotted.filter((point, i) => singleYear || i === 0 ||
     Math.floor(point.month / 12) !== Math.floor(plotted[i - 1].month / 12));
   const end = dates[dates.length - 1];
+  const edgeGap = singleYear ? 96 : 68;
   const dateTicks = dates.filter((point, i) => i === 0 || point === end || (
-    point.x - dates[0].x >= 68 && end.x - point.x >= 68
+    point.x - dates[0].x >= edgeGap && end.x - point.x >= edgeGap
   )).reduce<typeof plotted>((ticks, point) => {
     if (point === end || ticks.length === 0 || point.x - ticks[ticks.length - 1].x >= 68) ticks.push(point);
     return ticks;
   }, []);
 
-  return { dateTicks, height, max, path, plotted, singleYear, spanX, spanY, valueTicks, width, min };
+  return { dateTicks, height, max, path, plotted, plotTop, singleYear, spanX, spanY, valueTicks, width, min };
 }
 
 const dateFor = (month: number) => new Date(Date.UTC(Math.floor(month / 12), month % 12, 1));
@@ -78,6 +82,7 @@ export function DrawnMarketIndex({ points }: { points?: PriceIndexPoint[] }) {
 function IndexStage({ series }: { series: ReturnType<typeof chartSeries> }) {
   const { t, language } = useAppPreferences();
   const still = useReducedMotionOrLowData();
+  const dockExtra = useDockExtra();
   const sectionRef = useRef<HTMLElement>(null);
   const chartRef = useRef<HTMLDivElement>(null);
   const inkRef = useRef<SVGPathElement>(null);
@@ -124,7 +129,7 @@ function IndexStage({ series }: { series: ReturnType<typeof chartSeries> }) {
     const displayDate = dateRef.current;
     const displayValue = valueRef.current;
     if (!section || !ink || !rider || !readout || !displayDate || !displayValue) return;
-    const { width, plotted, singleYear, spanX, spanY, min, max } = geometry;
+    const { height, width, plotted, plotTop, singleYear, spanX, spanY, min, max } = geometry;
     const ticks = section.querySelectorAll<SVGElement>("[data-at]");
     const length = ink.getTotalLength();
     const readoutHalf = readout.offsetWidth / 2;
@@ -148,12 +153,14 @@ function IndexStage({ series }: { series: ReturnType<typeof chartSeries> }) {
         tick.style.opacity = String(done ? 1 : smoothstep(rangeOf(along, at, at + 0.06)));
       });
 
-      const center = Math.max(readoutHalf, Math.min(width - readoutHalf, point.x));
-      readout.style.transform = `translate3d(${center - readoutHalf}px, ${point.y}px, 0)`;
+      const compact = height < 136;
+      const readoutX = compact ? point.x + (point.x < width / 2 ? 1 : -1) * (readoutHalf + 8) : point.x;
+      const center = Math.max(readoutHalf, Math.min(width - readoutHalf, readoutX));
+      readout.style.transform = `translate3d(${center - readoutHalf}px, ${compact ? Math.max(50, point.y) : point.y}px, 0)`;
       const reached = plotted[0].month + (plotted[plotted.length - 1].month - plotted[0].month) * along;
       const month = Math.floor(reached);
       const observed = plotted.some((sample) => Math.abs(sample.x - point.x) < 0.01);
-      const valueAtPen = min + (1 - (point.y - PAD.top) / spanY) * (max - min);
+      const valueAtPen = min + (1 - (point.y - plotTop) / spanY) * (max - min);
       const nextValue = `${observed ? "" : "≈"}${number.format(valueAtPen)}`;
       if (month !== lastMonth) {
         lastMonth = month;
@@ -176,7 +183,13 @@ function IndexStage({ series }: { series: ReturnType<typeof chartSeries> }) {
   const bottom = height - PAD.bottom;
 
   return (
-    <section ref={sectionRef} className="tr-drawn" data-still={still || undefined} aria-labelledby="tr-drawn-title">
+    <section
+      ref={sectionRef}
+      className="tr-drawn"
+      data-still={still || undefined}
+      aria-labelledby="tr-drawn-title"
+      style={{ ["--dock-extra" as string]: `${dockExtra}px` }}
+    >
       <div className="tr-drawn__pin">
         <div className="tr-drawn__inner pg-shell">
           <header className="tr-drawn__head">
