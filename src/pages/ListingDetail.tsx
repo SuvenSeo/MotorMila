@@ -20,7 +20,7 @@ import {
   PlugZap,
   Scale,
 } from 'lucide-react';
-import { getListingGeo, getListingHistoryReport, getListingSafetyResearch, formatPrice } from '@/services/api';
+import { getListingGeo, getListingHistoryReport, getListingSafetyResearch, formatPrice, isSameListingAd } from '@/services/api';
 import { peekListingSeed, peekRecentBundle, takeListingBundle, type ListingBundle } from '@/lib/listingHandoff';
 import { TrustCheckPanel } from '@/components/TrustCheckPanel';
 import { SnapshotModeNotice } from '@/components/SnapshotModeNotice';
@@ -257,9 +257,16 @@ export default function ListingDetail() {
     if (navTypeRef.current !== 'POP') window.scrollTo(0, 0);
     let cancelled = false;
     setLoadError(false);
+    // The card's listing is what the visitor tapped: a bundle row for the same
+    // numeric id from the other database is a different vehicle, so it must
+    // never overwrite it. (Live 598938 = Toyota Taisor, snapshot 598938 =
+    // Micro Panda: the id alone does not identify the ad.)
+    const expected = peekListingSeed(id)?.listing ?? kept?.[0] ?? null;
     const showBundle = ([detail, sim, history, fmv]: ListingBundle) => {
-      setListing(detail); setSimilar(sim); setPriceHistory(history); setFmvDetail(fmv); setLoading(false); setDataReady(true);
-      if (detail) document.title = `${detail.title} — Motormila`;
+      const shown = detail && expected && !isSameListingAd(expected, detail) ? expected : detail;
+      setListing(shown); setSimilar(sim); setPriceHistory(history); setFmvDetail(fmv); setLoading(false); setDataReady(true);
+      if (shown) document.title = `${shown.title} — Motormila`;
+      return shown;
     };
     setSellerProfile(null); setSafetyResearch(null); setListingGeo(null); setRelatedListings(null);
     // Back/forward onto a listing this tab just showed: paint it as it was (no
@@ -275,9 +282,8 @@ export default function ListingDetail() {
         .then((bundle) => {
           // Ignore a slow response for a listing the user already navigated away from.
           if (cancelled) return;
-          showBundle(bundle);
-          const detail = bundle[0];
-          if (detail) trackEvent("listing_viewed", { listing_id: detail.id, make: detail.make, model: detail.model, source: detail.source });
+          const shown = showBundle(bundle);
+          if (shown) trackEvent("listing_viewed", { listing_id: shown.id, make: shown.make, model: shown.model, source: shown.source });
         }).catch(() => {
           if (cancelled) return;
           setLoading(false);
@@ -290,7 +296,7 @@ export default function ListingDetail() {
       .then((report) => { if (!cancelled) setRelatedListings(Array.isArray(report?.related_listings) ? report.related_listings : []); })
       .catch(() => { if (!cancelled) setRelatedListings(null); });
     return () => { cancelled = true; };
-  }, [id, reloadKey]);
+  }, [id, reloadKey, kept]);
 
   // Enrich the generic route JSON-LD (set by RouteMeta) with real vehicle data
   // once the listing loads — same script element, so there is only ever one.

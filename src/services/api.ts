@@ -1955,7 +1955,54 @@ export const getListing = async (id: string | number) => {
   return pending;
 };
 
+/**
+ * Two rows are the same ad only when the numeric id AND the source ad agree.
+ * The live API and the snapshot index are built from different databases with
+ * overlapping id sequences, so the same numeric id can name two different
+ * vehicles (live 598938 = Toyota Taisor on ikman, snapshot 598938 = Micro
+ * Panda on riyasewana). An id-only match is what let the detail page paint
+ * the right vehicle and then swap to the wrong one.
+ */
+export function isSameListingAd(a: CarListing | null | undefined, b: CarListing | null | undefined): boolean {
+  if (!a || !b) return false;
+  if (Number(a.id) !== Number(b.id)) return false;
+  const sourceA = String(a.source || "").trim().toLowerCase();
+  const sourceB = String(b.source || "").trim().toLowerCase();
+  if (sourceA && sourceB && sourceA !== sourceB) return false;
+  const sidA = String(a.source_id || "").trim();
+  const sidB = String(b.source_id || "").trim();
+  if (sidA && sidB) return sidA === sidB;
+  const urlsA = [a.url, a.detail_url, a.external_url].map((u) => String(u || "").trim()).filter(Boolean);
+  const urlsB = [b.url, b.detail_url, b.external_url].map((u) => String(u || "").trim()).filter(Boolean);
+  if (urlsA.length > 0 && urlsB.length > 0) return urlsA.some((u) => urlsB.includes(u));
+  const makeA = String(a.make || "").trim().toLowerCase();
+  const makeB = String(b.make || "").trim().toLowerCase();
+  const modelA = String(a.model || "").trim().toLowerCase();
+  const modelB = String(b.model || "").trim().toLowerCase();
+  if (makeA && makeB && makeA !== makeB) return false;
+  if (modelA && modelB && modelA !== modelB) return false;
+  if (Number(a.year) > 0 && Number(b.year) > 0 && Number(a.year) !== Number(b.year)) return false;
+  return true;
+}
+
 async function loadListing(id: string | number) {
+  // Same authority as the lists (see getListings): the live API is the first
+  // choice and the snapshot is the fallback, never the primary. The snapshot
+  // index is built from a different database whose ids overlap the live ids,
+  // so a snapshot-first lookup can return a different vehicle under the same
+  // id and the detail page swaps after painting the card's listing.
+  if (!SNAPSHOT_ONLY) {
+    try {
+      const data = await fetchJSON<JsonRecord>(`/listings/${id}`);
+      return normalizeListing(data);
+    } catch (error) {
+      // A 404 from live is definitive: the snapshot row under this id is a
+      // different vehicle, so falling back to it would show the wrong car
+      // instead of a not-found. Only an unreachable / failing live API falls
+      // back to the snapshot.
+      if (error instanceof APIError && error.status === 404) throw error;
+    }
+  }
   if (await hasSnapshotIndex()) {
     const fromShard = await getSnapshotListingById(id);
     if (fromShard) return fromShard;
@@ -2077,6 +2124,52 @@ export const getPriceIndex = async (): Promise<PriceIndex> => {
 };
 
 export const getListingPriceHistory = async (id: string | number): Promise<PriceHistoryInfo> => {
+  // Live first, like the detail itself: the snapshot sparkline is keyed by
+  // numeric id alone, so for an id that collides across the two databases
+  // it can carry the other vehicle's price history.
+  const fetchLive = async (): Promise<PriceHistoryInfo> => {
+    const data = await fetchJSON<JsonRecord>(`/listings/${id}/price-history`);
+    const points = Array.isArray(data?.points)
+      ? data.points
+        .map((row: unknown) => {
+          const record = asJsonRecord(row);
+          return {
+            price_lkr: toNumberOrNull(record?.price_lkr) ?? 0,
+            scraped_at: String(record?.scraped_at || ""),
+          };
+        })
+        .filter((point) => point.price_lkr > 0)
+      : [];
+
+    let cutCount = 0;
+    let raiseCount = 0;
+    for (let i = 1; i < points.length; i++) {
+      if (points[i].price_lkr < points[i - 1].price_lkr) cutCount++;
+      else if (points[i].price_lkr > points[i - 1].price_lkr) raiseCount++;
+    }
+
+    return {
+      listing_id: Number(data?.listing_id || id),
+      points,
+      first_price_lkr: toNumberOrNull(data?.first_price_lkr),
+      current_price_lkr: toNumberOrNull(data?.current_price_lkr),
+      change_pct: toNumberOrNull(data?.change_pct),
+      cut_count: toNumberOrNull(data?.cut_count) ?? cutCount,
+      raise_count: toNumberOrNull(data?.raise_count) ?? raiseCount,
+      highest_price_lkr: toNumberOrNull(data?.highest_price_lkr),
+      lowest_price_lkr: toNumberOrNull(data?.lowest_price_lkr),
+      last_change_at: data?.last_change_at ? String(data.last_change_at) : null,
+      tracked_points: toNumberOrNull(data?.tracked_points) ?? points.length,
+    };
+  };
+
+  if (!SNAPSHOT_ONLY) {
+    try {
+      return await fetchLive();
+    } catch {
+      // Fall through to the snapshot sparkline when live is unreachable.
+    }
+  }
   const sparkles = await readSnapshot<{ sparklines?: Record<string, Array<[number, string]>> }>(
     "price-sparklines.json",
   );
@@ -2094,39 +2187,7 @@ export const getListingPriceHistory = async (id: string | number): Promise<Price
     );
   }
   if (SNAPSHOT_ONLY) refuseLiveApiFallback(`price history ${id}`);
-  const data = await fetchJSON<JsonRecord>(`/listings/${id}/price-history`);
-  const points = Array.isArray(data?.points)
-    ? data.points
-        .map((row: unknown) => {
-          const record = asJsonRecord(row);
-          return {
-            price_lkr: toNumberOrNull(record?.price_lkr) ?? 0,
-            scraped_at: String(record?.scraped_at || ""),
-          };
-        })
-        .filter((point) => point.price_lkr > 0)
-    : [];
-
-  let cutCount = 0;
-  let raiseCount = 0;
-  for (let i = 1; i < points.length; i++) {
-    if (points[i].price_lkr < points[i - 1].price_lkr) cutCount++;
-    else if (points[i].price_lkr > points[i - 1].price_lkr) raiseCount++;
-  }
-
-  return {
-    listing_id: Number(data?.listing_id || id),
-    points,
-    first_price_lkr: toNumberOrNull(data?.first_price_lkr),
-    current_price_lkr: toNumberOrNull(data?.current_price_lkr),
-    change_pct: toNumberOrNull(data?.change_pct),
-    cut_count: toNumberOrNull(data?.cut_count) ?? cutCount,
-    raise_count: toNumberOrNull(data?.raise_count) ?? raiseCount,
-    highest_price_lkr: toNumberOrNull(data?.highest_price_lkr),
-    lowest_price_lkr: toNumberOrNull(data?.lowest_price_lkr),
-    last_change_at: data?.last_change_at ? String(data.last_change_at) : null,
-    tracked_points: toNumberOrNull(data?.tracked_points) ?? points.length,
-  };
+  return fetchLive();
 };
 
 export const getSellerTrustProfile = async (id: string | number): Promise<SellerTrustProfile> => {
@@ -2158,6 +2219,19 @@ export const getSellerTrustProfile = async (id: string | number): Promise<Seller
 };
 
 export const getSimilarListings = async (id: string | number) => {
+  // Live first, like the detail itself: the snapshot model index is built
+  // from the other database, so similar cards taken from it can carry ids
+  // that name different vehicles in the live API (same swap as the detail).
+  let liveAttempted = false;
+  if (!SNAPSHOT_ONLY) {
+    liveAttempted = true;
+    try {
+      const live = await fetchJSON<JsonRecord[]>(`/listings/${id}/similar`);
+      return (live || []).map(normalizeListing);
+    } catch {
+      // Fall through to the snapshot model index when live is unreachable.
+    }
+  }
   if (await hasSnapshotIndex()) {
     const base = await getSnapshotListingById(id);
     if (base) {
@@ -2168,8 +2242,11 @@ export const getSimilarListings = async (id: string | number) => {
       ).slice(0, 8);
     }
     if (SNAPSHOT_ONLY) return [];
-    const live = await fetchJSON<JsonRecord[]>(`/listings/${id}/similar`);
-    return (live || []).map(normalizeListing);
+    if (!liveAttempted) {
+      const live = await fetchJSON<JsonRecord[]>(`/listings/${id}/similar`);
+      return (live || []).map(normalizeListing);
+    }
+    return [];
   }
   const catalog = await getSnapshotListingCatalog();
   if (catalog) {
@@ -2186,6 +2263,7 @@ export const getSimilarListings = async (id: string | number) => {
     }
   }
   if (SNAPSHOT_ONLY) return [];
+  if (liveAttempted) return [];
 
   const data = await fetchJSON<JsonRecord[]>(`/listings/${id}/similar`);
   return (data || []).map(normalizeListing);
