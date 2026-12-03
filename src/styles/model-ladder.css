@@ -1,0 +1,358 @@
+/* ============================================================================
+   The year ladder — a model hub's one scroll moment.
+
+   A pinned stage (200svh, 100svh of it held): scrolling walks down the years
+   of manufacture for one model, the rail inking beside the rungs, and the foot
+   turning the rungs into the number the hub's visitor actually needs — what a
+   year of age costs on this model. Driver: src/components/hub/ModelLadder.tsx.
+
+   The rail is the only property written per frame (scaleY). The rungs and the
+   answer are discrete beats, so everything else is timed CSS. The ground is
+   the page's own, so the stage hands off with no seam either side.
+   ========================================================================== */
+
+.ladder {
+  position: relative;
+  height: var(--ladder-pin, 200svh);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.ladder__pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100svh;
+  overflow: hidden;
+  /* Below the page's own sticky section tabs (measured) and above its dock. */
+  padding-top: calc(var(--nav-offset, 0px) + var(--ladder-top, 0px) + 0.5rem);
+  padding-bottom: calc(var(--dock-bottom, 0px) + var(--dock-extra, 0px));
+}
+
+.ladder__inner {
+  display: grid;
+  gap: clamp(1rem, 2.2vh, 1.75rem);
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .ladder__inner { padding-inline: 1.5rem; }
+}
+@media (min-width: 1024px) {
+  .ladder__inner { padding-inline: 2.5rem; }
+}
+
+/* ── Head ─────────────────────────────────────────────────────────────── */
+
+.ladder__eyebrow {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.ladder__title {
+  margin-top: 0.6rem;
+  max-width: 26ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1rem + 1.9vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  word-spacing: var(--display-word-spacing);
+  text-wrap: balance;
+}
+
+.ladder__title-accent { color: hsl(var(--muted-foreground)); }
+
+.ladder__readout {
+  margin-top: 0.6rem;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+
+.ladder__sep { color: hsl(var(--muted-foreground) / 0.6); }
+
+/* ── Body: the rail and the rungs ─────────────────────────────────────── */
+
+.ladder__body {
+  position: relative;
+  padding-left: 1.35rem;
+}
+
+@media (min-width: 640px) {
+  .ladder__body { padding-left: 1.75rem; }
+}
+
+.ladder__rail,
+.ladder__rail-fill {
+  position: absolute;
+  left: 0.4rem;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  width: 1px;
+}
+
+.ladder__rail { background: hsl(var(--border)); }
+
+.ladder__rail-fill {
+  background: hsl(var(--primary));
+  transform: scaleY(0);
+  transform-origin: top;
+  will-change: transform;
+}
+
+.ladder[data-still="true"] .ladder__rail-fill { transform: scaleY(1); }
+
+.ladder__rungs {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.ladder__rung {
+  min-width: 0;
+  /* Rungs arrive in order, each just after the one above it. */
+  opacity: 0;
+  transform: translate3d(-6px, 0, 0);
+  transition:
+    opacity 420ms var(--ease-decelerate),
+    transform 420ms var(--ease-decelerate);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+
+.ladder[data-step="1"] .ladder__rung,
+.ladder[data-step="2"] .ladder__rung,
+.ladder[data-step="3"] .ladder__rung,
+.ladder[data-still="true"] .ladder__rung {
+  opacity: 1;
+  transform: none;
+}
+
+.ladder__link {
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0, 1fr) 5.4rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.34rem 0.5rem 0.34rem 0.25rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--dur-short) var(--ease-standard);
+}
+
+@media (min-width: 640px) {
+  .ladder__link { grid-template-columns: 3.6rem minmax(0, 1fr) 6.2rem 5.5rem; }
+}
+
+a.ladder__link:hover { background: hsl(var(--surface-1)); }
+a.ladder__link:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+.ladder__year {
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+
+.ladder__rung--on .ladder__year { color: hsl(var(--primary-text)); }
+
+.ladder__track {
+  position: relative;
+  block-size: 0.65rem;
+  border-radius: 2px;
+  background: hsl(var(--foreground) / 0.05);
+  overflow: hidden;
+}
+
+.ladder__bar {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: hsl(var(--foreground) / 0.32);
+  transform: scaleX(var(--share, 0));
+  transform-origin: left;
+}
+
+.ladder__rung--on .ladder__bar { background: hsl(var(--primary)); }
+
+.ladder__price {
+  font-size: var(--text-footnote);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: hsl(var(--foreground));
+  white-space: nowrap;
+}
+
+.ladder__count {
+  display: none;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: hsl(var(--muted-foreground));
+}
+
+@media (min-width: 640px) {
+  .ladder__count { display: block; }
+}
+
+/* ── Foot: the answer ─────────────────────────────────────────────────── */
+
+.ladder__foot {
+  display: grid;
+  gap: 0.85rem;
+  padding-top: 1rem;
+  border-top: 1px solid hsl(var(--border));
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition:
+    opacity 500ms var(--ease-decelerate),
+    transform 500ms var(--ease-decelerate);
+}
+
+.ladder[data-step="3"] .ladder__foot,
+.ladder[data-still="true"] .ladder__foot {
+  opacity: 1;
+  transform: none;
+}
+
+@media (min-width: 768px) {
+  .ladder__foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+  }
+}
+
+.ladder__answer {
+  max-width: 46ch;
+  font-size: var(--text-callout);
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+
+.ladder__answer strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.ladder__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.ladder__cta {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding-inline: 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition:
+    border-color var(--dur-short) var(--ease-standard),
+    background-color var(--dur-short) var(--ease-standard);
+}
+
+.ladder__cta:hover {
+  border-color: hsl(var(--foreground) / 0.25);
+  background: hsl(var(--surface-1));
+}
+
+.ladder__cta:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+.ladder__cta--quiet {
+  border-color: transparent;
+  padding-inline: 0.25rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.ladder__cta--quiet:hover {
+  border-color: transparent;
+  background: transparent;
+  color: hsl(var(--foreground));
+}
+
+/* ── Phones: tighter rungs, no ad counts, the rail still reads ────────── */
+
+@media (max-width: 639px) {
+  .ladder { --ladder-pin: 180svh; }
+
+  .ladder__link {
+    grid-template-columns: 2.45rem minmax(0, 1fr) 4.9rem;
+    gap: 0.4rem;
+    padding-block: 0.28rem;
+  }
+
+  .ladder__gap { grid-template-columns: 2.45rem minmax(0, 1fr) 4.9rem; gap: 0.4rem; padding-inline: 0.25rem 0.5rem; }
+
+  .ladder__title { font-size: clamp(1.35rem, 1rem + 1.6vw, 1.75rem); }
+  .ladder__answer { font-size: var(--text-footnote); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladder__rung,
+  .ladder__foot { transition: none; }
+}
+
+/* A year with no ads is a gap, not a gap in the argument: say so plainly
+   between the rungs it sits between, rather than letting the years jump. */
+.ladder__gap {
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0, 1fr) 5.4rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.1rem 0.5rem 0.1rem 0.25rem;
+  opacity: 0;
+  transition: opacity 380ms var(--ease-decelerate);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+
+@media (min-width: 640px) {
+  .ladder__gap { grid-template-columns: 3.6rem minmax(0, 1fr) 6.2rem 5.5rem; }
+}
+
+.ladder[data-step="1"] .ladder__gap,
+.ladder[data-step="2"] .ladder__gap,
+.ladder[data-step="3"] .ladder__gap,
+.ladder[data-still="true"] .ladder__gap { opacity: 1; }
+
+.ladder__gap-year {
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+
+.ladder__gap-rule {
+  block-size: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    hsl(var(--muted-foreground) / 0.5) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.ladder__gap-note {
+  grid-column: 3 / -1;
+  font-size: var(--text-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: right;
+  color: hsl(var(--muted-foreground));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladder__gap { transition: none; }
+}

@@ -2239,6 +2239,15 @@ export const si = {
   "home.measure.titleAccent": "වෙළඳපොල සමඟ සසඳා.",
   "home.measure.titleLead": "එක් ඉල්ලුම් මිලක්,",
   "home.measure.typical": "සාමාන්‍ය {price}",
+  "hub.ladder.answer": "මෙම මාදිලියේ වයසින් එක් වසරක් වටින්නේ දළ වශයෙන්",
+  "hub.ladder.answerTail": "යි, {newest} සිට {oldest} දක්වා.",
+  "hub.ladder.eyebrow": "වර්ෂ කූඩුව",
+  "hub.ladder.method": "අපි මිල ගණන් කරන ආකාරය",
+  "hub.ladder.readoutMedian": "මධ්‍යනය {price}",
+  "hub.ladder.readoutSpan": "වසර {n} ක පරතරයක්",
+  "hub.ladder.seeYear": "{year} දැන්වීම් බලන්න",
+  "hub.ladder.titleAccent": "{model} සඳහා.",
+  "hub.ladder.titleLead": "වයසින් එක් වසරක් වටින්නේ",
 } as const;
 
 export type SiKey = keyof typeof si;

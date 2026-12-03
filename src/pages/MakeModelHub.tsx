@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/error-state";
 import { FaqList, ListingRail, PageHero, PageSection, ReportLayout } from "@/components/page";
 import { DistrictRanking } from "@/components/hub/DistrictRanking";
+import { ModelLadder } from "@/components/hub/ModelLadder";
 import { PriceBars } from "@/components/hub/hubSections";
 import { BRAND } from "@/lib/brand";
 import { formatPriceLkrMillions } from "@/lib/formatting";
@@ -322,12 +323,23 @@ export default function MakeModelHub() {
         </PageSection>
       ) : null}
 
+      {/* ── THE YEAR LADDER — the hub's scroll moment: the years of this
+              model walk down a rail until the rungs become the one number the
+              question needs, what a year of age costs here. Renders nothing
+              below three years. ────────────────────────────────────────── */}
+      <ModelLadder
+        make={makeDisplay}
+        model={modelDisplay}
+        rows={yearRows}
+        median={insight?.median_price_lkr ?? null}
+      />
+
       {yearRows.length > 1 ? (
         <PageSection
           id="years"
           eyebrow={t("hub.tab.years", "By year")}
-          title={t("hub.priceByYear", "Price by year of manufacture")}
-          description={t("hub.priceByYearBody", "Median asking price for each year. Pick a year to see only those ads.")}
+          title={t("hub.priceByYear", "Every year, as a table")}
+          description={t("hub.priceByYearBody", "The same medians the ladder above walks, with the ad count each one rests on. Pick a year to see only those ads.")}
         >
           <PriceBars
             title={t("hub.priceByYearCard", "{vehicle}, median asking price by year", { vehicle })}

@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -11,6 +11,7 @@ import { getListingImageList } from "@/lib/listingImage";
 import { slugifyHubSegment } from "@/lib/makeNormalization";
 import { formatSourceName } from "@/lib/sourceAttribution";
 import type { CarListing, FilterState } from "@/types/car";
+import { clamp01, easeOutCubic, quantile, rangeOf, useScrollStage } from "@/lib/scrollStage";
 import "@/styles/price-measure.css";
 
 /**
@@ -34,18 +35,6 @@ const MAX_BUCKETS = 28;
 const MIN_BUCKETS = 14;
 /** How much scroll the pin holds: one screen of travel on desktop. */
 const PIN_VH_DESKTOP = 200;
-
-const quantile = (sorted: number[], q: number): number => {
-  if (!sorted.length) return 0;
-  const pos = (sorted.length - 1) * q;
-  const base = Math.floor(pos);
-  const rest = pos - base;
-  return sorted[base + 1] !== undefined ? sorted[base] + rest * (sorted[base + 1] - sorted[base]) : sorted[base];
-};
-
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const rangeOf = (v: number, a: number, b: number) => clamp01((v - a) / (b - a));
-const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
 type MeasureView = {
   subject: CarListing;
@@ -158,66 +147,25 @@ export const PriceMeasure = memo(function PriceMeasure() {
     [subject, sampleQuery.data],
   );
 
-  useEffect(() => {
-    const el = sectionRef.current;
-    const needle = needleRef.current;
-    if (!el || !needle || !view || still) return;
-
-    let raf = 0;
-    let onScreen = false;
-    let last = -1;
-    let stepNow = -1;
-
-    const frame = () => {
-      raf = 0;
-      if (!onScreen) return;
-      const rect = el.getBoundingClientRect();
-      const travel = Math.max(1, rect.height - window.innerHeight);
-      const p = clamp01(-rect.top / travel);
-
-      // 0.16 the band and the median · 0.52 the verdict. The columns draw in
-      // on arrival (a timed entrance), so the stage never opens on an empty plot.
+  // One rAF loop for the section, running only while it is on screen. The
+  // needle is the only property written per frame; the beats are discrete
+  // step switches so the rest is timed CSS.
+  useScrollStage(
+    sectionRef,
+    (p) => {
       const next = p >= 0.52 ? 3 : p >= 0.16 ? 2 : p >= 0.08 ? 1 : 0;
-      if (next !== stepNow) {
-        stepNow = next;
-        setStep(next);
-      }
+      setStep((current) => (current === next ? current : next));
 
-      if (Math.abs(p - last) > 0.0005) {
-        last = p;
-        // The needle starts on the typical price and travels to this ad's
-        // asking price: the distance it covers is the gap the verdict names.
-        const travelIn = easeOutCubic(rangeOf(p, 0.12, 0.46));
-        const x = view.xMedian + (view.xAsk - view.xMedian) * travelIn;
-        needle.style.setProperty("--x", String(x));
-        needle.style.opacity = String(rangeOf(p, 0.04, 0.12));
-      }
-      raf = requestAnimationFrame(frame);
-    };
-
-    const kick = () => {
-      if (!raf && onScreen) raf = requestAnimationFrame(frame);
-    };
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        onScreen = entry.isIntersecting;
-        if (onScreen) kick();
-      },
-      { rootMargin: "10% 0px" },
-    );
-    io.observe(el);
-    window.addEventListener("scroll", kick, { passive: true });
-    window.addEventListener("resize", kick);
-    kick();
-
-    return () => {
-      io.disconnect();
-      window.removeEventListener("scroll", kick);
-      window.removeEventListener("resize", kick);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [view, still]);
+      const needle = needleRef.current;
+      if (!needle) return;
+      // The needle starts on the typical price and travels to this ad's
+      // asking price: the distance it covers is the gap the verdict names.
+      const travelIn = easeOutCubic(rangeOf(p, 0.12, 0.46));
+      needle.style.setProperty("--x", String(view.xMedian + (view.xAsk - view.xMedian) * travelIn));
+      needle.style.opacity = String(rangeOf(p, 0.04, 0.12));
+    },
+    Boolean(view) && !still,
+  );
 
   if (!view) return null;
 

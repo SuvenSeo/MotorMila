@@ -2239,6 +2239,15 @@ export const ta = {
   "home.measure.titleAccent": "சந்தையுடன் ஒப்பிடும்போது.",
   "home.measure.titleLead": "ஒரு கேட்கும் விலை,",
   "home.measure.typical": "வழக்கமான {price}",
+  "hub.ladder.answer": "இந்த மாடலில் ஒரு வருட வயது ஏறக்குறைய",
+  "hub.ladder.answerTail": "மதிப்பு, {newest} முதல் {oldest} வரை.",
+  "hub.ladder.eyebrow": "ஆண்டு ஏணி",
+  "hub.ladder.method": "நாங்கள் எப்படி விலை கணக்கிடுகிறோம்",
+  "hub.ladder.readoutMedian": "இடைநிலை {price}",
+  "hub.ladder.readoutSpan": "{n} ஆண்டு இடைவெளி",
+  "hub.ladder.seeYear": "{year} விளம்பரங்களைப் பார்க்க",
+  "hub.ladder.titleAccent": "{model} இல்.",
+  "hub.ladder.titleLead": "ஒரு வருட வயது எவ்வளவு மதிப்பு",
 } as const;
 
 export type TaKey = keyof typeof ta;
