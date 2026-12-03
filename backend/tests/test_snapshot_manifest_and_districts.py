@@ -51,42 +51,30 @@ def _listing(source_id: str, *, district: str, price: int = 5_000_000) -> CarLis
     )
 
 
-def test_previous_manifest_counts_are_read_back():
+def test_stats_only_run_counts_from_the_database_not_the_last_file():
+    """The count must survive a stats-only run, and must not trust an old file.
+
+    Carrying the previous manifest forward was correct in shape and wrong in
+    effect: the file it carried happened to contain a zero, so a successful
+    stats-only run rewrote that zero and the count stayed broken.
+    """
     tmp = Path(_tmpdir())
     (tmp / "manifest.json").write_text(
-        json.dumps({"listing_count": 130598, "priced_listing_count": 129878}),
-        encoding="utf-8",
-    )
-    counts = export._read_previous_manifest_counts(tmp)
-    assert counts == {"listing_count": 130598, "priced_listing_count": 129878}
-
-
-def test_previous_manifest_counts_tolerate_a_missing_or_bad_file():
-    tmp = Path(_tmpdir())
-    assert export._read_previous_manifest_counts(tmp) == {}
-    (tmp / "manifest.json").write_text("not json", encoding="utf-8")
-    assert export._read_previous_manifest_counts(tmp) == {}
-    (tmp / "manifest.json").write_text(json.dumps({"listing_count": "many"}), encoding="utf-8")
-    assert export._read_previous_manifest_counts(tmp) == {}
-
-
-def test_stats_only_run_keeps_the_last_good_listing_counts():
-    tmp = Path(_tmpdir())
-    (tmp / "manifest.json").write_text(
-        json.dumps({"listing_count": 130598, "priced_listing_count": 129878}),
+        json.dumps({"listing_count": 0, "priced_listing_count": 0}),
         encoding="utf-8",
     )
 
     db = _session()
     try:
+        db.add(_listing("a", district="Colombo"))
+        db.add(_listing("b", district="Colombo"))
+        db.commit()
         manifest = export.build_snapshot(tmp, skip_catalog=True, db=db)
     finally:
         db.close()
 
-    assert manifest["listing_count"] == 130598
-    assert manifest["priced_listing_count"] == 129878
-    written = json.loads((tmp / "manifest.json").read_text(encoding="utf-8"))
-    assert written["listing_count"] == 130598
+    assert manifest["listing_count"] == 2
+    assert manifest["priced_listing_count"] == 2
 
 
 def test_full_run_still_reports_its_own_counts():
