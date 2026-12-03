@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -114,42 +114,43 @@ export const PriceMeasure = memo(function PriceMeasure() {
   const [step, setStep] = useState(still ? 3 : 0);
   const bottomInset = useBottomOverlayInset();
 
-  const subjectQuery = useQuery({
-    queryKey: ["price-measure-subject"],
+  /**
+   * One query, not two hooks in sequence: the first ad with a photo is not
+   * always the one with a market behind it (a cold snapshot's newest car can be
+   * the only one of its model), so this walks the newest few and keeps the
+   * first whose model actually has eight comparable ads. Sorting and dedupe are
+   * the API's; this only picks and measures.
+   */
+  const measureQuery = useQuery({
+    queryKey: ["price-measure", "cars"],
     queryFn: async () => {
       const { listings } = await getListings({ sort: "best_match", page: 1, vehicle_category: "cars" });
-      return listings.find((l) => Number(l.price_lkr) > 0 && getListingImageList(l).length > 0) ?? null;
+      const candidates = listings
+        .filter((l) => Number(l.price_lkr) > 0 && getListingImageList(l).length > 0)
+        .filter((l, i, all) => all.findIndex((x) => x.make === l.make && x.model === l.model) === i)
+        .slice(0, 4);
+
+      for (const candidate of candidates) {
+        const sample = await getListingPriceSample(
+          {
+            make: candidate.make,
+            model: candidate.model,
+            sort: "newest",
+            page: 1,
+            vehicle_category: (candidate.vehicle_category || "cars") as FilterState["vehicle_category"],
+          },
+          100,
+        );
+        const view = buildView(candidate, sample.prices, sample.total);
+        if (view) return view;
+      }
+      return null;
     },
     staleTime: QUERY_STALE.hub,
     retry: 0,
   });
 
-  const subject = subjectQuery.data ?? null;
-  const make = subject?.make ?? "";
-  const model = subject?.model ?? "";
-
-  const sampleQuery = useQuery({
-    queryKey: ["price-measure-sample", make, model],
-    enabled: Boolean(make && model),
-    queryFn: () =>
-      getListingPriceSample(
-        {
-          make,
-          model,
-          sort: "newest",
-          page: 1,
-          vehicle_category: (subject?.vehicle_category || "cars") as FilterState["vehicle_category"],
-        },
-        100,
-      ),
-    staleTime: QUERY_STALE.hub,
-    retry: 0,
-  });
-
-  const view = useMemo(
-    () => (subject && sampleQuery.data ? buildView(subject, sampleQuery.data.prices, sampleQuery.data.total) : null),
-    [subject, sampleQuery.data],
-  );
+  const view = measureQuery.data ?? null;
 
   // One rAF loop for the section, running only while it is on screen. The
   // needle is the only property written per frame; the beats are discrete
